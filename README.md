@@ -40,7 +40,7 @@ words, an equally good second match, unverified reference data).
 | `data/NUtra Regulation Data base.xlsx` | Source workbook (Schedules I–IV) | Regulatory team |
 | `src/compliance/data/regulations.json` | Generated from the workbook. Do not edit by hand | `npm run build:regulations` |
 | `src/compliance/data/synonyms.json` | Extra names for entries (e.g. niacinamide → nicotinamide) | Regulatory team |
-| `src/compliance/data/rda-reference.json` | RDA values for %RDA. **Unverified**, see below | Regulatory team |
+| `src/compliance/data/rda-reference.json` | RDA values for %RDA. 14 of 24 nutrients verified, see below | Regulatory team |
 | `src/compliance/additives.ts` | Additive names and INS numbers. **Unverified**, see below | Regulatory team |
 
 After changing the workbook, rebuild and commit the generated JSON:
@@ -54,9 +54,13 @@ every entry with the original text next to the machine reading, for checking.
 
 ## Open items for the regulatory team
 
-- **RDA table**: values were entered from secondary summaries of ICMR-NIN 2020 and every row is
-  `"verified": false`. Until a row is checked and set to `true`, %RDA results that use it are
-  "Needs review". Children, pregnancy and lactation have no reference rows yet.
+- **RDA table**: 14 nutrients (vitamins A, D, B1, B2, niacin, B6, folate, B12, C; calcium,
+  magnesium, iron, zinc, iodine) are verified against the official ICMR-NIN 2020 brief note
+  (nin.res.in/rdabook/brief_note.pdf, Tables 3 and 4), and a test pins them to those values. The
+  other 10 (vitamins E and K, biotin, pantothenic acid, selenium, copper, manganese, chromium,
+  phosphorus, potassium) are not in the brief note and stay `"verified": false` until checked
+  against the full ICMR-NIN 2020 report; %RDA results using them are "Needs review". Children,
+  pregnancy and lactation have no reference rows yet.
 - **Additive schedules**: the workbook has no additive sheet. Additive rows stay "Needs review"
   until the FSSAI additive schedule for each food category is added (`ADDITIVE_SCHEDULE_BY_CATEGORY`)
   and the INS list is verified. Permitted levels are deliberately not filled in.

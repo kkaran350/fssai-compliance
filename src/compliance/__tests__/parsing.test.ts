@@ -3,7 +3,7 @@ import { parseLimitText } from '../limitParser';
 import { findQuantities } from '../units';
 import { elementFraction } from '../chemistry';
 import { parseFormulation, servingsPerDayFromText } from '../formulationParser';
-import { canonicalNutrient } from '../nutrients';
+import { canonicalNutrient, RDA_TABLE } from '../nutrients';
 import { REGULATION_DB } from '../knowledgeBase';
 
 describe('limit text parsing', () => {
@@ -107,5 +107,21 @@ describe('regulation database', () => {
     const byId = (id: string) => REGULATION_DB.entries.find((e) => e.id === id)!;
     expect(byId('II:432').citation).toMatch(/^Schedule II, S\. No\. 432/);
     expect(byId('IV-Probiotics:1').group).toBe('Probiotics');
+  });
+});
+
+describe('RDA reference table', () => {
+  // ICMR-NIN 2020 brief note (nin.res.in/rdabook/brief_note.pdf), Tables 3 and 4: [men, women]
+  const OFFICIAL: Record<string, [number, number]> = {
+    'Vitamin A': [1000, 840], 'Vitamin D': [15, 15], 'Vitamin B1': [1.8, 1.7], 'Vitamin B2': [2.5, 2.4],
+    Niacin: [18, 14], 'Vitamin B6': [2.4, 1.9], Folate: [300, 220], 'Vitamin B12': [2.2, 2.2],
+    'Vitamin C': [80, 65], Calcium: [1000, 1000], Magnesium: [440, 370], Iron: [19, 29],
+    Zinc: [17, 13], Iodine: [150, 150],
+  };
+
+  it('matches the official ICMR-NIN 2020 values for every verified row', () => {
+    const verified = RDA_TABLE.filter((r) => r.verified);
+    expect(verified.map((r) => r.nutrient).sort()).toEqual(Object.keys(OFFICIAL).sort());
+    for (const r of verified) expect([r.adult_man, r.adult_woman]).toEqual(OFFICIAL[r.nutrient]);
   });
 });

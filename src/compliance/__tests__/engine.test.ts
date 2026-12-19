@@ -117,9 +117,12 @@ describe('%RDA', () => {
     expect(a.status).toBe('fail');
   });
 
-  it('marks results as needing review while the RDA table is unverified', () => {
-    const a = one('Vitamin C (L-Ascorbic Acid) - 40 mg');
-    expect(a.checks.find((c) => c.rule === 'rda-range')!.status).toBe('review');
+  it('passes a verified RDA row and sends an unverified one to review', () => {
+    const verified = one('Vitamin C (L-Ascorbic Acid) - 40 mg');
+    expect(verified.checks.find((c) => c.rule === 'rda-range')!.status).toBe('pass');
+    expect(verified.status).toBe('pass');
+    const unverified = one('Elemental Selenium (as Sodium Selenite) - 20 mcg');
+    expect(unverified.checks.find((c) => c.rule === 'rda-range')!.status).toBe('review');
   });
 
   it('adds up the same nutrient from several sources', () => {
