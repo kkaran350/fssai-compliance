@@ -155,12 +155,14 @@ describe('report', () => {
     expect(r.summary).toMatchObject({ pass: 1, fail: 1, review: 0, score: 50, overall: 'fail' });
   });
 
-  it('marks additives for review until the additive schedule is configured', () => {
+  it('checks additives against the FSSAI list for the product format', () => {
     const r = run(`Active Ingredients:
 - Glucosamine Hydrochloride - 1500 mg
 Excipients:
 - Magnesium Stearate`);
-    expect(r.additives[0].reference?.insNo).toBe('INS 470(iii)');
+    // Capsule (adultMen default) -> tablet/capsule/syrup list, S.No. 41, 2%; no quantity, so review.
+    expect(r.additives[0].listing?.row.sNo).toBe(41);
+    expect(r.additives[0].insNo).toBe('470');
     expect(r.additives[0].status).toBe('review');
   });
 });

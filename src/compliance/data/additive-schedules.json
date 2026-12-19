@@ -1,0 +1,1530 @@
+{
+ "sources": [
+  {
+   "document": "FSSAI Direction dated 29.03.2022 operationalising the FSS (Nutra) Regulations, 2022 (Annexure 3, pages 68–75)",
+   "file": "data/fssai/2022-03-29_direction_nutra_regulations_2022.pdf",
+   "url": "https://fssai.gov.in/docs/food-law/advisory/624ac1be799dbDirection_Nutra_30_03_2022.pdf"
+  },
+  {
+   "document": "FSSAI Order dated 10.05.2022 (additional additives at GMP level)",
+   "file": "data/fssai/2022-05-10_order_additional_additives.pdf",
+   "url": "https://fssai.gov.in/docs/food-law/advisory/627a160339d32Order_FSS_Nutra_10_05_2022.pdf"
+  },
+  {
+   "document": "FSSAI Direction dated 18.10.2022 re-operationalising both of the above from 01.10.2022",
+   "file": "data/fssai/2022-10-18_direction_reoperationalisation.pdf",
+   "url": "https://fssai.gov.in/docs/food-law/advisory/63849e4f8ba75Direction_Nutra_28_11_2022.pdf"
+  }
+ ],
+ "lists": [
+  {
+   "id": "FSMP",
+   "title": "List of food additives for Food for Special Medical Purpose including dietetic formulae for slimming purposes and weight reduction",
+   "appliesTo": "Food for Special Medical Purpose, including dietetic formulae for slimming and weight reduction (categories 13.3, 13.4)",
+   "reference": "FSSAI Direction dated 29.03.2022 (FSS (Nutra) Regulations, 2022), Annexure 3: List of food additives for Food for Special Medical Purpose including dietetic formulae for slimming purposes and weight reduction",
+   "note": null,
+   "rows": [
+    {
+     "sNo": 1,
+     "name": "Acesulfame potassium",
+     "insNo": "950",
+     "functionalUse": null,
+     "maxLevel": "500 mg/kg",
+     "note": "450 mg/kg for slimming and weight reduction products"
+    },
+    {
+     "sNo": 2,
+     "name": "ASCORBYL ESTERS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "500 mg/kg",
+     "note": "allowed for slimming and weight reduction products only"
+    },
+    {
+     "sNo": 3,
+     "name": "Aspartame",
+     "insNo": "951",
+     "functionalUse": null,
+     "maxLevel": "1,000 mg/kg",
+     "note": "1000 mg/kg for slimming and weight reduction products"
+    },
+    {
+     "sNo": 4,
+     "name": "Aspartame-acesulfame salt",
+     "insNo": "962",
+     "functionalUse": null,
+     "maxLevel": "500 mg/kg",
+     "note": "450 mg/kg for slimming and weight reduction products"
+    },
+    {
+     "sNo": 5,
+     "name": "BENZOATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "1,500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 6,
+     "name": "beta-Carotenes (vegetable)",
+     "insNo": "160a(ii)",
+     "functionalUse": null,
+     "maxLevel": "600 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 7,
+     "name": "Brilliant blue FCF",
+     "insNo": "133",
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 8,
+     "name": "Caramel III – Ammonia caramel",
+     "insNo": "150c",
+     "functionalUse": null,
+     "maxLevel": "20,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 9,
+     "name": "Caramel IV - Sulfite Ammonia caramel",
+     "insNo": "150d",
+     "functionalUse": null,
+     "maxLevel": "20,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 10,
+     "name": "CAROTENOIDS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 11,
+     "name": "Diacetyltartaric and fatty acid esters of glycerol",
+     "insNo": "472e",
+     "functionalUse": null,
+     "maxLevel": "5,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 12,
+     "name": "Grape skin extract",
+     "insNo": "163(ii)",
+     "functionalUse": null,
+     "maxLevel": "250 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 13,
+     "name": "Indigotine (Indigo carmine)",
+     "insNo": "132",
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 14,
+     "name": "Neotame",
+     "insNo": "961",
+     "functionalUse": null,
+     "maxLevel": "33 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 15,
+     "name": "PHOSPHATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "2,200 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 16,
+     "name": "Polydimethylsiloxane",
+     "insNo": "900a",
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 17,
+     "name": "POLYSORBATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "1,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 18,
+     "name": "Ponceau 4R (Cochineal red A)",
+     "insNo": "124",
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 19,
+     "name": "Propylene glycol esters of fatty acids",
+     "insNo": "477",
+     "functionalUse": null,
+     "maxLevel": "5,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 20,
+     "name": "RIBOFLAVINS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 21,
+     "name": "SACCHARINS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "200 mg/kg",
+     "note": "300 mg/kg for slimming and weight reduction products"
+    },
+    {
+     "sNo": 22,
+     "name": "SORBATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "1,500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 23,
+     "name": "Steviol glycosides",
+     "insNo": "960",
+     "functionalUse": null,
+     "maxLevel": "350 mg/kg",
+     "note": "270 mg/kg for slimming and weight reduction products"
+    },
+    {
+     "sNo": 24,
+     "name": "Sucralose (Trichloro galacto sucrose)",
+     "insNo": "955",
+     "functionalUse": null,
+     "maxLevel": "400 mg/kg",
+     "note": "320 mg/kg for slimming and weight reduction products"
+    },
+    {
+     "sNo": 25,
+     "name": "Sucroglycerides",
+     "insNo": "474",
+     "functionalUse": null,
+     "maxLevel": "5,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 26,
+     "name": "Sunset yellow FCF",
+     "insNo": "110",
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "FSDU",
+   "title": "List of food additives for Food for special Dietary Use",
+   "appliesTo": "Food for Special Dietary Use (category 13.5)",
+   "reference": "FSSAI Direction dated 29.03.2022 (FSS (Nutra) Regulations, 2022), Annexure 3: List of food additives for Food for special Dietary Use",
+   "note": null,
+   "rows": [
+    {
+     "sNo": 1,
+     "name": "Acesulfame potassium",
+     "insNo": "950",
+     "functionalUse": null,
+     "maxLevel": "450 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 2,
+     "name": "Alitame",
+     "insNo": "956",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 3,
+     "name": "ASCORBYL ESTERS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 4,
+     "name": "Aspartame",
+     "insNo": "951",
+     "functionalUse": null,
+     "maxLevel": "1,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 5,
+     "name": "Aspartame-acesulfame salt",
+     "insNo": "962",
+     "functionalUse": null,
+     "maxLevel": "450 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 6,
+     "name": "BENZOATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "2,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 7,
+     "name": "Brilliant blue FCF",
+     "insNo": "133",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 8,
+     "name": "Caramel III – Ammonia caramel",
+     "insNo": "150c",
+     "functionalUse": null,
+     "maxLevel": "20,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 9,
+     "name": "Caramel IV - Sulfite ammonia caramel",
+     "insNo": "150d",
+     "functionalUse": null,
+     "maxLevel": "20,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 10,
+     "name": "Beta-Carotenes (vegetable)",
+     "insNo": "160a(ii)",
+     "functionalUse": null,
+     "maxLevel": "600 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 11,
+     "name": "CAROTENOIDS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 12,
+     "name": "Diacetyltartaric and fatty acid esters of glycerol",
+     "insNo": "472e",
+     "functionalUse": null,
+     "maxLevel": "5,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 13,
+     "name": "Grape skin extract",
+     "insNo": "163(ii)",
+     "functionalUse": null,
+     "maxLevel": "250 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 14,
+     "name": "Indigotine (Indigo carmine)",
+     "insNo": "132",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 15,
+     "name": "Neotame",
+     "insNo": "961",
+     "functionalUse": null,
+     "maxLevel": "65 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 16,
+     "name": "PHOSPHATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "2,200 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 17,
+     "name": "Polydimethylsiloxane",
+     "insNo": "900a",
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 18,
+     "name": "Ponceau 4R (Cochineal red A)",
+     "insNo": "124",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 19,
+     "name": "RIBOFLAVINS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 20,
+     "name": "SACCHARINS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "200 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 21,
+     "name": "SORBATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "1,500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 22,
+     "name": "Steviol glycosides",
+     "insNo": "960",
+     "functionalUse": null,
+     "maxLevel": "660 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 23,
+     "name": "Sucralose (Trichloro galactosucrose)",
+     "insNo": "955",
+     "functionalUse": null,
+     "maxLevel": "400 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 24,
+     "name": "Sunset yellow FCF",
+     "insNo": "110",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "HS",
+   "title": "List of food additives for use for Health supplements, Nutraceuticals, Prebiotics and Probiotics",
+   "appliesTo": "Health Supplements, Nutraceuticals, Prebiotic and Probiotic food (category 13.6), formats other than tablet/capsule/pills/syrup",
+   "reference": "FSSAI Direction dated 29.03.2022 (FSS (Nutra) Regulations, 2022), Annexure 3: List of food additives for use for Health supplements, Nutraceuticals, Prebiotics and Probiotics",
+   "note": "The FBO shall use the additives as permitted for different food categories as given in the above lists till the time the additives are notified in the FSS (FPS&FA) Regulations, 2011.",
+   "rows": [
+    {
+     "sNo": 1,
+     "name": "Acesulfame potassium",
+     "insNo": "950",
+     "functionalUse": null,
+     "maxLevel": "2,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 2,
+     "name": "ASCORBYL ESTERS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 3,
+     "name": "Aspartame",
+     "insNo": "951",
+     "functionalUse": null,
+     "maxLevel": "5,500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 4,
+     "name": "Aspartame-Acesulfame salt",
+     "insNo": "962",
+     "functionalUse": null,
+     "maxLevel": "2,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 5,
+     "name": "Beeswax",
+     "insNo": "901",
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 6,
+     "name": "BENZOATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "2,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 7,
+     "name": "beta-Carotenes (vegetable)",
+     "insNo": "160a(ii)",
+     "functionalUse": null,
+     "maxLevel": "600 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 8,
+     "name": "Brilliant blue FCF",
+     "insNo": "133",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 9,
+     "name": "Butylated hydroxyanisole (BHA)",
+     "insNo": "320",
+     "functionalUse": null,
+     "maxLevel": "400 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 10,
+     "name": "Butylated hydroxytoluene (BHT)",
+     "insNo": "321",
+     "functionalUse": null,
+     "maxLevel": "400 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 11,
+     "name": "Candelilla wax",
+     "insNo": "902",
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 12,
+     "name": "Caramel III – Ammonia caramel",
+     "insNo": "150c",
+     "functionalUse": null,
+     "maxLevel": "20,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 13,
+     "name": "Caramel IV – Sulfite ammonia caramel",
+     "insNo": "150d",
+     "functionalUse": null,
+     "maxLevel": "20,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 14,
+     "name": "Carnauba wax",
+     "insNo": "903",
+     "functionalUse": null,
+     "maxLevel": "5,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 15,
+     "name": "CAROTENOIDS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 16,
+     "name": "Castor oil",
+     "insNo": "1503",
+     "functionalUse": null,
+     "maxLevel": "1,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 17,
+     "name": "CHLOROPHYLLS AND CHLOROPHYLLINS, COPPER COMPLEXES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 18,
+     "name": "Diacetyltartaric and fatty acid esters of glycerol",
+     "insNo": "472e",
+     "functionalUse": null,
+     "maxLevel": "5,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 19,
+     "name": "ETHYLENE DIAMINE TETRA ACETATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "150 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 20,
+     "name": "Fast green FCF",
+     "insNo": "143",
+     "functionalUse": null,
+     "maxLevel": "600 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 21,
+     "name": "Grape skin extract",
+     "insNo": "163(ii)",
+     "functionalUse": null,
+     "maxLevel": "500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 22,
+     "name": "Indigotine (Indigo carmine)",
+     "insNo": "132",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 23,
+     "name": "IRON OXIDES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "7,500 mg/kg",
+     "note": "For use in surface treatment only"
+    },
+    {
+     "sNo": 24,
+     "name": "Neotame",
+     "insNo": "961",
+     "functionalUse": null,
+     "maxLevel": "90 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 25,
+     "name": "PHOSPHATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "2,200 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 26,
+     "name": "Polydimethylsiloxane",
+     "insNo": "900a",
+     "functionalUse": null,
+     "maxLevel": "50 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 27,
+     "name": "Polyethylene Glycol",
+     "insNo": "1521",
+     "functionalUse": null,
+     "maxLevel": "70,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 28,
+     "name": "POLYSORBATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "25,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 29,
+     "name": "Polyvinyl alcohol",
+     "insNo": "1203",
+     "functionalUse": null,
+     "maxLevel": "45,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 30,
+     "name": "Polyvinyl pyrrolidone",
+     "insNo": "1201",
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 31,
+     "name": "Ponceau 4R (Cochineal red A)",
+     "insNo": "124",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 32,
+     "name": "Propyl gallate",
+     "insNo": "310",
+     "functionalUse": null,
+     "maxLevel": "400 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 33,
+     "name": "RIBOFLAVINS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 34,
+     "name": "SACCHARINS",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "1,200 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 35,
+     "name": "Shellac, Bleached",
+     "insNo": "904",
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 36,
+     "name": "SORBATES",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "2,000 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 37,
+     "name": "Steviol Glycosides",
+     "insNo": "960",
+     "functionalUse": null,
+     "maxLevel": "2,500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 38,
+     "name": "Sucralose (Trichloro galactosucrose)",
+     "insNo": "955",
+     "functionalUse": null,
+     "maxLevel": "2,400 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 39,
+     "name": "Sucroglycerides",
+     "insNo": "474",
+     "functionalUse": null,
+     "maxLevel": "2,500 mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 40,
+     "name": "Sunset yellow FCF",
+     "insNo": "110",
+     "functionalUse": null,
+     "maxLevel": "300 mg/kg",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "FORMAT",
+   "title": "List of food additives to be used in formats such as tablets, capsules and syrups",
+   "appliesTo": "Products in tablet, capsule, pill or syrup format",
+   "reference": "FSSAI Direction dated 29.03.2022 (FSS (Nutra) Regulations, 2022), Annexure 3: List of food additives to be used in formats such as tablets, capsules and syrups",
+   "note": null,
+   "rows": [
+    {
+     "sNo": 1,
+     "name": "Acacia gum",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 2,
+     "name": "Acetone",
+     "insNo": null,
+     "functionalUse": "Solvent for coating",
+     "maxLevel": "GMP (does not remain in the tablet and residual levels to be as per IP)",
+     "note": null
+    },
+    {
+     "sNo": 3,
+     "name": "Ascorbic acid and its esters and salts",
+     "insNo": null,
+     "functionalUse": "Antioxidant",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 4,
+     "name": "Benzoic acid and its salts",
+     "insNo": null,
+     "functionalUse": "Preservative",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 5,
+     "name": "BHA",
+     "insNo": null,
+     "functionalUse": "Antioxidant",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 6,
+     "name": "BHT",
+     "insNo": null,
+     "functionalUse": "Antioxidant",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 7,
+     "name": "Bronopol",
+     "insNo": null,
+     "functionalUse": "Preservative",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 8,
+     "name": "Calcium carbonate",
+     "insNo": null,
+     "functionalUse": "Diluent, Dissintegrant",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 9,
+     "name": "Calcium stearate",
+     "insNo": null,
+     "functionalUse": "Lubricant",
+     "maxLevel": "1%",
+     "note": null
+    },
+    {
+     "sNo": 10,
+     "name": "Carboxymethyl cellulose Calcium",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "5-15%",
+     "note": null
+    },
+    {
+     "sNo": 11,
+     "name": "Carrageenan gum",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 12,
+     "name": "Cellulose acetate phthalate",
+     "insNo": null,
+     "functionalUse": "Coating agent",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 13,
+     "name": "Citric acid",
+     "insNo": null,
+     "functionalUse": "Disintegrant",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 14,
+     "name": "Citric and fatty acid esters of glycerol",
+     "insNo": null,
+     "functionalUse": "Stabilizer",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 15,
+     "name": "Copovidone",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "2-5%",
+     "note": null
+    },
+    {
+     "sNo": 16,
+     "name": "Corn oil",
+     "insNo": null,
+     "functionalUse": "Vehicle",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 17,
+     "name": "Corn starch",
+     "insNo": null,
+     "functionalUse": "Diluent, Binding agent, Dissintegrant",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 18,
+     "name": "Cross carmellose sodium",
+     "insNo": null,
+     "functionalUse": "Disintegrant",
+     "maxLevel": "0.5 to 5 %",
+     "note": null
+    },
+    {
+     "sNo": 19,
+     "name": "Cyclodextrin",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 20,
+     "name": "Dextrose",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 21,
+     "name": "Dicalcium phosphate",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 22,
+     "name": "Ethyl acetate",
+     "insNo": null,
+     "functionalUse": "Solvent for coating",
+     "maxLevel": "GMP (does not remain in the tablet and residual levels to be as per IP)",
+     "note": null
+    },
+    {
+     "sNo": 23,
+     "name": "Ethyl alcohol",
+     "insNo": null,
+     "functionalUse": "Solvent for coating",
+     "maxLevel": "GMP (does not remain in the tablet and residual levels to be as per IP)",
+     "note": null
+    },
+    {
+     "sNo": 24,
+     "name": "Ethyl cellulose",
+     "insNo": null,
+     "functionalUse": "Coating agent, Ingredient of capsule shells",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 25,
+     "name": "Fructose",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 26,
+     "name": "Gelatin",
+     "insNo": null,
+     "functionalUse": "Binding agent, Ingredient of capsule shells",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 27,
+     "name": "Glycerin",
+     "insNo": null,
+     "functionalUse": "Vehicle, Humectant for capsule shells",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 28,
+     "name": "Guar gum",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 29,
+     "name": "Hydrogenated castor oil",
+     "insNo": null,
+     "functionalUse": "Lubricant",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 30,
+     "name": "Hydrogenated vegetable oil",
+     "insNo": null,
+     "functionalUse": "Lubricant",
+     "maxLevel": "1%",
+     "note": null
+    },
+    {
+     "sNo": 31,
+     "name": "Hydroxy propyl methylcellulose",
+     "insNo": null,
+     "functionalUse": "Coating agent, Ingredient of capsule shells",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 32,
+     "name": "Isomalt",
+     "insNo": null,
+     "functionalUse": "Soluble fiber",
+     "maxLevel": "15%",
+     "note": null
+    },
+    {
+     "sNo": 33,
+     "name": "Kaolin",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 34,
+     "name": "Lactitol",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "200 mgper capsule",
+     "note": null
+    },
+    {
+     "sNo": 35,
+     "name": "Lactose",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 36,
+     "name": "Lecithin and its salts/esters from soya or other sources",
+     "insNo": null,
+     "functionalUse": "Emulsifier, Stabilizer",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 37,
+     "name": "Light magnesium carbonate",
+     "insNo": null,
+     "functionalUse": "Anticaking agent",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 38,
+     "name": "Light magnesium oxide",
+     "insNo": null,
+     "functionalUse": "Anticaking agent",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 39,
+     "name": "Liquid glucose",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 40,
+     "name": "Magnesium carbonate",
+     "insNo": null,
+     "functionalUse": "Adsorbant",
+     "maxLevel": "0.3%",
+     "note": null
+    },
+    {
+     "sNo": 41,
+     "name": "Magnesium stearate",
+     "insNo": null,
+     "functionalUse": "Antisticking agent, Glidant",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 42,
+     "name": "Maize Starch",
+     "insNo": null,
+     "functionalUse": "Diluent, Binding agent, Dissintegrant",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 43,
+     "name": "Maltitol",
+     "insNo": null,
+     "functionalUse": "Sweetener, Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 44,
+     "name": "Maltodextrin",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 45,
+     "name": "Maltose",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 46,
+     "name": "Manitol",
+     "insNo": null,
+     "functionalUse": "Diluent, Sweetner",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 47,
+     "name": "Methyl paraben and its salts",
+     "insNo": null,
+     "functionalUse": "Preservative",
+     "maxLevel": "0.2%",
+     "note": null
+    },
+    {
+     "sNo": 48,
+     "name": "Microcrystalline cellulose",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 49,
+     "name": "Peanut oil",
+     "insNo": null,
+     "functionalUse": "Vehicle",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 50,
+     "name": "Pectin",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 51,
+     "name": "PEG 4000",
+     "insNo": null,
+     "functionalUse": "Diluent for direct compression tablets",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 52,
+     "name": "Colors permitted under Rule 127 of Drugs & Cosmetics Rules including lake colours",
+     "insNo": null,
+     "functionalUse": "Coloring agents",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 53,
+     "name": "Poly ethylene glycol (PEG)",
+     "insNo": null,
+     "functionalUse": "Vehicle, Humectant for capsule shells",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 54,
+     "name": "Povidone",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "5%",
+     "note": null
+    },
+    {
+     "sNo": 55,
+     "name": "Propyl paraben and its salts",
+     "insNo": null,
+     "functionalUse": "Preservative",
+     "maxLevel": "0.02%",
+     "note": null
+    },
+    {
+     "sNo": 56,
+     "name": "Propylene glycol",
+     "insNo": null,
+     "functionalUse": "Vehicle, Humectant for capsule shells",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 57,
+     "name": "Purified Talc",
+     "insNo": null,
+     "functionalUse": "Glidant, Dusting powder for coating",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 58,
+     "name": "Saff flower oil",
+     "insNo": null,
+     "functionalUse": "Vehicle",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 59,
+     "name": "Sodium alginate",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "5%",
+     "note": null
+    },
+    {
+     "sNo": 60,
+     "name": "Sodium starch glycolate",
+     "insNo": null,
+     "functionalUse": "Disintegrant, Binder, Thickening agent",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 61,
+     "name": "Sorbitan crystalline",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "15%",
+     "note": null
+    },
+    {
+     "sNo": 62,
+     "name": "Polysorbates (Tweens)",
+     "insNo": null,
+     "functionalUse": "Solubalizers",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 63,
+     "name": "Sorbitol liquid",
+     "insNo": null,
+     "functionalUse": "Vehicle, Humectant for capsule shells",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 64,
+     "name": "Starch, pregelatinized",
+     "insNo": null,
+     "functionalUse": "Disintegrant",
+     "maxLevel": "1%",
+     "note": null
+    },
+    {
+     "sNo": 65,
+     "name": "Stearic acid",
+     "insNo": null,
+     "functionalUse": "Antisticking agent, Glidant",
+     "maxLevel": "2%",
+     "note": null
+    },
+    {
+     "sNo": 66,
+     "name": "Sucrose",
+     "insNo": null,
+     "functionalUse": "Diluent, Coating agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 67,
+     "name": "Sunflower oil",
+     "insNo": null,
+     "functionalUse": "Vehicle",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 68,
+     "name": "TBHQ",
+     "insNo": null,
+     "functionalUse": "Antioxidant",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 69,
+     "name": "Tocoferol and its esters",
+     "insNo": null,
+     "functionalUse": "Antioxidant",
+     "maxLevel": "0.5%",
+     "note": null
+    },
+    {
+     "sNo": 70,
+     "name": "Tragacanth gum",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 71,
+     "name": "Tribasic calcium phosphate",
+     "insNo": null,
+     "functionalUse": "Diluent, anticaking agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 72,
+     "name": "Tricalcium phosphate",
+     "insNo": null,
+     "functionalUse": "Diluent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 73,
+     "name": "Vegetable oils",
+     "insNo": null,
+     "functionalUse": "Vehicle",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 74,
+     "name": "Xanthan gum",
+     "insNo": null,
+     "functionalUse": "Binding agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 75,
+     "name": "Xylitol",
+     "insNo": null,
+     "functionalUse": "Diluent, Sweetner",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 76,
+     "name": "Zinc stearate",
+     "insNo": null,
+     "functionalUse": "Lubricant",
+     "maxLevel": "0.5-1.5%",
+     "note": null
+    },
+    {
+     "sNo": 77,
+     "name": "Glycerol palmito stearate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 78,
+     "name": "Medium chain triglyceride",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 79,
+     "name": "Glyceryl behenate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 80,
+     "name": "Triethyl citrate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 81,
+     "name": "Methacrylate copolymers",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 82,
+     "name": "Propane 1, 2 diol alginate (INS 405)",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "1200mg/kg",
+     "note": null
+    },
+    {
+     "sNo": 83,
+     "name": "Isopropyl alcohol",
+     "insNo": null,
+     "functionalUse": "Solvent for coating",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 84,
+     "name": "Dichloromethane",
+     "insNo": null,
+     "functionalUse": "Solvent for coating",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 85,
+     "name": "Potassium chloride",
+     "insNo": null,
+     "functionalUse": "Gelling agent",
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 86,
+     "name": "Magnesium Aluminometasilicate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "1%",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "GMP-ORDER",
+   "title": "Additives allowed at GMP level in addition to the GMP Table (Appendix A) of FSS (FPS&FA) Regulations, 2011",
+   "appliesTo": "All products under the FSS (Nutra) Regulations, 2022",
+   "reference": "FSSAI Order dated 10.05.2022 (Std/SP-05/T(Nutraceutical-2022) [E-5148]), para 2(i) and 3(i)",
+   "note": "These were in Schedule VE of the FSS (Nutraceutical) Regulations, 2016 but are not in the GMP Table.",
+   "rows": [
+    {
+     "sNo": 1,
+     "name": "Ammonium acetate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 2,
+     "name": "Ammonium lactate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 3,
+     "name": "Choline salt and esters",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 4,
+     "name": "Cross carmellose sodium",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 5,
+     "name": "Potassium hydrogen malate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 6,
+     "name": "Sodium starch glycolate",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    },
+    {
+     "sNo": 7,
+     "name": "Sucrose oligoesters - Type I and II",
+     "insNo": null,
+     "functionalUse": null,
+     "maxLevel": "GMP",
+     "note": null
+    }
+   ]
+  }
+ ]
+}

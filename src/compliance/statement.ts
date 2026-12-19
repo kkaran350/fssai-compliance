@@ -4,7 +4,7 @@ import type {
   IngredientValidationItem,
   ProductDetails,
 } from '../types';
-import { ADDITIVE_SCHEDULE_BY_CATEGORY } from './additives';
+import { formatIns } from './additives';
 import { ComplianceReport } from './types';
 
 export const MANUAL = '[Requires Manual Verification]';
@@ -32,18 +32,20 @@ export function reportToStatementRows(report: ComplianceReport): {
     };
   });
 
-  const schedule = ADDITIVE_SCHEDULE_BY_CATEGORY[report.product.categoryNo];
   const additives: AdditiveValidationItem[] = report.additives.map((a, i) => {
     const problems = a.checks.filter((c) => c.status !== 'pass').map((c) => c.message);
+    const notes = [a.reference?.functionalClass ?? a.listing?.row.functionalUse, a.actualLevel ? `Used: ${a.actualLevel}` : null, a.insSource ? `INS from ${a.insSource}` : null]
+      .filter(Boolean)
+      .join('. ');
     return {
       id: a.item.id || `add-${i + 1}`,
-      additiveName: a.reference ? a.reference.name : a.item.name,
-      schedule: schedule ?? MANUAL,
-      insNo: a.reference?.insNo ?? MANUAL,
-      permittedLevel: MANUAL,
+      additiveName: a.displayName,
+      schedule: a.listing?.citation ?? MANUAL,
+      insNo: formatIns(a.insNo) ?? (a.checks.some((c) => c.rule === 'ins' && c.status === 'pass') ? 'Not applicable' : MANUAL),
+      permittedLevel: a.permittedLevel ?? MANUAL,
       isVerified: a.status === 'pass',
       status: a.status,
-      notes: a.reference?.functionalClass,
+      notes: notes || undefined,
       manualVerificationReason: problems.length ? problems.join(' ') : undefined,
     };
   });

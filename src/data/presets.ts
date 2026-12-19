@@ -72,7 +72,7 @@ Food Additives & Excipients:
     },
     product: {
       productName: 'JointFlex Max Glucosamine & Boswellia Film-Coated Tablet',
-      categoryNo: '13.2',
+      categoryNo: '13.6',
       targetGroup: 'Adults & Elderly (> 40 Years)',
       targetPhysiologicalCondition: 'Bone, Joint Mobility & Cartilage Strength Support',
       productFormat: 'Film-Coated Tablet',
@@ -145,7 +145,7 @@ Food Additives & Excipients:
     },
     product: {
       productName: 'FloraGut Daily Probiotic 5 Billion CFU Powder Sachet',
-      categoryNo: '13.5',
+      categoryNo: '13.6',
       targetGroup: 'Adults & Children above 5 years',
       targetPhysiologicalCondition: 'Digestive & Gut Microbiome Balance',
       productFormat: 'Powder Sachet (1.5g)',

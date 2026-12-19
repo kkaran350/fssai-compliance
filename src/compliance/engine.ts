@@ -1,4 +1,5 @@
-import { ADDITIVE_SCHEDULE_BY_CATEGORY, findAdditive } from './additives';
+import { applicableAdditiveLists } from './additives';
+import { assessAdditive, unitWeight } from './additiveEngine';
 import { matchItem, CONFIDENT_SCORE } from './matcher';
 import {
   canonicalNutrient,
@@ -257,28 +258,6 @@ function declaredQuantity(
   return text;
 }
 
-function assessAdditive(item: FormulationItem, product: ProductContext): AdditiveAssessment {
-  const checks: CheckResult[] = [];
-  const reference = findAdditive([item.name, ...item.qualifiers].join(' '));
-  if (!reference) {
-    checks.push({ rule: 'additive-reference', status: 'review', message: 'Not in the additive reference list; confirm it is permitted for this category and its INS number.' });
-  } else {
-    if (!reference.insNo) {
-      checks.push({ rule: 'ins', status: 'review', message: `${reference.functionalClass}. Confirm how it should be declared.` });
-    } else {
-      checks.push({ rule: 'ins', status: reference.verified ? 'pass' : 'review', message: `${reference.insNo}${reference.verified ? '' : ' (from the INS list; not yet verified against the FSSAI schedule)'}.` });
-    }
-    if (reference.notes) checks.push({ rule: 'additive-note', status: 'review', message: reference.notes });
-  }
-  const schedule = ADDITIVE_SCHEDULE_BY_CATEGORY[product.categoryNo];
-  checks.push(
-    schedule
-      ? { rule: 'additive-schedule', status: 'pass', message: `${schedule} applies to category ${product.categoryNo}.` }
-      : { rule: 'additive-schedule', status: 'review', message: `Additive schedule and permitted level for category ${product.categoryNo || '(not set)'} are not configured yet.` },
-  );
-  return { item, reference, checks, status: worst(checks.map((c) => c.status)) };
-}
-
 /** Check a whole formulation. Pure function: same input, same output. */
 export function evaluateFormulation(
   items: FormulationItem[],
@@ -294,7 +273,9 @@ export function evaluateFormulation(
   const additiveItems = items.filter((i) => i.role === 'additive');
 
   const ingredients = ingredientItems.map((i) => assessIngredient(i, ctx, db));
-  const additives = additiveItems.map((i) => assessAdditive(i, ctx));
+  const additiveLists = applicableAdditiveLists(product.categoryNo, product.productFormat);
+  const unit = unitWeight(product, items);
+  const additives = additiveItems.map((i) => assessAdditive(i, additiveLists, unit));
 
   // Same nutrient from several sources: the TOTAL must stay within the %RDA range.
   const byNutrient = new Map<string, IngredientAssessment[]>();
@@ -327,8 +308,16 @@ export function evaluateFormulation(
   if (ingredients.some((a) => a.rdaPercent.some((r) => !r.verified))) {
     productChecks.push({ rule: 'rda-reference', status: 'review', message: 'The RDA reference table has not been verified against ICMR-NIN 2020 yet, so %RDA results need review.' });
   }
-  if (additives.length && !ADDITIVE_SCHEDULE_BY_CATEGORY[product.categoryNo]) {
-    productChecks.push({ rule: 'additive-schedule', status: 'review', message: 'Additive schedules are not in the regulation workbook yet; additive rows need manual confirmation.' });
+  if (additiveLists.productClass === 'unknown') {
+    productChecks.push({ rule: 'additive-schedule', status: 'review', message: `${additiveLists.basis} Use 13.6 (health supplements, nutraceuticals, pre/probiotics), 13.5 (FSDU) or 13.3/13.4 (FSMP).` });
+  } else if (additiveLists.dosageFormat === null && additives.length) {
+    productChecks.push({ rule: 'additive-schedule', status: 'review', message: 'Product format not set, so it is unclear whether the tablet/capsule/syrup additive list applies.' });
+  }
+  if (additiveLists.productClass === 'FSMP' && /\b(tablets?|capsules?|pills?|drops|gumm(y|ies)|jelly|chewables?|strips?)\b/i.test(product.productFormat || '')) {
+    productChecks.push({ rule: 'format', status: 'fail', message: `FSMP may not be made as tablets, capsules, pills, liquid drops, gummies, jelly, chewables or mouth-dissolving strips (FSS (Nutra) Regulations, 2022, FSMP delivery formats); format is "${product.productFormat}".` });
+  }
+  if (additiveLists.dosageFormat && ingredients.some((a) => a.match?.entry.schedule === 'IV-Probiotics')) {
+    productChecks.push({ rule: 'format', status: 'review', message: 'Probiotic food in tablet/capsule/pill/liquid-drop format needs prior approval of the Food Authority (FSS (Nutra) Regulations, 2022, probiotic delivery formats).' });
   }
   if (ingredients.length === 0) {
     productChecks.push({ rule: 'ingredients', status: 'fail', message: 'No active ingredients found in the formulation.' });
@@ -345,6 +334,11 @@ export function evaluateFormulation(
     ingredients,
     additives,
     productChecks,
+    additiveRules: {
+      basis: additiveLists.basis,
+      lists: additiveLists.primary.map((l) => l.reference),
+      unitWeight: unit ? `${unit.basis}${unit.exact ? '' : ' (lower bound)'}` : null,
+    },
     summary: { pass, review, fail, score: rows.length ? Math.round((pass / rows.length) * 100) : 0, overall },
     regulationSource: db.source,
   };

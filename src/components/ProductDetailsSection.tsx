@@ -8,15 +8,13 @@ interface ProductDetailsSectionProps {
   onChange: (updated: ProductDetails) => void;
 }
 
+// Food category numbers used by the FSS (Nutra) Regulations, 2022 (FSS (FPS&FA) Appendix A numbering).
+// The category decides which FSSAI additive list applies.
 const CATEGORY_OPTIONS = [
-  { value: '13.6', label: '13.6 - Food Supplements / Health Supplements' },
-  { value: '13.2', label: '13.2 - Health Supplements (Vitamins/Minerals/Nutraceuticals)' },
-  { value: '13.1', label: '13.1 - Infant Formulae & Special Dietary Foods' },
-  { value: '13.3', label: '13.3 - Food for Special Dietary Uses (FSDU)' },
-  { value: '13.4', label: '13.4 - Food for Special Medical Purposes (FSMP)' },
-  { value: '13.5', label: '13.5 - Specialty Foods containing Prebiotics/Probiotics' },
-  { value: '14.0', label: '14.0 - Beverages (Functional / Fortified Drinks)' },
-  { value: '05.0', label: '05.0 - Confectionery & Chewables (Gummies/Lozenge)' },
+  { value: '13.6', label: '13.6 - Food supplements: Health Supplements, Nutraceuticals, Prebiotic & Probiotic food' },
+  { value: '13.5', label: '13.5 - Dietetic foods: Food for Special Dietary Use (FSDU)' },
+  { value: '13.3', label: '13.3 - Dietetic foods for special medical purposes (FSMP)' },
+  { value: '13.4', label: '13.4 - Dietetic formulae for slimming and weight reduction (FSMP)' },
 ];
 
 const TARGET_GROUPS = [
@@ -122,7 +120,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             </datalist>
           </div>
           <span className="text-[10px] text-slate-400 mt-0.5 block">
-            Cat 13.6 (Food Supplements) / 13.2 (Health Supplements)
+            13.6 HS / Nutra / Pre-Probiotics · 13.5 FSDU · 13.3, 13.4 FSMP
           </span>
         </div>
 
@@ -179,7 +177,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             list="format-options"
             value={productDetails.productFormat}
             onChange={(e) => handleChange('productFormat', e.target.value)}
-            placeholder="e.g. Hard Gelatin Capsule"
+            placeholder="e.g. Hard Gelatin Capsule (500 mg)"
             className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
           />
           <datalist id="format-options">
@@ -187,6 +185,9 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
               <option key={fmt} value={fmt} />
             ))}
           </datalist>
+          <span className="text-[10px] text-slate-400 mt-0.5 block">
+            Add the unit weight, e.g. "Tablet (750 mg)", to check % and mg/kg additive limits.
+          </span>
         </div>
 
         <div>

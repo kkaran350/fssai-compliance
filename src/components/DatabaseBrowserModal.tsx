@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { X, Search, Database, FileSpreadsheet, Plus, Filter, AlertTriangle } from 'lucide-react';
-import { ADDITIVE_REFERENCE, REGULATION_DB, RegulationDatabase, ScheduleCode } from '../compliance';
+import { ADDITIVE_LISTS, ADDITIVE_SOURCES, REGULATION_DB, RegulationDatabase, ScheduleCode } from '../compliance';
 import { normalize } from '../compliance/text';
 import { downloadRegulationExcel } from '../utils/excelGenerator';
 
@@ -23,6 +23,15 @@ const SCHEDULE_LABELS: Record<ScheduleCode, string> = {
 
 const MAX_ROWS = 250;
 
+const ADDITIVE_LIST_LABELS: Record<string, string> = {
+  HS: 'Additives: Health Supplements / Nutraceuticals / Pre-Probiotics (13.6)',
+  FORMAT: 'Additives: Tablets / Capsules / Syrups',
+  FSDU: 'Additives: FSDU (13.5)',
+  FSMP: 'Additives: FSMP (13.3 / 13.4)',
+  'GMP-ORDER': 'Additives: GMP-level additives (Order 10.05.2022)',
+};
+type AdditiveView = `Add:${string}`;
+
 export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
   isOpen,
   onClose,
@@ -30,7 +39,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
   onInsertIngredient,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [view, setView] = useState<ScheduleCode | 'All' | 'Additives'>('All');
+  const [view, setView] = useState<ScheduleCode | 'All' | AdditiveView>('All');
   const db = customDb ?? REGULATION_DB;
 
   const filtered = useMemo(() => {
@@ -46,12 +55,14 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
     });
   }, [db, view, searchTerm]);
 
-  const additives = useMemo(() => {
+  const additiveList = view.startsWith('Add:') ? ADDITIVE_LISTS.find((l) => `Add:${l.id}` === view) ?? null : null;
+  const additiveRows = useMemo(() => {
+    if (!additiveList) return [];
     const term = normalize(searchTerm);
-    return ADDITIVE_REFERENCE.filter(
-      (a) => !term || normalize(a.name).includes(term) || a.aliases.some((x) => x.includes(term)) || (a.insNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()),
+    return additiveList.rows.filter(
+      (r) => !term || normalize(r.name).includes(term) || (r.insNo ?? '').includes(searchTerm.trim().toLowerCase()) || normalize(r.functionalUse ?? '').includes(term),
     );
-  }, [searchTerm]);
+  }, [additiveList, searchTerm]);
 
   if (!isOpen) return null;
 
@@ -110,40 +121,58 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
               {(Object.keys(SCHEDULE_LABELS) as ScheduleCode[]).map((k) => (
                 <option key={k} value={k}>{SCHEDULE_LABELS[k]}</option>
               ))}
-              <option value="Additives">Additives (reference list, not yet verified)</option>
+              {ADDITIVE_LISTS.map((l) => (
+                <option key={l.id} value={`Add:${l.id}`}>{ADDITIVE_LIST_LABELS[l.id] ?? l.title}</option>
+              ))}
             </select>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
-          {view === 'Additives' ? (
+          {additiveList ? (
             <>
+              <div className="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg p-3 text-xs space-y-1">
+                <div className="font-semibold text-slate-900">{additiveList.title}</div>
+                <div>Applies to: {additiveList.appliesTo}</div>
+                <div className="text-slate-500">Source: {additiveList.reference}</div>
+                {additiveList.note && <div className="text-slate-500">Note: {additiveList.note}</div>}
+                <div className="text-slate-500">
+                  Documents:{' '}
+                  {ADDITIVE_SOURCES.map((src, i) => (
+                    <span key={src.url}>
+                      {i > 0 && ' · '}
+                      <a href={src.url} target="_blank" rel="noreferrer" className="underline hover:text-emerald-700">{src.document}</a>
+                    </span>
+                  ))}
+                </div>
+              </div>
               <div className="flex items-start space-x-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-3 text-xs">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
-                  The regulation workbook has no additive schedule. This list gives names and INS numbers only, and none of it is verified
-                  against the FSSAI additive schedules yet. Permitted levels are not filled in on purpose.
+                  The GMP Table (Appendix A) of the FSS (FPS&amp;FA) Regulations, 2011, which the direction also permits for formats other than
+                  tablets/capsules/syrups, is not included here.
                 </span>
               </div>
               <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 font-semibold">
+                    <th className="py-2 px-3 w-14">S.No.</th>
                     <th className="py-2 px-3">Additive</th>
                     <th className="py-2 px-3">INS No.</th>
-                    <th className="py-2 px-3">Function</th>
-                    <th className="py-2 px-3">Verified</th>
+                    {additiveList.id === 'FORMAT' && <th className="py-2 px-3">Function</th>}
+                    <th className="py-2 px-3">Max. permitted level</th>
+                    <th className="py-2 px-3">Note</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
-                  {additives.map((a) => (
-                    <tr key={a.name}>
-                      <td className="py-2 px-3">
-                        <div className="font-semibold text-slate-900">{a.name}</div>
-                        <div className="text-[10px] text-slate-500">{a.aliases.join(', ')}</div>
-                      </td>
-                      <td className="py-2 px-3 font-mono">{a.insNo ?? 'None'}</td>
-                      <td className="py-2 px-3 text-slate-700">{a.functionalClass}</td>
-                      <td className="py-2 px-3">{a.verified ? 'Yes' : 'No'}</td>
+                  {additiveRows.map((r) => (
+                    <tr key={r.sNo} className="align-top">
+                      <td className="py-2 px-3 text-slate-500">{r.sNo}</td>
+                      <td className="py-2 px-3 font-semibold text-slate-900">{r.name}</td>
+                      <td className="py-2 px-3 font-mono">{r.insNo ?? '—'}</td>
+                      {additiveList.id === 'FORMAT' && <td className="py-2 px-3 text-slate-700">{r.functionalUse ?? '—'}</td>}
+                      <td className="py-2 px-3 text-slate-700">{r.maxLevel}</td>
+                      <td className="py-2 px-3 text-slate-600">{r.note ?? ''}</td>
                     </tr>
                   ))}
                 </tbody>

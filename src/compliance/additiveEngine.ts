@@ -1,0 +1,218 @@
+/**
+ * Additive checks against the FSSAI additive lists. Pure functions; used by evaluateFormulation.
+ */
+import {
+  ADDITIVE_LISTS,
+  ApplicableLists,
+  INS_SOURCE,
+  ListMatch,
+  citeRow,
+  findAdditive,
+  formatAdditiveLevel,
+  formatIns,
+  insEntry,
+  insFromName,
+  insInText,
+  matchInList,
+  parseAdditiveLevel,
+} from './additives';
+import { normalize } from './text';
+import { AdditiveAssessment, CheckResult, CheckStatus, FormulationItem, ProductContext } from './types';
+import { convertMass, findQuantities, fmt, isMass } from './units';
+
+const RANK: Record<CheckStatus, number> = { pass: 0, review: 1, fail: 2 };
+const worstOf = (s: CheckStatus[]) => s.reduce<CheckStatus>((w, x) => (RANK[x] > RANK[w] ? x : w), 'pass');
+
+const ANNEXURE_INS_SOURCE = 'FSSAI additive list (Annexure 3)';
+const FSSAI_INS_SOURCE = 'FSSAI INS list (FSS (FPS&FA) Regulations, 2011, Appendix A)';
+
+export interface UnitWeight {
+  mg: number;
+  /** Where the weight came from, for the message. */
+  basis: string;
+  /** False when it is only a lower bound (sum of declared quantities, some missing or q.s.). */
+  exact: boolean;
+}
+
+/**
+ * Weight of one serving unit, used for "%" and "mg/kg" limits. Taken from the product format or
+ * serving size ("Capsule (500 mg)", "Powder Sachet (1.5g)"); failing that, the sum of all declared
+ * quantities, which is a lower bound (q.s. items, and nutrients declared as the element).
+ */
+export function unitWeight(product: ProductContext, items: FormulationItem[]): UnitWeight | null {
+  for (const field of [product.productFormat, product.servingSize]) {
+    const q = findQuantities(field || '').find((x) => isMass(x.unit));
+    if (q) {
+      const mg = convertMass(q.value, q.unit, 'mg')!;
+      if (mg > 0) return { mg, basis: `${fmt(q.value)} ${q.unit} from "${field.trim()}"`, exact: true };
+    }
+  }
+  let total = 0;
+  for (const i of items) {
+    if (i.quantity && isMass(i.quantity.unit)) total += convertMass(i.quantity.value, i.quantity.unit, 'mg')!;
+  }
+  if (total > 0) return { mg: total, basis: `sum of declared quantities, ${fmt(total)} mg`, exact: false };
+  return null;
+}
+
+function massMg(item: FormulationItem): number | null {
+  const q = item.quantity;
+  return q && isMass(q.unit) ? convertMass(q.value, q.unit, 'mg') : null;
+}
+
+/** Compare the amount used with the list's maximum level. */
+function levelCheck(m: ListMatch, item: FormulationItem, unit: UnitWeight | null): { check: CheckResult; actual: string | null } {
+  const level = parseAdditiveLevel(m.row.maxLevel);
+  const where = `${m.list.id === 'GMP-ORDER' ? 'the 10.05.2022 order' : 'Annexure 3'} (S.No. ${m.row.sNo})`;
+  if (level.kind === 'gmp') {
+    return { check: { rule: 'additive-level', status: 'pass', message: `Permitted at GMP level under ${where}.` }, actual: null };
+  }
+  if (level.kind === 'text') {
+    return { check: { rule: 'additive-level', status: 'review', message: `Permitted level "${level.text}" needs a manual check.` }, actual: null };
+  }
+  const mg = massMg(item);
+  if (mg == null) {
+    return {
+      check: { rule: 'additive-level', status: 'review', message: `Maximum ${formatAdditiveLevel(level)}; quantity not given (or q.s.), so usage cannot be checked. Add the amount per unit.` },
+      actual: null,
+    };
+  }
+  if (level.kind === 'mg/unit') {
+    const ok = mg <= level.max + 1e-9;
+    return {
+      check: { rule: 'additive-level', status: ok ? 'pass' : 'fail', message: `${fmt(mg)} mg per ${level.unit}; maximum ${level.max} mg per ${level.unit}.` },
+      actual: `${fmt(mg)} mg per ${level.unit}`,
+    };
+  }
+  if (!unit) {
+    return {
+      check: { rule: 'additive-level', status: 'review', message: `Maximum ${formatAdditiveLevel(level)}; unit weight unknown. Add it to the product format, e.g. "Capsule (500 mg)".` },
+      actual: null,
+    };
+  }
+  const ratio = mg / unit.mg;
+  const actualText = level.kind === 'percent' ? `${fmt(ratio * 100)}% of ${fmt(unit.mg)} mg` : `${fmt(ratio * 1e6)} mg/kg`;
+  const max = level.kind === 'percent' ? level.max / 100 : level.max / 1e6;
+  const basis = `unit weight ${unit.basis}`;
+  if (ratio > max + 1e-12) {
+    return {
+      check: unit.exact
+        ? { rule: 'additive-level', status: 'fail', message: `${actualText} is above the maximum ${formatAdditiveLevel(level)} (${basis}).` }
+        : { rule: 'additive-level', status: 'review', message: `${actualText} may be above the maximum ${formatAdditiveLevel(level)}: the ${basis} is a lower bound. Add the unit weight to the product format.` },
+      actual: actualText,
+    };
+  }
+  if (level.kind === 'percent' && level.min != null && ratio < level.min / 100 - 1e-12) {
+    return {
+      check: { rule: 'additive-level', status: 'review', message: `${actualText} is below the listed range ${formatAdditiveLevel(level)} (${basis}).` },
+      actual: actualText,
+    };
+  }
+  return {
+    check: { rule: 'additive-level', status: 'pass', message: `${actualText}, within ${formatAdditiveLevel(level)} (${basis}).` },
+    actual: actualText,
+  };
+}
+
+export function assessAdditive(item: FormulationItem, lists: ApplicableLists, unit: UnitWeight | null): AdditiveAssessment {
+  const text = [item.name, ...item.qualifiers].join(' ');
+  const checks: CheckResult[] = [];
+  const reference = findAdditive(text);
+
+  const matchAll = (ls: typeof lists.primary) => ls.map((l) => matchInList(text, l)).filter((m): m is ListMatch => !!m);
+  const primary = matchAll(lists.primary);
+  const best = primary.reduce<ListMatch | null>((b, m) => (!b || m.strength > b.strength ? m : b), null);
+  const alsoListed = best ? primary.filter((m) => m !== best && m.strength === best.strength) : [];
+
+  let actualLevel: string | null = null;
+  if (best) {
+    checks.push({ rule: 'additive-list', status: 'pass', message: `Listed: ${citeRow(best.list, best.row)}${best.member ? ` (group ${best.row.name}: ${best.member.name}, INS ${best.member.insNo})` : ''}.` });
+    if (best.row.note) {
+      checks.push({ rule: 'additive-note', status: /only/i.test(best.row.note) ? 'review' : 'pass', message: `List note: ${best.row.note}.` });
+    }
+    if (best.via === 'colour') {
+      checks.push({ rule: 'additive-list', status: 'review', message: 'Confirm this colour is permitted under Rule 127 of the Drugs & Cosmetics Rules.' });
+    }
+    const lv = levelCheck(best, item, unit);
+    actualLevel = lv.actual;
+    // Listed at GMP somewhere else that also applies (e.g. croscarmellose sodium in the 10.05.2022 order).
+    if (lv.check.status === 'fail' && alsoListed.some((m) => parseAdditiveLevel(m.row.maxLevel).kind === 'gmp')) {
+      lv.check.status = 'review';
+      lv.check.message += ` Also listed at GMP in ${alsoListed.map((m) => citeRow(m.list, m.row)).join('; ')}; confirm which limit applies.`;
+    }
+    checks.push(lv.check);
+  } else {
+    const secondary = matchAll(lists.secondary);
+    const otherFormat = !lists.secondary.length && lists.dosageFormat === false ? matchAll(ADDITIVE_LISTS.filter((l) => l.id === 'FORMAT')) : [];
+    if (secondary.length) {
+      checks.push({
+        rule: 'additive-list',
+        status: 'review',
+        message: `Not in ${lists.primary.length ? lists.primary.map((l) => l.id).join(' / ') + ' lists' : 'a list chosen for this product'}; listed in ${secondary.map((m) => citeRow(m.list, m.row)).join('; ')}. Confirm it applies to this product.`,
+      });
+    } else if (otherFormat.length) {
+      checks.push({ rule: 'additive-list', status: 'review', message: `Listed only for tablets, capsules and syrups (${citeRow(otherFormat[0].list, otherFormat[0].row)}); not for this format. It may be in the GMP Table (Appendix A) of FSS (FPS&FA), which is not loaded.` });
+    } else {
+      checks.push({
+        rule: 'additive-list',
+        status: 'review',
+        message: 'Not in the Annexure 3 lists or the 10.05.2022 order. It may be permitted by the GMP Table (Appendix A) of FSS (FPS&FA), which is not loaded; otherwise it needs prior approval (reg. 4(4)(d)).',
+      });
+    }
+  }
+
+  // INS number: list row, then group member, then what the formulation says, then the reference list, then the INS list by name.
+  let insNo: string | null = null;
+  let insSource: string | null = null;
+  const written = insInText(text);
+  if (best?.row.insNo) {
+    insNo = best.row.insNo;
+    insSource = ANNEXURE_INS_SOURCE;
+  } else if (best?.member) {
+    insNo = best.member.insNo;
+    insSource = FSSAI_INS_SOURCE;
+  } else if (written && insEntry(written)) {
+    insNo = written;
+    insSource = FSSAI_INS_SOURCE;
+  } else if (reference?.insNo) {
+    insNo = reference.insNo;
+    insSource = FSSAI_INS_SOURCE;
+  } else if (!reference) {
+    const byName = insFromName(text);
+    if (byName) {
+      insNo = byName;
+      insSource = FSSAI_INS_SOURCE;
+    }
+  }
+  if (insNo) {
+    const e = insEntry(insNo);
+    checks.push({ rule: 'ins', status: 'pass', message: `${formatIns(insNo)}${e ? ` (${e.name})` : ''}, from the ${insSource}.` });
+    if (written && written !== insNo && !insNo.startsWith(written) && !written.startsWith(insNo)) {
+      checks.push({ rule: 'ins', status: 'review', message: `The formulation says INS ${written} but the ${insSource} gives ${formatIns(insNo)}.` });
+    }
+  } else if (reference && !reference.insNo) {
+    checks.push({ rule: 'ins', status: 'pass', message: `No INS number: ${reference.functionalClass}.` });
+  } else if (best && (best.list.id === 'FORMAT' || best.list.id === 'GMP-ORDER')) {
+    // These lists permit excipients by name and print no INS column; many (e.g. lactose, starch) have none.
+    checks.push({ rule: 'ins', status: 'pass', message: 'Permitted by name; no INS number in the FSSAI list or the FSSAI INS list.' });
+  } else {
+    checks.push({ rule: 'ins', status: 'review', message: `INS number not found in the FSSAI INS list (${INS_SOURCE.split(':')[0]}); add it by hand.` });
+  }
+  if (reference?.notes) checks.push({ rule: 'additive-note', status: /\bcheck\b/i.test(reference.notes) ? 'review' : 'pass', message: reference.notes });
+
+  const groupName = best?.member ? best.row.name : null;
+  const asWritten = item.name.replace(/\(?\s*\b(?:INS|E)\s*-?\s*\d{3,4}[^)]*\)?/gi, '').replace(/\s+/g, ' ').trim();
+  const baseName = reference?.name ?? (best?.member ? asWritten || best.member.name : best && best.via !== 'colour' ? best.row.name : item.name);
+  return {
+    item,
+    displayName: groupName && normalize(groupName) !== normalize(baseName) ? `${baseName} (${groupName})` : baseName,
+    listing: best ? { list: best.list, row: best.row, citation: citeRow(best.list, best.row), member: best.member } : null,
+    reference,
+    insNo,
+    insSource,
+    permittedLevel: best ? formatAdditiveLevel(parseAdditiveLevel(best.row.maxLevel)) : null,
+    actualLevel,
+    checks,
+    status: worstOf(checks.map((c) => c.status)),
+  };
+}

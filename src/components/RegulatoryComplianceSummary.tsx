@@ -138,14 +138,20 @@ export const RegulatoryComplianceSummary: React.FC<RegulatoryComplianceSummaryPr
 
       {report.additives.length > 0 && (
         <div>
-          <h4 className="text-sm font-bold text-slate-800 mb-2">Additives</h4>
+          <h4 className="text-sm font-bold text-slate-800 mb-1">Additives</h4>
+          {report.additiveRules && (
+            <p className="text-[11px] text-slate-600 mb-2">
+              {report.additiveRules.basis}
+              {report.additiveRules.unitWeight && <> Unit weight for % and mg/kg limits: {report.additiveRules.unitWeight}.</>}
+            </p>
+          )}
           <div className="overflow-x-auto border border-slate-200 rounded-lg">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-100 text-slate-700 font-semibold">
                   <th className="py-2 px-3 w-28">Status</th>
-                  <th className="py-2 px-3 w-1/4">As written</th>
-                  <th className="py-2 px-3 w-1/4">Reference</th>
+                  <th className="py-2 px-3 w-1/5">As written</th>
+                  <th className="py-2 px-3 w-1/4">FSSAI listing</th>
                   <th className="py-2 px-3">Checks</th>
                 </tr>
               </thead>
@@ -155,14 +161,17 @@ export const RegulatoryComplianceSummary: React.FC<RegulatoryComplianceSummaryPr
                     <td className="py-2.5 px-3"><StatusPill status={a.status} /></td>
                     <td className="py-2.5 px-3 text-slate-800 font-medium">{a.item.rawLine.replace(/^[-*•\s]+/, '')}</td>
                     <td className="py-2.5 px-3">
-                      {a.reference ? (
-                        <>
-                          <div className="font-semibold text-slate-900">{a.reference.name}</div>
-                          <div className="text-[10px] text-slate-500">{a.reference.functionalClass}</div>
-                        </>
+                      <div className="font-semibold text-slate-900">{a.displayName}</div>
+                      {a.listing ? (
+                        <div className="text-[10px] text-slate-500">{a.listing.citation}</div>
                       ) : (
-                        <span className="text-slate-400">Not in reference list</span>
+                        <div className="text-[10px] text-amber-700">Not in an applicable FSSAI list</div>
                       )}
+                      <div className="text-[10px] text-slate-600 mt-0.5">
+                        {a.insNo ? `INS ${a.insNo}` : 'No INS'}
+                        {a.permittedLevel && <> · Limit: {a.permittedLevel}</>}
+                        {a.actualLevel && <> · Used: {a.actualLevel}</>}
+                      </div>
                     </td>
                     <td className="py-2.5 px-3"><CheckList checks={a.checks} /></td>
                   </tr>
@@ -176,7 +185,8 @@ export const RegulatoryComplianceSummary: React.FC<RegulatoryComplianceSummaryPr
       <div className="flex items-start space-x-2 text-[11px] text-slate-500 border-t border-slate-200 pt-3">
         <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
         <span>
-          This check applies the regulation workbook mechanically. "Needs review" means the rules could not settle the question on their own;
+          This check applies the regulation workbook and the FSSAI additive lists (Annexure 3 of the 29.03.2022 direction, the 10.05.2022 order) mechanically.
+          The GMP Table (Appendix A) of FSS (FPS&amp;FA) is not loaded, so additives permitted only through it show as "Needs review". "Needs review" means the rules could not settle the question on their own;
           a regulatory reviewer must confirm those rows before the SOI is submitted.
         </span>
       </div>

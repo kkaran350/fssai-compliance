@@ -132,19 +132,70 @@ export interface IngredientAssessment {
   declaredQuantity: string;
 }
 
+/** One row of an FSSAI additive list (Annexure 3 of the 29.03.2022 direction, or the 10.05.2022 order). */
+export interface AdditiveListRow {
+  sNo: number;
+  name: string;
+  /** INS number as printed in the list; null where the list gives none. */
+  insNo: string | null;
+  /** Pharmaceutical function (tablet/capsule/syrup list only). */
+  functionalUse: string | null;
+  /** Maximum permitted level as printed, e.g. "2,400 mg/kg", "2%", "GMP". */
+  maxLevel: string;
+  note: string | null;
+}
+
+export interface AdditiveList {
+  /** FSMP | FSDU | HS | FORMAT (tablets, capsules, syrups) | GMP-ORDER (10.05.2022 order). */
+  id: string;
+  title: string;
+  appliesTo: string;
+  /** Citation used in the SOI, e.g. "FSSAI Direction dated 29.03.2022 ..., Annexure 3: List of ...". */
+  reference: string;
+  note: string | null;
+  rows: AdditiveListRow[];
+}
+
+/** One entry of the INS list in Appendix A of the FSS (FPS&FA) Regulations, 2011. */
+export interface InsEntry {
+  slNo: number;
+  insNo: string;
+  name: string;
+  functions: string;
+}
+
+/** A common excipient and its INS number in the FSSAI INS list (checked by a test). */
 export interface AdditiveReference {
   name: string;
   aliases: string[];
   insNo: string | null;
   functionalClass: string;
-  /** True only once a regulatory reviewer has confirmed this row against the regulation text. */
-  verified: boolean;
   notes?: string;
+}
+
+export interface AdditiveListing {
+  list: AdditiveList;
+  row: AdditiveListRow;
+  /** Citation for the SOI "Schedule" column, with S.No. */
+  citation: string;
+  /** For a group row such as BENZOATES, the member that matched (e.g. Sodium benzoate, INS 211). */
+  member?: InsEntry;
 }
 
 export interface AdditiveAssessment {
   item: FormulationItem;
+  /** Name for the SOI. */
+  displayName: string;
+  /** The FSSAI list row that permits this additive for this product, if any. */
+  listing: AdditiveListing | null;
   reference: AdditiveReference | null;
+  /** INS number for the SOI and where it came from. */
+  insNo: string | null;
+  insSource: string | null;
+  /** Permitted level for the SOI, from the list row. */
+  permittedLevel: string | null;
+  /** Actual level in the product, when it could be worked out (e.g. "1.2% of 500 mg"). */
+  actualLevel: string | null;
   checks: CheckResult[];
   status: CheckStatus;
 }
@@ -165,6 +216,13 @@ export interface ComplianceReport {
   additives: AdditiveAssessment[];
   /** Product-level findings (e.g. unknown target group, unverified reference data). */
   productChecks: CheckResult[];
+  /** Which FSSAI additive lists were applied, and why. */
+  additiveRules: {
+    basis: string;
+    lists: string[];
+    /** Unit weight used for % and mg/kg limits, if known. */
+    unitWeight: string | null;
+  };
   summary: {
     pass: number;
     review: number;
