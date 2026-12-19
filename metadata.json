@@ -1,0 +1,6 @@
+{
+  "name": "FSSAI Compliance Assistant",
+  "description": "FSSAI Regulatory Compliance Assistant for generating accurate Statement of Ingredients (SOI) documents for license applications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

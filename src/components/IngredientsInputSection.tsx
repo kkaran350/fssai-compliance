@@ -1,0 +1,192 @@
+import React, { useState } from 'react';
+import {
+  ListFilter,
+  Sparkles,
+  FileSpreadsheet,
+  Upload,
+  Zap,
+  CheckCircle2,
+  Database
+} from 'lucide-react';
+import { parseUploadedExcelDatabase } from '../utils/excelGenerator';
+import { NutraDatabaseEntry } from '../types';
+
+interface IngredientsInputSectionProps {
+  rawIngredientsText: string;
+  onChangeText: (val: string) => void;
+  onGenerateStatement: () => void;
+  onCustomDatabaseUploaded: (entries: NutraDatabaseEntry[]) => void;
+  isLoading: boolean;
+  onLoadPreset: (presetKey: string) => void;
+}
+
+export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = ({
+  rawIngredientsText,
+  onChangeText,
+  onGenerateStatement,
+  onCustomDatabaseUploaded,
+  isLoading,
+  onLoadPreset,
+}) => {
+  const [excelFileName, setExcelFileName] = useState<string | null>(null);
+  const [excelItemCount, setExcelItemCount] = useState<number | null>(null);
+  const [excelError, setExcelError] = useState<string | null>(null);
+
+  const handleExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        setExcelError(null);
+        setExcelFileName(file.name);
+        const entries = await parseUploadedExcelDatabase(file);
+        setExcelItemCount(entries.length);
+        onCustomDatabaseUploaded(entries);
+      } catch (err: any) {
+        setExcelError('Failed to parse Excel file. Please ensure it is a valid .xlsx file.');
+        console.error(err);
+      }
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center space-x-3">
+          <div className="p-2 bg-amber-600 text-white rounded-lg">
+            <ListFilter className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-slate-800">
+              Step 3: Ingredients & Additives Raw Inputs
+            </h2>
+            <p className="text-xs text-slate-500">
+              Paste your raw formulation list or batch recipe containing active ingredients & excipients
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <label className="cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            <span className="hidden sm:inline">Upload NUtra Regulation DB (.xlsx)</span>
+            <input
+              type="file"
+              accept=".xlsx, .xls"
+              className="hidden"
+              onChange={handleExcelUpload}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="p-6 space-y-4">
+        {excelFileName && (
+          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-900">
+            <div className="flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                Loaded custom database file: <strong>{excelFileName}</strong> ({excelItemCount} entries)
+              </span>
+            </div>
+            <span className="text-[10px] bg-emerald-200/60 px-2 py-0.5 rounded font-mono text-emerald-800">
+              Active Reference DB
+            </span>
+          </div>
+        )}
+
+        {excelError && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800">
+            {excelError}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between">
+          <label className="block text-xs font-semibold text-slate-700">
+            Raw Ingredients & Additives Text List <span className="text-red-500">*</span>
+          </label>
+          <div className="flex items-center space-x-2 text-[11px] text-slate-500">
+            <span>Quick Presets:</span>
+            <button
+              type="button"
+              onClick={() => onLoadPreset('multivitamin')}
+              className="text-emerald-600 hover:underline font-medium"
+            >
+              Multivitamin Capsule
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => onLoadPreset('joint')}
+              className="text-emerald-600 hover:underline font-medium"
+            >
+              Joint Health Tablet
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => onLoadPreset('ashwagandha')}
+              className="text-emerald-600 hover:underline font-medium"
+            >
+              Immunity Effervescent
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => onLoadPreset('probiotic')}
+              className="text-emerald-600 hover:underline font-medium hidden md:inline"
+            >
+              Probiotic Sachet
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          rows={10}
+          value={rawIngredientsText}
+          onChange={(e) => onChangeText(e.target.value)}
+          placeholder={`Paste your raw recipe or ingredient list here. Both ingredients and additives can be listed together.
+
+Example Raw Input:
+Active Ingredients:
+- Vitamin C (L-Ascorbic Acid) - 80 mg
+- Vitamin D3 (Cholecalciferol) - 600 IU (15 mcg)
+- Zinc Gluconate (equivalent to Elemental Zinc 17 mg)
+- Vitamin B12 (Methylcobalamin) - 2.2 mcg
+- Ashwagandha Extract (Withania somnifera) 5% Withanolides - 250 mg
+- Curcuminoids 95% (Curcuma longa extract) - 100 mg
+
+Additives / Excipients:
+- Microcrystalline Cellulose (MCC)
+- Colloidal Silicon Dioxide
+- Magnesium Stearate
+- Hydroxypropyl Methylcellulose (HPMC Capsule Shell)
+- Titanium Dioxide`}
+          className="w-full text-xs font-mono p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50/50 leading-relaxed"
+        />
+
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs text-slate-500 flex items-center space-x-2">
+            <Zap className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>
+              Cross-references <strong>NUtra Regulation Data base.xlsx</strong> for Schedules, INS Nos, Purity Criteria & ICMR % RDA.
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onGenerateStatement}
+            disabled={isLoading || !rawIngredientsText.trim()}
+            className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition transform active:scale-95"
+          >
+            <Sparkles className="w-4 h-4 text-emerald-200" />
+            <span>
+              {isLoading
+                ? 'Validating & Generating SOI...'
+                : 'Generate Statement of Ingredients (SOI)'}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,206 @@
+import React from 'react';
+import { Package, Tag, Users, Activity, Layers, Scale } from 'lucide-react';
+import { ProductDetails } from '../types';
+
+interface ProductDetailsSectionProps {
+  productDetails: ProductDetails;
+  onChange: (updated: ProductDetails) => void;
+}
+
+const CATEGORY_OPTIONS = [
+  { value: '13.6', label: '13.6 - Food Supplements / Health Supplements' },
+  { value: '13.2', label: '13.2 - Health Supplements (Vitamins/Minerals/Nutraceuticals)' },
+  { value: '13.1', label: '13.1 - Infant Formulae & Special Dietary Foods' },
+  { value: '13.3', label: '13.3 - Food for Special Dietary Uses (FSDU)' },
+  { value: '13.4', label: '13.4 - Food for Special Medical Purposes (FSMP)' },
+  { value: '13.5', label: '13.5 - Specialty Foods containing Prebiotics/Probiotics' },
+  { value: '14.0', label: '14.0 - Beverages (Functional / Fortified Drinks)' },
+  { value: '05.0', label: '05.0 - Confectionery & Chewables (Gummies/Lozenge)' },
+];
+
+const TARGET_GROUPS = [
+  'Adults (Men & Women)',
+  'Adult Males (> 18 Years)',
+  'Adult Females (> 18 Years)',
+  'Elderly / Geriatric Population (> 60 Years)',
+  'Children above 5 years of age',
+  'Adolescents (12-18 Years)',
+  'Athletes & Active Individuals',
+  'Pregnant & Lactating Women (Under Medical Supervision)',
+];
+
+const PHYSIOLOGICAL_CONDITIONS = [
+  'General Health, Daily Wellness & Vitality Support',
+  'Immune Health & Antioxidant Protection',
+  'Bone, Joint & Muscle Strength Support',
+  'Cognitive Function, Focus & Brain Health',
+  'Digestive & Gut Microbiome Balance',
+  'Cardiovascular & Heart Health Support',
+  'Skin, Hair & Nail Rejuvenation',
+  'Weight Management & Metabolic Balance',
+  'Blood Glucose Balance & Glycemic Support',
+];
+
+const PRODUCT_FORMATS = [
+  'Hard Gelatin Capsule / HPMC Vegetable Capsule',
+  'Uncoated / Film-Coated Tablet',
+  'Effervescent Tablet',
+  'Nutraceutical Powder / Sachet',
+  'Liquid Syrup / Oral Drops',
+  'Pectin / Gelatin Gummies',
+  'Soft Gelatin Capsule (Softgel)',
+  'Orally Disintegrating Strips / Granules',
+];
+
+export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
+  productDetails,
+  onChange,
+}) => {
+  const handleChange = (field: keyof ProductDetails, value: string) => {
+    onChange({
+      ...productDetails,
+      [field]: value,
+    });
+  };
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center space-x-3">
+        <div className="p-2 bg-emerald-600 text-white rounded-lg">
+          <Package className="w-5 h-5" />
+        </div>
+        <div>
+          <h2 className="text-base font-semibold text-slate-800">
+            Step 2: Product Regulatory Specifications
+          </h2>
+          <p className="text-xs text-slate-500">
+            FSSAI food category, target group, physiological condition, and serving format
+          </p>
+        </div>
+      </div>
+
+      <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+            <Package className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Food Product Name</span>
+            <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={productDetails.productName}
+            onChange={(e) => handleChange('productName', e.target.value)}
+            placeholder="e.g. NutraShield Daily Gold Multivitamin Capsule"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+            <Tag className="w-3.5 h-3.5 text-blue-600" />
+            <span>Food Category No.</span>
+            <span className="text-red-500">*</span>
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              list="category-options"
+              value={productDetails.categoryNo}
+              onChange={(e) => handleChange('categoryNo', e.target.value)}
+              placeholder="e.g. 13.6 or 13.2"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
+            />
+            <datalist id="category-options">
+              {CATEGORY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </datalist>
+          </div>
+          <span className="text-[10px] text-slate-400 mt-0.5 block">
+            Cat 13.6 (Food Supplements) / 13.2 (Health Supplements)
+          </span>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+            <Users className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Target Group</span>
+            <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            list="target-group-options"
+            value={productDetails.targetGroup}
+            onChange={(e) => handleChange('targetGroup', e.target.value)}
+            placeholder="e.g. Adults (Men & Women)"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          <datalist id="target-group-options">
+            {TARGET_GROUPS.map((tg) => (
+              <option key={tg} value={tg} />
+            ))}
+          </datalist>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+            <Activity className="w-3.5 h-3.5 text-rose-600" />
+            <span>Target Physiological Condition</span>
+            <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            list="condition-options"
+            value={productDetails.targetPhysiologicalCondition}
+            onChange={(e) => handleChange('targetPhysiologicalCondition', e.target.value)}
+            placeholder="e.g. Immunity & Daily Wellness Support"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          <datalist id="condition-options">
+            {PHYSIOLOGICAL_CONDITIONS.map((cond) => (
+              <option key={cond} value={cond} />
+            ))}
+          </datalist>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+            <Layers className="w-3.5 h-3.5 text-amber-600" />
+            <span>Product Format</span>
+            <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            list="format-options"
+            value={productDetails.productFormat}
+            onChange={(e) => handleChange('productFormat', e.target.value)}
+            placeholder="e.g. Hard Gelatin Capsule"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          <datalist id="format-options">
+            {PRODUCT_FORMATS.map((fmt) => (
+              <option key={fmt} value={fmt} />
+            ))}
+          </datalist>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+            <Scale className="w-3.5 h-3.5 text-teal-600" />
+            <span>Recommended Serving Size</span>
+            <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={productDetails.servingSize}
+            onChange={(e) => handleChange('servingSize', e.target.value)}
+            placeholder="e.g. 1 Capsule daily after meal"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
