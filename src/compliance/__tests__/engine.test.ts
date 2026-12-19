@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { evaluateFormulation } from '../engine';
+import { parseFormulation } from '../formulationParser';
+import { matchItem } from '../matcher';
+import { ProductContext } from '../types';
+
+const adultMen: ProductContext = {
+  productName: 'Test',
+  categoryNo: '13.6',
+  targetGroup: 'Adult Males (> 18 Years)',
+  productFormat: 'Capsule',
+  servingSize: '1 capsule daily',
+  servingsPerDay: 1,
+};
+
+function run(text: string, product: Partial<ProductContext> = {}) {
+  return evaluateFormulation(parseFormulation(text), { ...adultMen, ...product });
+}
+
+function one(text: string, product: Partial<ProductContext> = {}) {
+  return run(`Active Ingredients:\n- ${text}`, product).ingredients[0];
+}
+
+describe('matching', () => {
+  const item = (line: string) => parseFormulation(`- ${line}`)[0];
+
+  it('never treats a different chemical form as the same (methylcobalamin is not cyanocobalamin)', () => {
+    const r = matchItem(item('Vitamin B12 (Methylcobalamin) - 2.2 mcg'));
+    expect(r.best?.entry.form ?? null).not.toBe('Cyanocobalamin');
+    expect(r.nutrientOnly?.nutrient).toBe('Vitamin B12');
+  });
+
+  it('takes the form from "(as ...)"', () => {
+    expect(matchItem(item('Elemental Zinc (as Zinc Gluconate) - 17 mg')).best?.entry.id).toBe('I:144');
+    const iron = matchItem(item('Elemental Iron (as Ferrous Ascorbate) - 19 mg'));
+    expect(iron.best?.entry.nutrient === 'Iron').toBe(false);
+    expect(iron.nutrientOnly?.nutrient).toBe('Iron');
+  });
+
+  it('uses synonyms and normalisation', () => {
+    expect(matchItem(item('Vitamin B3 (Niacinamide) - 14 mg')).best?.entry.id).toBe('I:40');
+    expect(matchItem(item('Methylsulfonylmethane (MSM) - 1000 mg')).best?.entry.id).toBe('III-A:26');
+    expect(matchItem(item('Glucosamine HCl - 1500 mg')).best?.entry.id).toBe('III-A:18');
+  });
+
+  it('prefers the main name over bracketed text', () => {
+    expect(matchItem(item('Curcuminoids 95% (Curcuma longa extract) - 100 mg')).best?.entry.id).toBe('III-B:59');
+  });
+
+  it('respects probiotic subspecies', () => {
+    expect(matchItem(item('Bifidobacterium animalis subsp. lactis - 1 Billion CFU')).best?.entry.id).toBe('IV-Probiotics:19');
+  });
+
+  it('tolerates spelling variants of botanical names', () => {
+    expect(matchItem(item('Ashwaganda root extract - 600 mg')).best?.entry.id).toBe('II:432');
+  });
+});
+
+describe('range checks', () => {
+  it('flags an extract below the Schedule II minimum', () => {
+    const a = one('Ashwagandha Extract (Withania somnifera 5% Withanolides) - 250 mg');
+    expect(a.match?.entry.id).toBe('II:432');
+    const range = a.checks.find((c) => c.rule === 'range')!;
+    expect(range.status).toBe('review');
+    expect(range.message).toMatch(/below the permitted minimum: 0\.5–1 g \(extract/);
+  });
+
+  it('fails above the maximum', () => {
+    const a = one('Melatonin - 20 mg');
+    expect(a.status).toBe('fail');
+    expect(a.checks.find((c) => c.rule === 'range')!.message).toMatch(/above the permitted maximum: 2–10 mg/);
+  });
+
+  it('multiplies by servings per day', () => {
+    const a = one('Glucosamine Hydrochloride - 750 mg', { servingsPerDay: 2 });
+    const range = a.checks.find((c) => c.rule === 'range')!;
+    expect(range.status).toBe('pass');
+    expect(range.message).toMatch(/^1500 mg\/day is within 1500–3000 mg/);
+    expect(a.declaredQuantity).toBe('750 mg per serving; 2 servings/day');
+  });
+
+  it('asks for the form when a botanical has several ranges', () => {
+    const a = one('Ashwagandha (Withania somnifera) - 500 mg');
+    expect(a.checks.find((c) => c.rule === 'range')!.message).toMatch(/State the form used/);
+  });
+
+  it('sends hand-written limits to a person', () => {
+    const a = one('Caffeine - 100 mg');
+    expect(a.checks.some((c) => c.rule === 'range' && c.status === 'review' && /checked manually/.test(c.message))).toBe(true);
+  });
+});
+
+describe('%RDA', () => {
+  it('converts compound weight to elemental zinc', () => {
+    const a = one('Zinc Sulphate Monohydrate - 47 mg');
+    expect(a.match?.entry.id).toBe('I:148');
+    expect(a.dailyNutrient?.value).toBeCloseTo(17.12, 1);
+    expect(a.declaredQuantity).toMatch(/^47 mg \(equivalent to 17\.12 mg Zinc\) \(101% RDA\)$/);
+  });
+
+  it('converts IU of vitamin D and computes %RDA', () => {
+    const a = one('Vitamin D3 (Cholecalciferol) - 400 IU');
+    expect(a.dailyNutrient?.value).toBeCloseTo(10);
+    expect(Math.round(a.rdaPercent[0].percent)).toBe(67);
+  });
+
+  it('fails above 100% RDA', () => {
+    const a = one('Vitamin C (L-Ascorbic Acid) - 200 mg');
+    expect(a.status).toBe('fail');
+  });
+
+  it('marks results as needing review while the RDA table is unverified', () => {
+    const a = one('Vitamin C (L-Ascorbic Acid) - 40 mg');
+    expect(a.checks.find((c) => c.rule === 'rda-range')!.status).toBe('review');
+  });
+
+  it('adds up the same nutrient from several sources', () => {
+    const r = run(`Active Ingredients:
+- Elemental Zinc (as Zinc Gluconate) - 10 mg
+- Elemental Zinc (as Zinc Oxide) - 10 mg`);
+    expect(r.productChecks.some((c) => c.rule === 'nutrient-total' && c.status === 'fail')).toBe(true);
+    expect(r.ingredients.every((i) => i.status === 'fail')).toBe(true);
+  });
+
+  it('checks every adult group for mixed targets', () => {
+    const a = one('Elemental Iron (as Ferrous Fumarate) - 25 mg', { targetGroup: 'Adults (Men & Women)' });
+    expect(a.rdaPercent.map((r) => Math.round(r.percent))).toEqual([132, 86]);
+    expect(a.status).toBe('fail');
+  });
+});
+
+describe('conditions and target group', () => {
+  it('fails a pregnancy restriction for a pregnancy product', () => {
+    const a = one('Methyl sulfonyl methane - 1500 mg', { targetGroup: 'Pregnant & Lactating Women' });
+    expect(a.checks.some((c) => c.rule === 'condition' && c.status === 'fail')).toBe(true);
+  });
+});
+
+describe('report', () => {
+  it('computes the score from check results only', () => {
+    const r = run(`Active Ingredients:
+- Glucosamine Hydrochloride - 1500 mg
+- Melatonin - 20 mg`);
+    expect(r.summary).toMatchObject({ pass: 1, fail: 1, review: 0, score: 50, overall: 'fail' });
+  });
+
+  it('marks additives for review until the additive schedule is configured', () => {
+    const r = run(`Active Ingredients:
+- Glucosamine Hydrochloride - 1500 mg
+Excipients:
+- Magnesium Stearate`);
+    expect(r.additives[0].reference?.insNo).toBe('INS 470(iii)');
+    expect(r.additives[0].status).toBe('review');
+  });
+});

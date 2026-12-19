@@ -1,0 +1,341 @@
+import { ADDITIVE_SCHEDULE_BY_CATEGORY, findAdditive } from './additives';
+import { matchItem, CONFIDENT_SCORE } from './matcher';
+import {
+  canonicalNutrient,
+  RDA_GROUP_LABELS,
+  rdaFor,
+  rdaGroupsForTarget,
+  toNutrientAmount,
+} from './nutrients';
+import { REGULATION_DB } from './knowledgeBase';
+import { normalize } from './text';
+import {
+  AdditiveAssessment,
+  CheckResult,
+  CheckStatus,
+  ComplianceReport,
+  FormulationItem,
+  IngredientAssessment,
+  Limit,
+  ProductContext,
+  Quantity,
+  RegulationDatabase,
+} from './types';
+import { convertMass, fmt, formatQuantity, isMass } from './units';
+
+/**
+ * Policy: what an amount BELOW the permitted minimum means. Above the maximum is always a fail.
+ * Kept as 'review' because some teams declare sub-minimum amounts with justification; change to
+ * 'fail' if your regulatory team treats the minimum as binding.
+ */
+export const BELOW_MIN_STATUS: CheckStatus = 'review';
+
+const RANK: Record<CheckStatus, number> = { pass: 0, review: 1, fail: 2 };
+export function worst(statuses: CheckStatus[]): CheckStatus {
+  return statuses.reduce<CheckStatus>((w, s) => (RANK[s] > RANK[w] ? s : w), 'pass');
+}
+
+function scale(q: Quantity, factor: number): Quantity {
+  return { value: q.value * factor, unit: q.unit, raw: q.raw };
+}
+
+function describeLimit(l: Limit): string {
+  if (l.kind === 'range') {
+    const range = l.min !== null ? `${fmt(l.min)}–${fmt(l.max)} ${l.unit}` : `max ${fmt(l.max)} ${l.unit}`;
+    return l.basis ? `${range} (${l.basis}${l.qualifier ? `, ${l.qualifier}` : ''})` : range;
+  }
+  return l.raw;
+}
+
+/** Choose which numeric range applies to this item. */
+function pickRange(item: FormulationItem, ranges: Extract<Limit, { kind: 'range' }>[]): { range: Extract<Limit, { kind: 'range' }> | null; problem: string | null } {
+  if (ranges.length === 0) return { range: null, problem: null };
+  if (item.materialBasis) {
+    const same = ranges.filter((r) => r.basis === item.materialBasis);
+    if (same.length === 1) return { range: same[0], problem: null };
+    if (same.length > 1) return { range: null, problem: `Several ${item.materialBasis} ranges apply (${same.map(describeLimit).join('; ')}); state the plant part.` };
+    const noBasis = ranges.filter((r) => r.basis === null);
+    if (noBasis.length === 1 && ranges.length === 1) return { range: noBasis[0], problem: null };
+    return {
+      range: null,
+      problem: `No permitted range for the ${item.materialBasis} form. Ranges in the regulation: ${ranges.map(describeLimit).join('; ')}.`,
+    };
+  }
+  if (ranges.length === 1) return { range: ranges[0], problem: null };
+  return { range: null, problem: `State the form used (e.g. powder or extract). Ranges in the regulation: ${ranges.map(describeLimit).join('; ')}.` };
+}
+
+function compareToRange(daily: Quantity, r: Extract<Limit, { kind: 'range' }>): CheckResult {
+  let value: number | null = daily.unit === r.unit ? daily.value : convertMass(daily.value, daily.unit, r.unit);
+  if (value === null) {
+    return { rule: 'range', status: 'review', message: `Amount is in ${daily.unit} but the limit is in ${r.unit} (${describeLimit(r)}); compare manually.` };
+  }
+  const shown = `${fmt(value)} ${r.unit}/day`;
+  if (value > r.max + 1e-9) {
+    return { rule: 'range', status: 'fail', message: `${shown} is above the permitted maximum: ${describeLimit(r)}.` };
+  }
+  if (r.min !== null && value < r.min - 1e-9) {
+    return { rule: 'range', status: BELOW_MIN_STATUS, message: `${shown} is below the permitted minimum: ${describeLimit(r)}.` };
+  }
+  return { rule: 'range', status: 'pass', message: `${shown} is within ${describeLimit(r)}.` };
+}
+
+function conditionChecks(conditions: string[], product: ProductContext): CheckResult[] {
+  const t = product.targetGroup.toLowerCase();
+  const out: CheckResult[] = [];
+  for (const c of conditions) {
+    const lc = c.toLowerCase();
+    const childAge = lc.match(/children below (\d+)/);
+    if (childAge) {
+      const targetAge = t.match(/(?:above|over|>)\s*(\d+)/);
+      const mentionsChildren = /child|kid|adolescent|teen/.test(t);
+      if (mentionsChildren && (!targetAge || parseInt(targetAge[1], 10) < parseInt(childAge[1], 10))) {
+        out.push({ rule: 'condition', status: 'fail', message: `Regulation: "${c}", but the target group includes younger children.` });
+        continue;
+      }
+    }
+    if (/pregnan|lactat/.test(lc) && /pregnan|lactat/.test(t)) {
+      out.push({ rule: 'condition', status: 'fail', message: `Regulation: "${c}", but the target group is pregnant / lactating women.` });
+      continue;
+    }
+    if (/adults only/.test(lc) && /child|kid|adolescent|teen/.test(t)) {
+      out.push({ rule: 'condition', status: 'fail', message: `Regulation: "${c}", but the target group includes children.` });
+      continue;
+    }
+    out.push({ rule: 'condition', status: 'review', message: `Regulation condition: "${c}". Confirm the label carries this advisory.` });
+  }
+  return out;
+}
+
+function assessIngredient(item: FormulationItem, product: ProductContext, db: RegulationDatabase): IngredientAssessment {
+  const checks: CheckResult[] = [];
+  const { best, alternatives, nutrientOnly } = matchItem(item, db);
+  let match = best;
+
+  // 1. Is it on a permitted list?
+  if (match && nutrientOnly === null && match.score >= CONFIDENT_SCORE) {
+    checks.push({ rule: 'permitted-list', status: 'pass', message: `Listed: ${match.entry.citation}.` });
+  } else if (nutrientOnly) {
+    const formNamed = item.qualifiers.length > 0 || normalize(item.name).split(' ').length > 3;
+    const forms = nutrientOnly.permittedForms.map((f) => f.form ?? f.name).join('; ');
+    checks.push({
+      rule: 'permitted-list',
+      status: formNamed ? 'fail' : 'review',
+      message: formNamed
+        ? `The form on this line is not among the permitted forms of ${nutrientOnly.nutrient} in Schedule I. Permitted forms: ${forms}.`
+        : `State which form of ${nutrientOnly.nutrient} is used. Permitted forms: ${forms}.`,
+    });
+    match = null;
+  } else if (match) {
+    checks.push({
+      rule: 'permitted-list',
+      status: 'review',
+      message: `Probable match "${match.entry.name}" (${match.entry.citation}); confirm it is the same ingredient.`,
+    });
+  } else {
+    checks.push({
+      rule: 'permitted-list',
+      status: 'review',
+      message: 'Not found in the regulation workbook. It is not permitted unless it is listed under another name or approved separately.',
+    });
+  }
+
+  if (match?.entry.asterisk) {
+    checks.push({ rule: 'footnote', status: 'review', message: 'This entry is marked * in the regulation; check the footnote (may need prior approval or a specified source).' });
+  }
+
+  // 2. Quantity
+  const perServing = item.quantity;
+  const dailyAmount = perServing ? scale(perServing, product.servingsPerDay) : null;
+  let dailyNutrient: Quantity | null = null;
+  const rdaPercent: IngredientAssessment['rdaPercent'] = [];
+  if (!perServing) {
+    checks.push({ rule: 'quantity', status: 'review', message: 'No quantity given for this ingredient.' });
+  }
+
+  // 3. Limits
+  if (match && dailyAmount) {
+    const entry = match.entry;
+    const rdaLimit = entry.limits.find((l): l is Extract<Limit, { kind: 'rda' }> => l.kind === 'rda');
+    const ranges = entry.limits.filter((l): l is Extract<Limit, { kind: 'range' }> => l.kind === 'range');
+    const texts = entry.limits.filter((l) => l.kind === 'text');
+
+    if (rdaLimit) {
+      const nutrient = canonicalNutrient(entry.nutrient) ?? canonicalNutrient(item.name);
+      const rda = nutrient ? rdaFor(nutrient) : null;
+      if (!nutrient || !rda) {
+        checks.push({ rule: 'rda-range', status: 'review', message: `No RDA reference value for ${nutrient ?? entry.name}; %RDA must be worked out manually.` });
+      } else {
+        const conv = toNutrientAmount(nutrient, dailyAmount, item.quantityBasis, `${item.name} ${item.qualifiers.join(' ')} ${entry.form ?? ''}`, item.altQuantities.map((q) => scale(q, product.servingsPerDay)));
+        if (!conv || !isMass(conv.amount.unit)) {
+          checks.push({ rule: 'rda-range', status: 'review', message: conv?.notes.join(' ') || 'Could not convert the amount for %RDA.' });
+        } else {
+          dailyNutrient = conv.amount;
+          if (conv.notes.length) {
+            checks.push({ rule: 'conversion', status: conv.certain ? 'pass' : 'review', message: conv.notes.join(' ') });
+          }
+          const { groups, unsupported } = rdaGroupsForTarget(product.targetGroup);
+          if (unsupported.length) {
+            checks.push({ rule: 'rda-group', status: 'review', message: `No RDA reference yet for ${unsupported.join(', ')}; %RDA shown for adults only.` });
+          }
+          for (const g of groups) {
+            const pct = (conv.amount.value / rda[g]) * 100;
+            rdaPercent.push({ group: RDA_GROUP_LABELS[g], percent: pct, rda: { value: rda[g], unit: rda.unit, raw: '' }, verified: rda.verified });
+            const label = `${fmt(pct)}% of RDA for ${RDA_GROUP_LABELS[g].toLowerCase()} (${fmt(conv.amount.value)} of ${fmt(rda[g])} ${rda.unit})`;
+            if (pct > rdaLimit.maxPct + 1e-9) {
+              checks.push({ rule: 'rda-range', status: 'fail', message: `${label} is above the permitted ${rdaLimit.maxPct}%.` });
+            } else if (pct < rdaLimit.minPct - 1e-9) {
+              checks.push({ rule: 'rda-range', status: BELOW_MIN_STATUS, message: `${label} is below the permitted ${rdaLimit.minPct}%.` });
+            } else {
+              checks.push({ rule: 'rda-range', status: rda.verified ? 'pass' : 'review', message: `${label} is within ${rdaLimit.minPct}–${rdaLimit.maxPct}%${rda.verified ? '' : ' (RDA reference value not yet verified)'}.` });
+            }
+          }
+        }
+      }
+    } else if (ranges.length) {
+      const { range, problem } = pickRange(item, ranges);
+      if (problem) checks.push({ rule: 'range', status: 'review', message: problem });
+      if (range) checks.push(compareToRange(dailyAmount, range));
+    } else if (entry.limits.some((l) => l.kind === 'as-per-formulation')) {
+      checks.push({ rule: 'range', status: 'pass', message: 'No numeric limit in the regulation ("As per formulation").' });
+    } else if (texts.length === 0) {
+      checks.push({ rule: 'range', status: 'pass', message: 'No numeric range given in the regulation for this entry.' });
+    }
+    for (const t of texts) {
+      checks.push({ rule: 'range', status: 'review', message: `Limit must be checked manually: "${t.raw}".` });
+    }
+  }
+
+  if (match) checks.push(...conditionChecks(match.entry.conditions, product));
+
+  const status = worst(checks.map((c) => c.status));
+  return {
+    item,
+    match,
+    alternatives: match ? alternatives : best ? [best, ...alternatives].slice(0, 6) : alternatives,
+    dailyAmount,
+    dailyNutrient,
+    rdaPercent,
+    checks,
+    status,
+    declaredQuantity: declaredQuantity(item, product, dailyNutrient, rdaPercent, match?.entry.nutrient ?? null),
+  };
+}
+
+function declaredQuantity(
+  item: FormulationItem,
+  product: ProductContext,
+  dailyNutrient: Quantity | null,
+  rdaPercent: IngredientAssessment['rdaPercent'],
+  nutrientLabel: string | null,
+): string {
+  if (!item.quantity) return '[Quantity not stated]';
+  let text = formatQuantity(item.quantity);
+  if (item.quantityBasis === 'compound' && dailyNutrient && nutrientLabel) {
+    const perServingNutrient = dailyNutrient.value / product.servingsPerDay;
+    text += ` (equivalent to ${fmt(perServingNutrient)} ${dailyNutrient.unit} ${canonicalNutrient(nutrientLabel)})`;
+  }
+  if (product.servingsPerDay > 1) text += ` per serving; ${product.servingsPerDay} servings/day`;
+  if (rdaPercent.length) {
+    const pcts = rdaPercent.map((r) => Math.round(r.percent));
+    const unique = [...new Set(pcts)];
+    text +=
+      unique.length === 1
+        ? ` (${unique[0]}% RDA)`
+        : ` (${rdaPercent.map((r) => `${Math.round(r.percent)}% RDA ${r.group.startsWith('Adult man') ? 'men' : 'women'}`).join(', ')})`;
+  }
+  return text;
+}
+
+function assessAdditive(item: FormulationItem, product: ProductContext): AdditiveAssessment {
+  const checks: CheckResult[] = [];
+  const reference = findAdditive([item.name, ...item.qualifiers].join(' '));
+  if (!reference) {
+    checks.push({ rule: 'additive-reference', status: 'review', message: 'Not in the additive reference list; confirm it is permitted for this category and its INS number.' });
+  } else {
+    if (!reference.insNo) {
+      checks.push({ rule: 'ins', status: 'review', message: `${reference.functionalClass}. Confirm how it should be declared.` });
+    } else {
+      checks.push({ rule: 'ins', status: reference.verified ? 'pass' : 'review', message: `${reference.insNo}${reference.verified ? '' : ' (from the INS list; not yet verified against the FSSAI schedule)'}.` });
+    }
+    if (reference.notes) checks.push({ rule: 'additive-note', status: 'review', message: reference.notes });
+  }
+  const schedule = ADDITIVE_SCHEDULE_BY_CATEGORY[product.categoryNo];
+  checks.push(
+    schedule
+      ? { rule: 'additive-schedule', status: 'pass', message: `${schedule} applies to category ${product.categoryNo}.` }
+      : { rule: 'additive-schedule', status: 'review', message: `Additive schedule and permitted level for category ${product.categoryNo || '(not set)'} are not configured yet.` },
+  );
+  return { item, reference, checks, status: worst(checks.map((c) => c.status)) };
+}
+
+/** Check a whole formulation. Pure function: same input, same output. */
+export function evaluateFormulation(
+  items: FormulationItem[],
+  product: ProductContext,
+  db: RegulationDatabase = REGULATION_DB,
+): ComplianceReport {
+  const productChecks: CheckResult[] = [];
+  const servings = product.servingsPerDay > 0 ? product.servingsPerDay : 1;
+  const ctx = { ...product, servingsPerDay: servings };
+
+  // Items listed under "additives" that are actually regulated ingredients, and vice versa.
+  const ingredientItems = items.filter((i) => i.role === 'ingredient');
+  const additiveItems = items.filter((i) => i.role === 'additive');
+
+  const ingredients = ingredientItems.map((i) => assessIngredient(i, ctx, db));
+  const additives = additiveItems.map((i) => assessAdditive(i, ctx));
+
+  // Same nutrient from several sources: the TOTAL must stay within the %RDA range.
+  const byNutrient = new Map<string, IngredientAssessment[]>();
+  for (const a of ingredients) {
+    const n = a.match?.entry.schedule === 'I' ? canonicalNutrient(a.match.entry.nutrient) : null;
+    if (n && a.dailyNutrient) byNutrient.set(n, [...(byNutrient.get(n) ?? []), a]);
+  }
+  for (const [nutrient, rows] of byNutrient) {
+    if (rows.length < 2) continue;
+    const rda = rdaFor(nutrient);
+    if (!rda) continue;
+    const total = rows.reduce((s, r) => s + (r.dailyNutrient?.value ?? 0), 0);
+    const { groups } = rdaGroupsForTarget(ctx.targetGroup);
+    for (const g of groups) {
+      const pct = (total / rda[g]) * 100;
+      if (pct > 100 + 1e-9) {
+        const msg = `${nutrient} from ${rows.length} sources totals ${fmt(total)} ${rda.unit}/day = ${fmt(pct)}% of RDA for ${RDA_GROUP_LABELS[g].toLowerCase()}, above 100%.`;
+        productChecks.push({ rule: 'nutrient-total', status: 'fail', message: msg });
+        for (const r of rows) {
+          r.checks.push({ rule: 'nutrient-total', status: 'fail', message: msg });
+          r.status = 'fail';
+        }
+      }
+    }
+  }
+
+  if (!product.servingsPerDay || product.servingsPerDay < 1) {
+    productChecks.push({ rule: 'servings', status: 'review', message: 'Servings per day not set; assumed 1.' });
+  }
+  if (ingredients.some((a) => a.rdaPercent.some((r) => !r.verified))) {
+    productChecks.push({ rule: 'rda-reference', status: 'review', message: 'The RDA reference table has not been verified against ICMR-NIN 2020 yet, so %RDA results need review.' });
+  }
+  if (additives.length && !ADDITIVE_SCHEDULE_BY_CATEGORY[product.categoryNo]) {
+    productChecks.push({ rule: 'additive-schedule', status: 'review', message: 'Additive schedules are not in the regulation workbook yet; additive rows need manual confirmation.' });
+  }
+  if (ingredients.length === 0) {
+    productChecks.push({ rule: 'ingredients', status: 'fail', message: 'No active ingredients found in the formulation.' });
+  }
+
+  const rows = [...ingredients.map((a) => a.status), ...additives.map((a) => a.status)];
+  const pass = rows.filter((s) => s === 'pass').length;
+  const review = rows.filter((s) => s === 'review').length;
+  const fail = rows.filter((s) => s === 'fail').length;
+  const overall = worst([...rows, ...productChecks.map((c) => c.status)]);
+
+  return {
+    product: ctx,
+    ingredients,
+    additives,
+    productChecks,
+    summary: { pass, review, fail, score: rows.length ? Math.round((pass / rows.length) * 100) : 0, overall },
+    regulationSource: db.source,
+  };
+}

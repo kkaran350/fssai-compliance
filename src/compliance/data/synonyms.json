@@ -1,0 +1,13 @@
+{
+  "_about": "Extra names for regulation entries, keyed by entry id (see regulations.json). Add the names your formulators and suppliers use. Names are matched after normalisation (case, punctuation, sulfate/sulphate, HCl/hydrochloride are handled automatically).",
+  "I:37": ["folic acid", "pteroylmonoglutamic acid"],
+  "I:38": ["l methylfolate glucosamine", "5 mthf glucosamine"],
+  "I:40": ["niacinamide"],
+  "I:39": ["niacin nicotinic acid"],
+  "I:9": ["pyridoxine"],
+  "I:13": ["ascorbic acid"],
+  "I:19": ["cholecalciferol animal", "vitamin d3"],
+  "I:36": ["vitamin b7", "vitamin h"],
+  "III-A:26": ["msm", "methylsulfonylmethane"],
+  "III-A:18": ["glucosamine hcl"]
+}

@@ -1,0 +1,128 @@
+import { canonicalNutrient } from './nutrients';
+import { containsPhrase, normalize, tokenCoverage, trigramSimilarity, tokens } from './text';
+import { FormulationItem, MatchCandidate, RegulationDatabase, RegulationEntry } from './types';
+import { REGULATION_DB } from './knowledgeBase';
+
+/** Score at or above which a match is accepted without a person confirming it. */
+export const CONFIDENT_SCORE = 0.9;
+/** Score at or above which a match is offered as a suggestion. */
+export const SUGGEST_SCORE = 0.65;
+
+export interface MatchResult {
+  best: MatchCandidate | null;
+  alternatives: MatchCandidate[];
+  /**
+   * Schedule I: the nutrient the line refers to, when the form named on the line is not
+   * among the permitted forms (e.g. "Vitamin B12 (Methylcobalamin)").
+   */
+  nutrientOnly: { nutrient: string; permittedForms: RegulationEntry[] } | null;
+}
+
+function itemText(item: FormulationItem): string {
+  return [item.name, ...item.qualifiers].join(' ');
+}
+
+/** "subsp. lactis" in the query must not match an entry for "subsp. animalis". */
+function subspeciesConflict(query: string, entry: RegulationEntry): boolean {
+  const q = normalize(query).match(/subsp (\w+)/);
+  const e = normalize(entry.name).match(/subsp (\w+)/);
+  if (q && e) return q[1] !== e[1];
+  if (q && !e && entry.schedule === 'IV-Probiotics') {
+    // The query names a subspecies; an entry without one is a weaker (species-level) match.
+    return false;
+  }
+  return false;
+}
+
+function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEntry): MatchCandidate | null {
+  if (subspeciesConflict(fullText, entry)) return null;
+  // "Elemental Iron (as Ferrous Ascorbate)": for a Schedule I vitamin/mineral the form is what
+  // follows "as", so "elemental iron" in the label must not match the "Elemental iron" form.
+  let text = fullText;
+  if (entry.schedule === 'I' && entry.form) {
+    const asForm = item.qualifiers.find((q) => /^as\s+/i.test(q));
+    if (asForm) text = asForm.replace(/^as\s+/i, '');
+  }
+  let best = 0;
+  let matchedAlias = '';
+
+  for (const alias of entry.aliases) {
+    let s = 0;
+    if (containsPhrase(text, alias)) {
+      // Longer phrases are more specific: "zinc sulphate" beats "zinc".
+      s = 0.9 + 0.1 * Math.min(1, alias.length / 25);
+    } else if (entry.schedule !== 'I') {
+      // Spelling-tolerant matching only for botanical / common names. Schedule I chemical forms
+      // must match exactly: "methylcobalamin" is NOT "cyanocobalamin".
+      const identity = tokens(alias, true);
+      if (identity.length >= 2) {
+        const cov = tokenCoverage(text, alias);
+        if (cov >= 0.85) s = 0.8 * cov;
+      } else if (identity.length === 1 && identity[0].length >= 6) {
+        // Single distinctive word, allow a spelling variant ("ashwaganda" ~ "ashwagandha").
+        const near = tokens(text, true).some((t) => t.length >= 6 && trigramSimilarity(t, identity[0]) >= 0.72);
+        if (near) s = 0.75;
+      }
+    }
+    if (s > best) {
+      best = s;
+      matchedAlias = alias;
+    }
+  }
+  if (best === 0) return null;
+
+  // Schedule I: the nutrient on the line must agree with the entry's nutrient.
+  if (entry.schedule === 'I' && entry.nutrient) {
+    const lineNutrient = canonicalNutrient(item.name) ?? canonicalNutrient(text);
+    const entryNutrient = canonicalNutrient(entry.nutrient);
+    if (lineNutrient && entryNutrient && lineNutrient !== entryNutrient) {
+      // "Calcium D-Pantothenate" names calcium but is vitamin B5: not a calcium source here.
+      return null;
+    }
+    if (lineNutrient && lineNutrient === entryNutrient) best += 0.02;
+  }
+
+  // The words outside brackets name the ingredient; bracketed text is supporting detail.
+  // "Curcuminoids 95% (Curcuma longa extract)" is curcuminoids first, turmeric second.
+  const mainName = item.name.replace(/\([^)]*\)/g, ' ');
+  if (matchedAlias && containsPhrase(mainName, matchedAlias)) best += 0.03;
+
+  // Prefer an entry that has a limit for the material basis stated on the line (extract vs powder).
+  if (item.materialBasis && entry.limits.some((l) => l.kind === 'range' && l.basis === item.materialBasis)) {
+    best += 0.03;
+  } else if (item.materialBasis === 'extract' && /extract|isolate/i.test(entry.botanicalName ?? entry.name)) {
+    best += 0.02;
+  }
+  return { entry, score: Math.min(best, 1.05), matchedAlias };
+}
+
+export function matchItem(item: FormulationItem, db: RegulationDatabase = REGULATION_DB): MatchResult {
+  const text = itemText(item);
+  const candidates: MatchCandidate[] = [];
+  for (const entry of db.entries) {
+    const c = scoreEntry(text, item, entry);
+    if (c && c.score >= SUGGEST_SCORE) candidates.push(c);
+  }
+  candidates.sort((a, b) => b.score - a.score || b.matchedAlias.length - a.matchedAlias.length);
+
+  // Keep one candidate per entry and drop very weak tails.
+  const seen = new Set<string>();
+  const unique = candidates.filter((c) => (seen.has(c.entry.id) ? false : (seen.add(c.entry.id), true)));
+
+  const best = unique[0] ?? null;
+  const alternatives = unique.slice(1, 6);
+
+  // Schedule I nutrient named but its form not permitted / not matched.
+  let nutrientOnly: MatchResult['nutrientOnly'] = null;
+  const nutrient = canonicalNutrient(item.name);
+  const bestIsSameNutrient =
+    best && best.entry.schedule === 'I' && canonicalNutrient(best.entry.nutrient) === nutrient;
+  if (nutrient && !bestIsSameNutrient) {
+    const forms = db.entries.filter(
+      (e) => e.schedule === 'I' && e.nutrient && canonicalNutrient(e.nutrient) === nutrient && e.group !== 'Amino Acids and other nutrients',
+    );
+    if (forms.length) nutrientOnly = { nutrient, permittedForms: forms };
+  }
+
+  return { best, alternatives, nutrientOnly };
+}

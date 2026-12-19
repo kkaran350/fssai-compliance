@@ -1,0 +1,35 @@
+{
+  "title": "RDA reference values used for %RDA (Schedule I: 15% to 100% of RDA as per ICMR)",
+  "source": "ICMR-NIN Nutrient Requirements for Indians, 2020 (sedentary adult values)",
+  "status": "UNVERIFIED: entered from secondary summaries, not yet checked against the ICMR-NIN 2020 report. Until a regulatory reviewer checks a row and sets its \"verified\" to true, every %RDA result that uses it is marked 'Needs review'.",
+  "groups": {
+    "adult_man": "Adult man (sedentary)",
+    "adult_woman": "Adult woman (sedentary, non-pregnant, non-lactating)"
+  },
+  "nutrients": [
+    { "nutrient": "Vitamin A", "unit": "mcg", "basis": "retinol activity", "adult_man": 1000, "adult_woman": 840, "verified": false },
+    { "nutrient": "Vitamin D", "unit": "mcg", "basis": "cholecalciferol (1 mcg = 40 IU)", "adult_man": 15, "adult_woman": 15, "verified": false },
+    { "nutrient": "Vitamin E", "unit": "mg", "basis": "alpha-tocopherol", "adult_man": 10, "adult_woman": 7.5, "verified": false, "note": "ICMR gives an adequate-intake style value for vitamin E; confirm which figure your team declares." },
+    { "nutrient": "Vitamin K", "unit": "mcg", "basis": "phylloquinone", "adult_man": 55, "adult_woman": 55, "verified": false },
+    { "nutrient": "Vitamin B1", "unit": "mg", "basis": "thiamine", "adult_man": 1.4, "adult_woman": 1.4, "verified": false },
+    { "nutrient": "Vitamin B2", "unit": "mg", "basis": "riboflavin", "adult_man": 2.0, "adult_woman": 1.9, "verified": false },
+    { "nutrient": "Niacin", "unit": "mg", "basis": "niacin equivalents", "adult_man": 14, "adult_woman": 11, "verified": false },
+    { "nutrient": "Vitamin B6", "unit": "mg", "basis": "pyridoxine", "adult_man": 1.9, "adult_woman": 1.9, "verified": false },
+    { "nutrient": "Folate", "unit": "mcg", "basis": "folate", "adult_man": 300, "adult_woman": 220, "verified": false, "note": "Check whether folic acid is to be converted to dietary folate equivalents for the declaration." },
+    { "nutrient": "Vitamin B12", "unit": "mcg", "basis": "cobalamin", "adult_man": 2.5, "adult_woman": 2.5, "verified": false },
+    { "nutrient": "Vitamin C", "unit": "mg", "basis": "ascorbic acid", "adult_man": 80, "adult_woman": 65, "verified": false },
+    { "nutrient": "Biotin", "unit": "mcg", "basis": "biotin", "adult_man": 40, "adult_woman": 40, "verified": false },
+    { "nutrient": "Pantothenic acid", "unit": "mg", "basis": "pantothenic acid", "adult_man": 5, "adult_woman": 5, "verified": false },
+    { "nutrient": "Calcium", "unit": "mg", "basis": "elemental", "adult_man": 1000, "adult_woman": 1000, "verified": false },
+    { "nutrient": "Magnesium", "unit": "mg", "basis": "elemental", "adult_man": 440, "adult_woman": 370, "verified": false },
+    { "nutrient": "Iron", "unit": "mg", "basis": "elemental", "adult_man": 19, "adult_woman": 29, "verified": false },
+    { "nutrient": "Zinc", "unit": "mg", "basis": "elemental", "adult_man": 17, "adult_woman": 13.2, "verified": false },
+    { "nutrient": "Iodine", "unit": "mcg", "basis": "elemental", "adult_man": 140, "adult_woman": 140, "verified": false },
+    { "nutrient": "Selenium", "unit": "mcg", "basis": "elemental", "adult_man": 40, "adult_woman": 40, "verified": false },
+    { "nutrient": "Copper", "unit": "mg", "basis": "elemental", "adult_man": 2, "adult_woman": 1.7, "verified": false },
+    { "nutrient": "Manganese", "unit": "mg", "basis": "elemental", "adult_man": 4, "adult_woman": 4, "verified": false },
+    { "nutrient": "Chromium", "unit": "mcg", "basis": "elemental", "adult_man": 50, "adult_woman": 50, "verified": false },
+    { "nutrient": "Phosphorus", "unit": "mg", "basis": "elemental", "adult_man": 1000, "adult_woman": 1000, "verified": false },
+    { "nutrient": "Potassium", "unit": "mg", "basis": "elemental", "adult_man": 3500, "adult_woman": 3500, "verified": false }
+  ]
+}

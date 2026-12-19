@@ -1,0 +1,8 @@
+export * from './types';
+export { evaluateFormulation, worst, BELOW_MIN_STATUS } from './engine';
+export { parseFormulation, servingsPerDayFromText } from './formulationParser';
+export { matchItem } from './matcher';
+export { REGULATION_DB, allEntries } from './knowledgeBase';
+export { ADDITIVE_REFERENCE, ADDITIVE_SCHEDULE_BY_CATEGORY } from './additives';
+export { RDA_TABLE } from './nutrients';
+export { formatQuantity } from './units';
