@@ -1,3 +1,5 @@
+import type { ComplianceReport, RegulationDatabase } from './compliance/types';
+
 /**
  * Types for FSSAI Statement of Ingredients (SOI) Compliance Assistant
  */
@@ -23,6 +25,8 @@ export interface ProductDetails {
   targetPhysiologicalCondition: string;
   productFormat: string;
   servingSize: string;
+  /** Servings per day; per-serving quantities are multiplied by this for limit checks. */
+  servingsPerDay?: number;
 }
 
 export interface IngredientValidationItem {
@@ -33,6 +37,8 @@ export interface IngredientValidationItem {
   percentageRda?: string; // e.g. "100%", "50%"
   purityCriteria: string; // e.g. "As per IP", "Food Grade >= 98%"
   isVerified: boolean;
+  /** Engine status: pass / review / fail. */
+  status?: 'pass' | 'review' | 'fail';
   notes?: string;
   manualVerificationReason?: string;
 }
@@ -44,6 +50,8 @@ export interface AdditiveValidationItem {
   insNo: string; // e.g. "INS 460(i)"
   permittedLevel: string; // e.g. "GMP", "100 mg/kg"
   isVerified: boolean;
+  /** Engine status: pass / review / fail. */
+  status?: 'pass' | 'review' | 'fail';
   notes?: string;
   manualVerificationReason?: string;
 }
@@ -57,20 +65,8 @@ export interface StatementData {
   generatedDate: string;
   complianceScore?: number;
   warnings?: string[];
-}
-
-export interface NutraDatabaseEntry {
-  category: 'Ingredient' | 'Additive';
-  name: string;
-  synonyms?: string[];
-  schedule: string;
-  insNo?: string;
-  purityCriteria?: string;
-  permittedLevel?: string;
-  adultRdaICMR2020?: string;
-  unit?: string;
-  fssaiMaxLimit?: string;
-  notes?: string;
+  /** Full rule-by-rule result from the compliance engine. */
+  compliance?: ComplianceReport;
 }
 
 export interface ProcessRequestPayload {
@@ -79,5 +75,6 @@ export interface ProcessRequestPayload {
   productDetails: ProductDetails;
   companyInfo?: CompanyLetterhead;
   rawIngredientsText: string;
-  customDatabaseEntries?: NutraDatabaseEntry[];
+  /** Regulation database built from an uploaded workbook; the built-in one is used when absent. */
+  regulationDb?: RegulationDatabase;
 }

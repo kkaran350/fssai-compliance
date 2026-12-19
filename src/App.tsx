@@ -11,8 +11,8 @@ import {
   CompanyLetterhead,
   ProductDetails,
   StatementData,
-  NutraDatabaseEntry,
 } from './types';
+import type { RegulationDatabase } from './compliance';
 import {
   Sparkles,
   FileText,
@@ -51,7 +51,7 @@ export default function App() {
     PRESET_FORMULATIONS.multivitamin.rawIngredientsText
   );
 
-  const [customDatabaseEntries, setCustomDatabaseEntries] = useState<NutraDatabaseEntry[]>([]);
+  const [customDb, setCustomDb] = useState<RegulationDatabase | null>(null);
   const [statementData, setStatementData] = useState<StatementData | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -60,7 +60,7 @@ export default function App() {
   const [isDatabaseModalOpen, setIsDatabaseModalOpen] = useState(false);
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
 
-  // Auto-parse letterhead image or text via Gemini 3.6 Flash
+  // Auto-parse letterhead image or text via Gemini (the only AI step; compliance checks are rule-based)
   const handleAutoParseLetterhead = async (
     text?: string,
     imageBase64?: string,
@@ -109,7 +109,7 @@ export default function App() {
           companyInfo,
           productDetails,
           rawIngredientsText,
-          customDatabaseEntries,
+          regulationDb: customDb ?? undefined,
         }),
       });
 
@@ -176,23 +176,23 @@ export default function App() {
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Automate your FSSAI license document creation. Input letterhead details, product specifications, and raw formulation lists to generate an accurate, verified SOI cross-referenced with <strong>NUtra Regulation Data base.xlsx</strong>.
+              Automate your FSSAI license document creation. Input letterhead details, product specifications, and raw formulation lists to check every line against the FSSAI Nutraceutical regulation workbook (<strong>NUtra Regulation Data base.xlsx</strong>). Each result cites the schedule entry it came from, and anything the rules cannot settle is marked for review.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-300">
               <span className="flex items-center space-x-1 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Schedule I-VIII Mapped</span>
+                <span>Schedules I–IV (928 entries)</span>
               </span>
 
               <span className="flex items-center space-x-1 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>ICMR-NIN % RDA Calculator</span>
+                <span>% RDA with elemental conversion</span>
               </span>
 
               <span className="flex items-center space-x-1 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>INS Numbers & Limits Mapped</span>
+                <span>Rule-based, with citations</span>
               </span>
             </div>
           </div>
@@ -234,7 +234,7 @@ export default function App() {
           rawIngredientsText={rawIngredientsText}
           onChangeText={setRawIngredientsText}
           onGenerateStatement={handleGenerateStatement}
-          onCustomDatabaseUploaded={setCustomDatabaseEntries}
+          onCustomDatabaseUploaded={setCustomDb}
           isLoading={isLoading}
           onLoadPreset={handleLoadPreset}
         />
@@ -300,7 +300,7 @@ export default function App() {
       <DatabaseBrowserModal
         isOpen={isDatabaseModalOpen}
         onClose={() => setIsDatabaseModalOpen(false)}
-        customEntries={customDatabaseEntries}
+        customDb={customDb}
         onInsertIngredient={handleInsertIngredientFromDB}
       />
 

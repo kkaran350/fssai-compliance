@@ -56,6 +56,14 @@ describe('matching', () => {
   });
 });
 
+describe('ambiguous matches', () => {
+  it('asks a person when two entries match equally', () => {
+    const a = one('Vitamin D3 (Cholecalciferol) - 400 IU');
+    expect(a.checks.some((c) => c.rule === 'ambiguous-match' && /Lichen/.test(c.message))).toBe(true);
+    expect(a.status).not.toBe('pass');
+  });
+});
+
 describe('range checks', () => {
   it('flags an extract below the Schedule II minimum', () => {
     const a = one('Ashwagandha Extract (Withania somnifera 5% Withanolides) - 250 mg');

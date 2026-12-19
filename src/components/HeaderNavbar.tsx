@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileSpreadsheet, ShieldCheck, Database, FileText, Download, HelpCircle } from 'lucide-react';
-import { downloadNutraDatabaseExcel } from '../utils/excelGenerator';
+import { downloadRegulationExcel } from '../utils/excelGenerator';
+import { REGULATION_DB } from '../compliance';
 
 interface HeaderNavbarProps {
   onOpenDatabase: () => void;
@@ -50,12 +51,12 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({ onOpenDatabase, onOp
           </button>
 
           <button
-            onClick={downloadNutraDatabaseExcel}
+            onClick={() => downloadRegulationExcel(REGULATION_DB)}
             className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:text-emerald-100 bg-emerald-950/80 hover:bg-emerald-900 rounded-md transition border border-emerald-700/50"
-            title="Download NUtra Regulation Data base.xlsx file"
+            title="Download the parsed regulation database, with the machine reading of each limit, for checking"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden md:inline">Download NUtra Database.xlsx</span>
+            <span className="hidden md:inline">Download parsed database</span>
             <Download className="w-3 h-3 text-emerald-400" />
           </button>
         </div>

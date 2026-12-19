@@ -16,6 +16,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { buildStatementMarkdown, MANUAL, PURITY_PLACEHOLDER } from '../compliance/statement';
 import {
   StatementData,
   IngredientValidationItem,
@@ -26,6 +27,11 @@ interface StatementPreviewSectionProps {
   statementData: StatementData;
   onUpdateStatement: (updated: StatementData) => void;
 }
+
+const statusLabel = (status: 'pass' | 'review' | 'fail' | undefined, verified: boolean) =>
+  status === 'fail' ? 'Fail' : status === 'review' ? 'Needs review' : status === 'pass' ? 'Pass' : verified ? 'Pass' : 'Needs review';
+
+const isPlaceholder = (v: string | undefined) => !v || v.trim().startsWith('[');
 
 export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = ({
   statementData,
@@ -80,7 +86,8 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
       'Schedule under Nutraceutical Regulations in which the ingredient is permitted for use': ing.schedule,
       'Quantity of ingredient used in the product (In case Micronutrients percentage of RDA to be declared)': ing.quantityUsed,
       'Purity Criteria adopted': ing.purityCriteria,
-      'Verification Status': ing.isVerified ? 'Validated' : 'Requires Manual Verification',
+      'Compliance Status': statusLabel(ing.status, ing.isVerified),
+      'Reasons / Actions': ing.manualVerificationReason ?? '',
     }));
     const wsIng = XLSX.utils.json_to_sheet(ingRows);
     XLSX.utils.book_append_sheet(wb, wsIng, 'Ingredients');
@@ -92,7 +99,8 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
       'Schedule under Nutraceutical Regulations in which the ingredient is permitted for use': add.schedule,
       'INS No.': add.insNo,
       'Permitted levels/ Limit per day': add.permittedLevel,
-      'Verification Status': add.isVerified ? 'Validated' : 'Requires Manual Verification',
+      'Compliance Status': statusLabel(add.status, add.isVerified),
+      'Reasons / Actions': add.manualVerificationReason ?? '',
     }));
     const wsAdd = XLSX.utils.json_to_sheet(addRows);
     XLSX.utils.book_append_sheet(wb, wsAdd, 'Additives');
@@ -123,10 +131,12 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
     const newIng: IngredientValidationItem = {
       id: `ing-${Date.now()}`,
       ingredientName: 'New Ingredient',
-      schedule: 'Schedule I (Essential Nutrients)',
-      quantityUsed: '10 mg (100% RDA)',
-      purityCriteria: 'As per IP / BP / USP',
-      isVerified: true,
+      schedule: MANUAL,
+      quantityUsed: '[Quantity / % RDA]',
+      purityCriteria: PURITY_PLACEHOLDER,
+      isVerified: false,
+      status: 'review',
+      manualVerificationReason: 'Added by hand: not checked by the compliance engine. Add it to the formulation and regenerate to check it.',
     };
     rebuildStatementData([...ingredients, newIng], additives);
   };
@@ -140,10 +150,12 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
     const newAdd: AdditiveValidationItem = {
       id: `add-${Date.now()}`,
       additiveName: 'New Food Additive',
-      schedule: 'Schedule VF (Food Additives)',
-      insNo: 'INS 460(i)',
-      permittedLevel: 'GMP',
-      isVerified: true,
+      schedule: MANUAL,
+      insNo: MANUAL,
+      permittedLevel: MANUAL,
+      isVerified: false,
+      status: 'review',
+      manualVerificationReason: 'Added by hand: not checked.',
     };
     rebuildStatementData(ingredients, [...additives, newAdd]);
   };
@@ -157,50 +169,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
     newIngredients: IngredientValidationItem[],
     newAdditives: AdditiveValidationItem[]
   ) => {
-    let letterheadHeaderFormatted = `**${company.companyName || '[Insert Company Name]'}**\n${company.address || '[Insert Address]'}`;
-    const contactParts: string[] = [];
-    if (company.phone) contactParts.push(`Phone: ${company.phone}`);
-    if (company.email) contactParts.push(`Email: ${company.email}`);
-    if (company.website) contactParts.push(`Website: ${company.website}`);
-    if (company.fssaiLicenseNo) contactParts.push(`FSSAI Lic. No.: ${company.fssaiLicenseNo}`);
-    if (contactParts.length > 0) {
-      letterheadHeaderFormatted += `\n${contactParts.join(' | ')}`;
-    }
-
-    let markdown = `${letterheadHeaderFormatted}
-
-# Statement of Ingredients & Additives
-
-**Name of the Food Product:** ${product.productName || '[Insert Name]'}
-**Food Category No.:** ${product.categoryNo || '[Insert Category No.]'}
-**Target Group:** ${product.targetGroup || '[Insert Target Group]'}
-**Target Physiological Condition:** ${product.targetPhysiologicalCondition || '[Insert Condition]'}
-**Product Format:** ${product.productFormat || '[Insert Format]'}
-**Recommended serving Size:** ${product.servingSize || '[Insert Serving Size]'}
-
-### Ingredients:
-
-| S. No. | Ingredients | Schedule under Nutraceutical Regulations in which the ingredient is permitted for use | Quantity of ingredient used in the product (In case Micronutrients percentage of RDA to be declared) | Purity Criteria adopted |
-| :--- | :--- | :--- | :--- | :--- |
-`;
-
-    if (newIngredients.length === 0) {
-      markdown += `| 1 | [No ingredients identified] | [Schedule] | [Quantity / % RDA] | [Purity Criteria] |\n`;
-    } else {
-      newIngredients.forEach((ing, idx) => {
-        markdown += `| ${idx + 1} | ${ing.ingredientName || '[Ingredient Name]'} | ${ing.schedule || '[Schedule]'} | ${ing.quantityUsed || '[Quantity / % RDA]'} | ${ing.purityCriteria || '[Purity Criteria]'} |\n`;
-      });
-    }
-
-    markdown += `\n### Additives:\n\n| S. No. | Name of the Food Additives or Group | Schedule under Nutraceutical Regulations in which the ingredient is permitted for use | INS No. | Permitted levels/ Limit per day |\n| :--- | :--- | :--- | :--- | :--- |\n`;
-
-    if (newAdditives.length === 0) {
-      markdown += `| 1 | [No additives identified] | [Schedule] | [INS No.] | [Permitted Level] |\n`;
-    } else {
-      newAdditives.forEach((add, idx) => {
-        markdown += `| ${idx + 1} | ${add.additiveName || '[Additive Name]'} | ${add.schedule || '[Schedule]'} | ${add.insNo || '[INS No.]'} | ${add.permittedLevel || '[Permitted Level]'} |\n`;
-      });
-    }
+    const markdown = buildStatementMarkdown(company, product, newIngredients, newAdditives);
 
     onUpdateStatement({
       ...statementData,
@@ -211,8 +180,8 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
   };
 
   const unverifiedCount =
-    ingredients.filter((i) => !i.isVerified || i.purityCriteria.includes('Manual')).length +
-    additives.filter((a) => !a.isVerified || a.insNo.includes('Manual')).length;
+    ingredients.filter((i) => !i.isVerified || isPlaceholder(i.purityCriteria)).length +
+    additives.filter((a) => !a.isVerified || isPlaceholder(a.insNo)).length;
 
   return (
     <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden print:shadow-none print:border-none">
@@ -458,8 +427,8 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
                     {ingredients.map((ing, idx) => {
                       const isManual =
                         !ing.isVerified ||
-                        ing.purityCriteria.includes('[Requires Manual Verification]') ||
-                        ing.schedule.includes('[Requires Manual Verification]');
+                        isPlaceholder(ing.purityCriteria) ||
+                        isPlaceholder(ing.schedule);
 
                       return (
                         <tr
@@ -473,10 +442,10 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
                             {ing.ingredientName}
                           </td>
                           <td className="py-2.5 px-3 border-r border-slate-200">
-                            {ing.schedule.includes('[Requires Manual Verification]') ? (
+                            {isPlaceholder(ing.schedule) ? (
                               <span className="inline-flex items-center space-x-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px] font-medium border border-amber-300">
                                 <AlertTriangle className="w-3 h-3 text-amber-600" />
-                                <span>[Requires Manual Verification]</span>
+                                <span>{ing.schedule}</span>
                               </span>
                             ) : (
                               ing.schedule
@@ -486,10 +455,10 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
                             {ing.quantityUsed}
                           </td>
                           <td className="py-2.5 px-3">
-                            {ing.purityCriteria.includes('[Requires Manual Verification]') ? (
+                            {isPlaceholder(ing.purityCriteria) ? (
                               <span className="inline-flex items-center space-x-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px] font-medium border border-amber-300">
                                 <AlertTriangle className="w-3 h-3 text-amber-600" />
-                                <span>[Requires Manual Verification]</span>
+                                <span>{ing.purityCriteria}</span>
                               </span>
                             ) : (
                               ing.purityCriteria
@@ -537,8 +506,8 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
                     {additives.map((add, idx) => {
                       const isManual =
                         !add.isVerified ||
-                        add.insNo.includes('[Requires Manual Verification]') ||
-                        add.permittedLevel.includes('[Requires Manual Verification]');
+                        isPlaceholder(add.insNo) ||
+                        isPlaceholder(add.permittedLevel);
 
                       return (
                         <tr
@@ -555,20 +524,20 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
                             {add.schedule}
                           </td>
                           <td className="py-2.5 px-3 border-r border-slate-200 font-mono font-medium">
-                            {add.insNo.includes('[Requires Manual Verification]') ? (
+                            {isPlaceholder(add.insNo) ? (
                               <span className="inline-flex items-center space-x-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px] font-medium border border-amber-300">
                                 <AlertTriangle className="w-3 h-3 text-amber-600" />
-                                <span>[Requires Manual Verification]</span>
+                                <span>{add.insNo}</span>
                               </span>
                             ) : (
                               add.insNo
                             )}
                           </td>
                           <td className="py-2.5 px-3">
-                            {add.permittedLevel.includes('[Requires Manual Verification]') ? (
+                            {isPlaceholder(add.permittedLevel) ? (
                               <span className="inline-flex items-center space-x-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px] font-medium border border-amber-300">
                                 <AlertTriangle className="w-3 h-3 text-amber-600" />
-                                <span>[Requires Manual Verification]</span>
+                                <span>{add.permittedLevel}</span>
                               </span>
                             ) : (
                               add.permittedLevel

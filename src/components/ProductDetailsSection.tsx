@@ -1,6 +1,7 @@
 import React from 'react';
 import { Package, Tag, Users, Activity, Layers, Scale } from 'lucide-react';
 import { ProductDetails } from '../types';
+import { servingsPerDayFromText } from '../compliance/formulationParser';
 
 interface ProductDetailsSectionProps {
   productDetails: ProductDetails;
@@ -56,6 +57,8 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
   productDetails,
   onChange,
 }) => {
+  const detectedServings = servingsPerDayFromText(productDetails.servingSize);
+
   const handleChange = (field: keyof ProductDetails, value: string) => {
     onChange({
       ...productDetails,
@@ -199,6 +202,30 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             placeholder="e.g. 1 Capsule daily after meal"
             className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+            <Scale className="w-3.5 h-3.5 text-teal-600" />
+            <span>Servings per day</span>
+          </label>
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={productDetails.servingsPerDay ?? ''}
+            onChange={(e) =>
+              onChange({
+                ...productDetails,
+                servingsPerDay: e.target.value === '' ? undefined : Math.max(1, Number(e.target.value)),
+              })
+            }
+            placeholder={`From serving size: ${detectedServings ?? 'not stated, 1 assumed'}`}
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          <p className="text-[10px] text-slate-500 mt-1">
+            Ingredient quantities are per serving; limits are checked on the daily total.
+          </p>
         </div>
       </div>
     </div>

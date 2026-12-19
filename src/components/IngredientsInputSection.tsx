@@ -8,14 +8,14 @@ import {
   CheckCircle2,
   Database
 } from 'lucide-react';
-import { parseUploadedExcelDatabase } from '../utils/excelGenerator';
-import { NutraDatabaseEntry } from '../types';
+import { parseUploadedRegulationWorkbook } from '../utils/excelGenerator';
+import type { RegulationDatabase } from '../compliance';
 
 interface IngredientsInputSectionProps {
   rawIngredientsText: string;
   onChangeText: (val: string) => void;
   onGenerateStatement: () => void;
-  onCustomDatabaseUploaded: (entries: NutraDatabaseEntry[]) => void;
+  onCustomDatabaseUploaded: (db: RegulationDatabase) => void;
   isLoading: boolean;
   onLoadPreset: (presetKey: string) => void;
 }
@@ -38,11 +38,12 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
       try {
         setExcelError(null);
         setExcelFileName(file.name);
-        const entries = await parseUploadedExcelDatabase(file);
-        setExcelItemCount(entries.length);
-        onCustomDatabaseUploaded(entries);
+        const db = await parseUploadedRegulationWorkbook(file);
+        setExcelItemCount(db.entries.length);
+        onCustomDatabaseUploaded(db);
       } catch (err: any) {
-        setExcelError('Failed to parse Excel file. Please ensure it is a valid .xlsx file.');
+        setExcelFileName(null);
+        setExcelError(`Could not read this workbook: ${err?.message ?? 'unknown error'}. It must have the same sheets and columns as the NUtra Regulation Data base workbook.`);
         console.error(err);
       }
     }
@@ -68,7 +69,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
         <div className="flex items-center space-x-2">
           <label className="cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-            <span className="hidden sm:inline">Upload NUtra Regulation DB (.xlsx)</span>
+            <span className="hidden sm:inline">Use an updated regulation workbook (.xlsx)</span>
             <input
               type="file"
               accept=".xlsx, .xls"
@@ -85,7 +86,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
             <div className="flex items-center space-x-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                Loaded custom database file: <strong>{excelFileName}</strong> ({excelItemCount} entries)
+                Checking against uploaded workbook: <strong>{excelFileName}</strong> ({excelItemCount} entries)
               </span>
             </div>
             <span className="text-[10px] bg-emerald-200/60 px-2 py-0.5 rounded font-mono text-emerald-800">
@@ -150,8 +151,8 @@ Example Raw Input:
 Active Ingredients:
 - Vitamin C (L-Ascorbic Acid) - 80 mg
 - Vitamin D3 (Cholecalciferol) - 600 IU (15 mcg)
-- Zinc Gluconate (equivalent to Elemental Zinc 17 mg)
-- Vitamin B12 (Methylcobalamin) - 2.2 mcg
+- Elemental Zinc (as Zinc Gluconate) - 17 mg
+- Vitamin B12 (Cyanocobalamin) - 2.2 mcg
 - Ashwagandha Extract (Withania somnifera) 5% Withanolides - 250 mg
 - Curcuminoids 95% (Curcuma longa extract) - 100 mg
 
@@ -168,7 +169,7 @@ Additives / Excipients:
           <div className="text-xs text-slate-500 flex items-center space-x-2">
             <Zap className="w-4 h-4 text-amber-500 shrink-0" />
             <span>
-              Cross-references <strong>NUtra Regulation Data base.xlsx</strong> for Schedules, INS Nos, Purity Criteria & ICMR % RDA.
+              One item per line with its quantity per serving. Each line is checked against every schedule in the regulation workbook.
             </span>
           </div>
 

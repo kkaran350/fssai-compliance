@@ -140,6 +140,16 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
     });
   }
 
+  // Two entries match equally well (e.g. vitamin D3 from animal vs lichen source): a person picks.
+  const tie = match && alternatives.find((c) => c.score >= match!.score - 0.005);
+  if (match && tie) {
+    checks.push({
+      rule: 'ambiguous-match',
+      status: 'review',
+      message: `Matches "${match.entry.name}" and "${tie.entry.name}" equally; confirm which entry applies (shown: ${match.entry.citation}).`,
+    });
+  }
+
   if (match?.entry.asterisk) {
     checks.push({ rule: 'footnote', status: 'review', message: 'This entry is marked * in the regulation; check the footnote (may need prior approval or a specified source).' });
   }

@@ -4,7 +4,7 @@ import { normalize } from './text';
 import { RegulationDatabase, RegulationEntry } from './types';
 
 /** Merge the team-maintained synonyms into the generated regulation entries. */
-function withSynonyms(db: RegulationDatabase, extra: Record<string, unknown>): RegulationDatabase {
+export function withSynonyms(db: RegulationDatabase, extra: Record<string, unknown>): RegulationDatabase {
   return {
     ...db,
     entries: db.entries.map((e) => {
@@ -29,4 +29,9 @@ export function allEntries(db: RegulationDatabase = REGULATION_DB): RegulationEn
 /** Schedule I forms permitted for one nutrient, e.g. all "Vitamin B12 - ..." rows. */
 export function formsForNutrient(nutrientLabel: string, db: RegulationDatabase = REGULATION_DB): RegulationEntry[] {
   return db.entries.filter((e) => e.schedule === 'I' && e.nutrient === nutrientLabel);
+}
+
+/** Prepare a database built from an uploaded workbook: same synonyms as the built-in one. */
+export function prepareDatabase(db: RegulationDatabase): RegulationDatabase {
+  return withSynonyms(db, synonyms as Record<string, unknown>);
 }

@@ -1,100 +1,47 @@
 import * as XLSX from 'xlsx';
-import { FSSAI_NUTRA_DATABASE } from '../data/nutraDatabase';
-import { NutraDatabaseEntry } from '../types';
+import { prepareDatabase, RegulationDatabase } from '../compliance';
+import { buildRegulationDatabase } from '../compliance/workbook';
 
-export function generateNutraDatabaseExcel(): Uint8Array {
-  const ingredientsRows = FSSAI_NUTRA_DATABASE
-    .filter(item => item.category === 'Ingredient')
-    .map((item, idx) => ({
-      'S. No.': idx + 1,
-      'Ingredient Name': item.name,
-      'Synonyms': item.synonyms ? item.synonyms.join(', ') : '',
-      'Schedule under Nutraceutical Regulations': item.schedule,
-      'Purity Criteria Adopted': item.purityCriteria || 'As per IP/BP/USP',
-      'ICMR-NIN 2020 Adult RDA': item.adultRdaICMR2020 || 'N/A',
-      'FSSAI Max Permitted Limit per day': item.fssaiMaxLimit || 'As per Schedule',
-      'Regulatory Notes': item.notes || ''
-    }));
-
-  const additivesRows = FSSAI_NUTRA_DATABASE
-    .filter(item => item.category === 'Additive')
-    .map((item, idx) => ({
-      'S. No.': idx + 1,
-      'Additive / Group Name': item.name,
-      'Synonyms': item.synonyms ? item.synonyms.join(', ') : '',
-      'Schedule under Nutraceutical Regulations': item.schedule,
-      'INS No.': item.insNo || '[Requires Manual Verification]',
-      'Permitted Levels / Limit per day': item.permittedLevel || 'GMP',
-      'Regulatory Notes': item.notes || ''
-    }));
-
-  const wb = XLSX.utils.book_new();
-
-  const wsIngredients = XLSX.utils.json_to_sheet(ingredientsRows);
-  const wsAdditives = XLSX.utils.json_to_sheet(additivesRows);
-
-  XLSX.utils.book_append_sheet(wb, wsIngredients, 'Nutraceutical Ingredients');
-  XLSX.utils.book_append_sheet(wb, wsAdditives, 'Permitted Food Additives');
-
-  const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-  return new Uint8Array(excelBuffer);
-}
-
-export function downloadNutraDatabaseExcel() {
-  const buffer = generateNutraDatabaseExcel();
-  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'NUtra Regulation Data base.xlsx';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
-export async function parseUploadedExcelDatabase(file: File): Promise<NutraDatabaseEntry[]> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const data = new Uint8Array(e.target?.result as ArrayBuffer);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const entries: NutraDatabaseEntry[] = [];
-
-        workbook.SheetNames.forEach(sheetName => {
-          const sheet = workbook.Sheets[sheetName];
-          const json: any[] = XLSX.utils.sheet_to_json(sheet);
-
-          json.forEach(row => {
-            const name = row['Ingredient Name'] || row['Additive / Group Name'] || row['Name'] || row['Ingredient'] || row['Additive'];
-            if (name) {
-              const schedule = row['Schedule under Nutraceutical Regulations'] || row['Schedule'] || 'Schedule under Nutraceutical Regulations';
-              const insNo = row['INS No.'] || row['INS No'] || row['INS'];
-              const isAdditive = Boolean(insNo || sheetName.toLowerCase().includes('additive'));
-
-              entries.push({
-                category: isAdditive ? 'Additive' : 'Ingredient',
-                name: String(name).trim(),
-                synonyms: row['Synonyms'] ? String(row['Synonyms']).split(',').map(s => s.trim()) : [],
-                schedule: String(schedule).trim(),
-                purityCriteria: row['Purity Criteria Adopted'] || row['Purity Criteria'],
-                insNo: insNo ? String(insNo).trim() : undefined,
-                permittedLevel: row['Permitted Levels / Limit per day'] || row['Permitted Level'],
-                adultRdaICMR2020: row['ICMR-NIN 2020 Adult RDA'] || row['Adult RDA'],
-                fssaiMaxLimit: row['FSSAI Max Permitted Limit per day'] || row['Max Limit'],
-                notes: row['Regulatory Notes'] || row['Notes']
-              });
-            }
-          });
-        });
-
-        resolve(entries);
-      } catch (err) {
-        reject(err);
-      }
+/**
+ * Export the parsed regulation database for checking: each row shows the workbook text next to
+ * what the engine read from it, so a reviewer can confirm the machine reading line by line.
+ */
+export function downloadRegulationExcel(db: RegulationDatabase) {
+  const rows = db.entries.flatMap((e) => {
+    const base = {
+      'Entry ID': e.id,
+      Name: e.name,
+      Citation: e.citation,
+      'Permitted range (workbook text)': e.limitText ?? '',
+      Conditions: e.conditions.join('; '),
+      'Synonyms used for matching': e.aliases.join(', '),
     };
-    reader.onerror = (error) => reject(error);
-    reader.readAsArrayBuffer(file);
+    if (e.limits.length === 0) return [{ ...base, 'Read as': 'No limit given' }];
+    return e.limits.map((l) => ({
+      ...base,
+      'Read as':
+        l.kind === 'rda'
+          ? `${l.minPct}% to ${l.maxPct}% of RDA`
+          : l.kind === 'range'
+            ? `${l.min ?? 'no minimum'} to ${l.max} ${l.unit}${l.basis ? ` (${l.basis})` : ''}${l.qualifier ? ` [${l.qualifier}]` : ''}`
+            : l.kind === 'as-per-formulation'
+              ? 'As per formulation (no numeric limit)'
+              : 'NOT MACHINE-READABLE: check manually',
+    }));
   });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Parsed regulations');
+  XLSX.writeFile(wb, 'Parsed regulation database.xlsx');
+}
+
+/**
+ * Read an uploaded regulation workbook in the browser with the same converter as
+ * `npm run build:regulations`. Throws with a readable message if a sheet is not recognised.
+ */
+export async function parseUploadedRegulationWorkbook(file: File): Promise<RegulationDatabase> {
+  const data = new Uint8Array(await file.arrayBuffer());
+  const wb = XLSX.read(data, { type: 'array' });
+  const db = buildRegulationDatabase(wb, `${file.name} (uploaded ${new Date().toLocaleDateString('en-IN')})`);
+  if (db.entries.length === 0) throw new Error('No regulation rows found in this workbook.');
+  return prepareDatabase(db);
 }
