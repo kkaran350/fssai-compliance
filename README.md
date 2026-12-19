@@ -4,6 +4,8 @@ Generates the Statement of Ingredients (SOI) for an FSSAI licence application an
 line of a formulation against the FSSAI Nutraceutical regulation workbook
 (`data/NUtra Regulation Data base.xlsx`).
 
+![Compliance check on a sample formulation](docs/compliance-check-example.png)
+
 ## How the compliance check works
 
 All regulatory decisions are made by rules in `src/compliance/`, not by an AI model. The same input
