@@ -117,14 +117,15 @@ describe('%RDA', () => {
     expect(a.status).toBe('fail');
   });
 
-  it('passes a verified RDA row and sends an unverified one to review', () => {
+  it('passes within the RDA range, including adequate-intake nutrients', () => {
     const verified = one('Vitamin C (L-Ascorbic Acid) - 40 mg');
     expect(verified.checks.find((c) => c.rule === 'rda-range')!.status).toBe('pass');
     expect(verified.status).toBe('pass');
     const selenium = one('Elemental Selenium (as Sodium Selenite) - 20 mcg'); // Table A5: 40 mcg
     expect(selenium.checks.find((c) => c.rule === 'rda-range')!.status).toBe('pass');
-    const unverified = one('Biotin - 20 mcg');
-    expect(unverified.checks.find((c) => c.rule === 'rda-range')!.status).toBe('review');
+    const biotin = one('Biotin - 20 mcg'); // Table 12.9.1: 25 mcg
+    expect(Math.round(biotin.rdaPercent[0].percent)).toBe(80);
+    expect(biotin.checks.find((c) => c.rule === 'rda-range')!.status).toBe('pass');
   });
 
   it('uses the ICMR-NIN group for pregnancy, children and the elderly', () => {

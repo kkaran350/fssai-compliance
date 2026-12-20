@@ -137,15 +137,18 @@ describe('RDA reference table', () => {
     // Section 13.3: FAO/WHO values accepted (vitamin E 7.5-10 mg, vitamin K 55 mcg for adults).
     'Vitamin E': { adult_man: 10, adult_woman: 7.5, elderly_woman: 7.5 },
     'Vitamin K': { adult_man: 55, adult_woman: 55 },
+    // Tables 12.9.1 and 12.8.1 (adequate intakes).
+    Biotin: { adult_man: 25, adult_woman: 25, lactating_0_6m: 30, child_1_3: 7, girl_10_12: 16, boy_13_15: 20 },
+    'Pantothenic acid': { adult_man: 5, pregnant: 5, lactating_7_12m: 7, child_4_6: 3, child_7_9: 4, girl_16_18: 5 },
   };
 
-  it('matches the ICMR-NIN 2020 full report for every verified row', () => {
+  it('matches the ICMR-NIN 2020 full report for every row', () => {
     const verified = RDA_TABLE.filter((r) => r.verified);
     expect(verified.map((r) => r.nutrient).sort()).toEqual(Object.keys(A2).sort());
     for (const r of verified) for (const [g, v] of Object.entries(A2[r.nutrient])) expect(r.values[g as keyof typeof r.values], `${r.nutrient} ${g}`).toBe(v);
     // A2 nutrients cover all 16 groups; A5 minerals only adults and the elderly.
     for (const r of verified) expect(Object.keys(r.values)).toHaveLength(r.nutrient in { Phosphorus: 1, Potassium: 1, Copper: 1, Manganese: 1, Chromium: 1, Selenium: 1, 'Vitamin E': 1, 'Vitamin K': 1 } ? 4 : 16);
-    expect(RDA_TABLE.filter((r) => !r.verified).map((r) => r.nutrient)).toEqual(['Biotin', 'Pantothenic acid']);
+    expect(RDA_TABLE.filter((r) => !r.verified).map((r) => r.nutrient)).toEqual([]);
   });
 });
 

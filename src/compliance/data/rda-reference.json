@@ -1,8 +1,8 @@
 {
  "title": "RDA reference values used for %RDA (Schedule I: 15% to 100% of RDA as per ICMR)",
  "source": "ICMR-NIN Expert Group on Nutrient Requirement for Indians, Recommended Dietary Allowances (RDA) and Estimated Average Requirements (EAR) - 2020",
- "verifiedAgainst": "Rows with \"verified\": true were checked on 2026-12-20 against the full ICMR-NIN 2020 report (NIN's RDA_FULL_COPY.pdf, pages 36-37 of 337): Table A2 (RDA, all groups), Table A3 (elderly, RDA rows) and Table A5 (other minerals and trace elements in adults), and section 13.3 (p. 298) for vitamins E and K. Transcribed from screenshots of NIN's view-only copy.",
- "status": "Biotin and pantothenic acid are not in the pages checked and stay \"verified\": false (adult values only) until checked; %RDA results using them are marked \"Needs review\". Infants are not covered.",
+ "verifiedAgainst": "Rows with \"verified\": true were checked on 2026-12-20 against the full ICMR-NIN 2020 report (NIN's RDA_FULL_COPY.pdf, pages 36-37 of 337): Table A2 (RDA, all groups), Table A3 (elderly, RDA rows) and Table A5 (other minerals and trace elements in adults), section 13.3 (p. 298) for vitamins E and K, and Tables 12.8.1 and 12.9.1 (pp. 275-276) for pantothenic acid and biotin. Transcribed from screenshots of NIN's view-only copy.",
+ "status": "All nutrients are verified. Infants are not covered.",
  "groups": {
   "adult_man": "Adult man (>18 y, moderate activity)",
   "adult_woman": "Adult woman (>18 y, moderate activity)",
@@ -412,11 +412,26 @@
    "unit": "mcg",
    "basis": "biotin",
    "values": {
-    "adult_man": 40,
-    "adult_woman": 40
+    "adult_man": 25,
+    "adult_woman": 25,
+    "elderly_man": 25,
+    "elderly_woman": 25,
+    "pregnant": 25,
+    "lactating_0_6m": 30,
+    "lactating_7_12m": 30,
+    "child_1_3": 7,
+    "child_4_6": 9,
+    "child_7_9": 12,
+    "boy_10_12": 15,
+    "girl_10_12": 16,
+    "boy_13_15": 20,
+    "girl_13_15": 20,
+    "boy_16_18": 25,
+    "girl_16_18": 25
    },
-   "verified": false,
-   "note": "Not in the pages checked so far (full report Tables A2, A3, A5 and section 13.3); check the report chapter for this nutrient."
+   "verified": true,
+   "sourceRef": "Full report Table 12.9.1 (p. 276), recommended intakes for B7",
+   "note": "An adequate intake (AI), not an RDA. The table gives one lactation value and no separate elderly row; the adult (>18 y) value is used for the elderly."
   },
   {
    "nutrient": "Pantothenic acid",
@@ -424,10 +439,25 @@
    "basis": "pantothenic acid",
    "values": {
     "adult_man": 5,
-    "adult_woman": 5
+    "adult_woman": 5,
+    "elderly_man": 5,
+    "elderly_woman": 5,
+    "pregnant": 5,
+    "lactating_0_6m": 7,
+    "lactating_7_12m": 7,
+    "child_1_3": 2,
+    "child_4_6": 3,
+    "child_7_9": 4,
+    "boy_10_12": 5,
+    "girl_10_12": 5,
+    "boy_13_15": 5,
+    "girl_13_15": 5,
+    "boy_16_18": 5,
+    "girl_16_18": 5
    },
-   "verified": false,
-   "note": "Not in the pages checked so far (full report Tables A2, A3, A5 and section 13.3); check the report chapter for this nutrient."
+   "verified": true,
+   "sourceRef": "Full report Table 12.8.1 (p. 275), recommended intakes for B5",
+   "note": "An adequate intake (AI), not an RDA. The table gives one lactation value and no separate elderly row; the adult (>18 y) value is used for the elderly."
   },
   {
    "nutrient": "Phosphorus",
