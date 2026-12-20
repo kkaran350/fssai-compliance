@@ -185,8 +185,8 @@ export const RegulatoryComplianceSummary: React.FC<RegulatoryComplianceSummaryPr
       <div className="flex items-start space-x-2 text-[11px] text-slate-500 border-t border-slate-200 pt-3">
         <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
         <span>
-          This check applies the regulation workbook and the FSSAI additive lists (Annexure 3 of the 29.03.2022 direction, the 10.05.2022 order) mechanically.
-          The GMP Table (Appendix A) of FSS (FPS&amp;FA) is not loaded, so additives permitted only through it show as "Needs review". "Needs review" means the rules could not settle the question on their own;
+          This check applies the regulation workbook and the FSSAI additive lists (Annexure 3 of the 29.03.2022 direction, the 10.05.2022 order, the GMP Table of
+          FSS (FPS&amp;FA) Appendix A, Ver. 3 of 01.08.2025, and the Rule 127 colours) mechanically. "Needs review" means the rules could not settle the question on their own;
           a regulatory reviewer must confirm those rows before the SOI is submitted.
         </span>
       </div>

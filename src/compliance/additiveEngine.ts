@@ -13,6 +13,7 @@ import {
   insEntry,
   insFromName,
   insInText,
+  isCurrentIns,
   matchInList,
   parseAdditiveLevel,
 } from './additives';
@@ -24,7 +25,11 @@ const RANK: Record<CheckStatus, number> = { pass: 0, review: 1, fail: 2 };
 const worstOf = (s: CheckStatus[]) => s.reduce<CheckStatus>((w, x) => (RANK[x] > RANK[w] ? x : w), 'pass');
 
 const ANNEXURE_INS_SOURCE = 'FSSAI additive list (Annexure 3)';
+const GMP_TABLE_INS_SOURCE = 'GMP Table (FSS (FPS&FA) Regulations, Appendix A, Ver. 3, 2025)';
+const GROUP_INS_SOURCE = 'additive groups (FSS (FPS&FA) Regulations, Appendix A, Ver. 3, Annexure-1)';
+const CURRENT_INS_SOURCE = 'FSS (FPS&FA) Regulations, Appendix A, Ver. 3 (2025)';
 const FSSAI_INS_SOURCE = 'FSSAI INS list (FSS (FPS&FA) Regulations, 2011, Appendix A)';
+const insSourceFor = (insNo: string) => (isCurrentIns(insNo) ? CURRENT_INS_SOURCE : FSSAI_INS_SOURCE);
 
 export interface UnitWeight {
   mg: number;
@@ -63,7 +68,10 @@ function massMg(item: FormulationItem): number | null {
 /** Compare the amount used with the list's maximum level. */
 function levelCheck(m: ListMatch, item: FormulationItem, unit: UnitWeight | null): { check: CheckResult; actual: string | null } {
   const level = parseAdditiveLevel(m.row.maxLevel);
-  const where = `${m.list.id === 'GMP-ORDER' ? 'the 10.05.2022 order' : 'Annexure 3'} (S.No. ${m.row.sNo})`;
+  const where =
+    m.list.id === 'GMP-TABLE'
+      ? 'the GMP Table of FSS (FPS&FA), Appendix A'
+      : `${m.list.id === 'GMP-ORDER' ? 'the 10.05.2022 order' : 'Annexure 3'} (S.No. ${m.row.sNo})`;
   if (level.kind === 'gmp') {
     return { check: { rule: 'additive-level', status: 'pass', message: `Permitted at GMP level under ${where}.` }, actual: null };
   }
@@ -121,17 +129,22 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
 
   const matchAll = (ls: typeof lists.primary) => ls.map((l) => matchInList(text, l)).filter((m): m is ListMatch => !!m);
   const primary = matchAll(lists.primary);
-  const best = primary.reduce<ListMatch | null>((b, m) => (!b || m.strength > b.strength ? m : b), null);
+  // A colour word that names no Rule 127 colour (e.g. "Allura red") is not a listing: review, with no citation.
+  const unlistedColour = primary.some((m) => m.via === 'colour');
+  const best = primary.filter((m) => m.via !== 'colour').reduce<ListMatch | null>((b, m) => (!b || m.strength > b.strength ? m : b), null);
   const alsoListed = best ? primary.filter((m) => m !== best && m.strength === best.strength) : [];
 
   let actualLevel: string | null = null;
-  if (best) {
+  if (!best && unlistedColour) {
+    checks.push({ rule: 'additive-list', status: 'review', message: 'Colour not found in the Rule 127 list (Drugs and Cosmetics Rules, 1945), which tablet-list S.No. 52 refers to; confirm it is permitted, or name the colour.' });
+  } else if (best) {
     checks.push({ rule: 'additive-list', status: 'pass', message: `Listed: ${citeRow(best.list, best.row)}${best.member ? ` (group ${best.row.name}: ${best.member.name}, INS ${best.member.insNo})` : ''}.` });
     if (best.row.note) {
       checks.push({ rule: 'additive-note', status: /only/i.test(best.row.note) ? 'review' : 'pass', message: `List note: ${best.row.note}.` });
     }
-    if (best.via === 'colour') {
-      checks.push({ rule: 'additive-list', status: 'review', message: 'Confirm this colour is permitted under Rule 127 of the Drugs & Cosmetics Rules.' });
+    if (best.via.startsWith('Rule 127: ')) {
+      const lake = /\blake\b/i.test(text) ? ' Lakes (aluminium or calcium salts) of the water-soluble colours are permitted too.' : '';
+      checks.push({ rule: 'additive-list', status: 'pass', message: `${best.via.slice(10)} is a colour listed in Rule 127 of the Drugs and Cosmetics Rules, 1945.${lake} Label it by its common name (Rule 127(2)).` });
     }
     const lv = levelCheck(best, item, unit);
     actualLevel = lv.actual;
@@ -151,12 +164,12 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
         message: `Not in ${lists.primary.length ? lists.primary.map((l) => l.id).join(' / ') + ' lists' : 'a list chosen for this product'}; listed in ${secondary.map((m) => citeRow(m.list, m.row)).join('; ')}. Confirm it applies to this product.`,
       });
     } else if (otherFormat.length) {
-      checks.push({ rule: 'additive-list', status: 'review', message: `Listed only for tablets, capsules and syrups (${citeRow(otherFormat[0].list, otherFormat[0].row)}); not for this format. It may be in the GMP Table (Appendix A) of FSS (FPS&FA), which is not loaded.` });
+      checks.push({ rule: 'additive-list', status: 'review', message: `Listed only for tablets, capsules and syrups (${citeRow(otherFormat[0].list, otherFormat[0].row)}); not in the category list or the GMP Table for this format. It needs prior approval (reg. 4(4)(d)) unless another provision permits it.` });
     } else {
       checks.push({
         rule: 'additive-list',
         status: 'review',
-        message: 'Not in the Annexure 3 lists or the 10.05.2022 order. It may be permitted by the GMP Table (Appendix A) of FSS (FPS&FA), which is not loaded; otherwise it needs prior approval (reg. 4(4)(d)).',
+        message: `Not in ${lists.primary.length ? lists.primary.map((l) => l.id).join(' / ') + ' lists' : 'a list chosen for this product'}${lists.secondary.length ? ` or ${lists.secondary.map((l) => l.id).join(' / ')}` : ''}. Check the name; if it is right, the additive needs prior approval (reg. 4(4)(d)).`,
       });
     }
   }
@@ -167,21 +180,21 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   const written = insInText(text);
   if (best?.row.insNo) {
     insNo = best.row.insNo;
-    insSource = ANNEXURE_INS_SOURCE;
+    insSource = best.list.id === 'GMP-TABLE' ? GMP_TABLE_INS_SOURCE : ANNEXURE_INS_SOURCE;
   } else if (best?.member) {
     insNo = best.member.insNo;
-    insSource = FSSAI_INS_SOURCE;
+    insSource = best.list.id === 'FORMAT' ? FSSAI_INS_SOURCE : GROUP_INS_SOURCE;
   } else if (written && insEntry(written)) {
     insNo = written;
-    insSource = FSSAI_INS_SOURCE;
+    insSource = insSourceFor(written);
   } else if (reference?.insNo) {
     insNo = reference.insNo;
-    insSource = FSSAI_INS_SOURCE;
+    insSource = insSourceFor(reference.insNo);
   } else if (!reference) {
     const byName = insFromName(text);
     if (byName) {
       insNo = byName;
-      insSource = FSSAI_INS_SOURCE;
+      insSource = insSourceFor(byName);
     }
   }
   if (insNo) {
@@ -202,11 +215,14 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
 
   const groupName = best?.member ? best.row.name : null;
   const asWritten = item.name.replace(/\(?\s*\b(?:INS|E)\s*-?\s*\d{3,4}[^)]*\)?/gi, '').replace(/\s+/g, ' ').trim();
-  const baseName = reference?.name ?? (best?.member ? asWritten || best.member.name : best && best.via !== 'colour' ? best.row.name : item.name);
+  const colourName = best?.via.startsWith('Rule 127: ') ? best.via.slice(10) : null;
+  const citation = best ? `${citeRow(best.list, best.row)}${colourName ? `; Rule 127, Drugs and Cosmetics Rules 1945: ${colourName}` : ''}` : null;
+  const baseName =
+    reference?.name ?? (best?.member ? asWritten || best.member.name : colourName ?? (best && best.via !== 'colour' ? best.row.name : item.name));
   return {
     item,
     displayName: groupName && normalize(groupName) !== normalize(baseName) ? `${baseName} (${groupName})` : baseName,
-    listing: best ? { list: best.list, row: best.row, citation: citeRow(best.list, best.row), member: best.member } : null,
+    listing: best ? { list: best.list, row: best.row, citation: citation!, member: best.member } : null,
     reference,
     insNo,
     insSource,

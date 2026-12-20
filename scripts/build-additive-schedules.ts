@@ -291,3 +291,151 @@ fs.writeFileSync(
   ) + '\n',
 );
 console.log(`Wrote ${path.relative(ROOT, insOutput)}: ${ins.length} INS entries`);
+
+// ---- FSS (FPS&FA) Regulations, Appendix A, Version 3 (01.08.2025) ----
+// data/fssai/gmp-table.txt: "GMP Table Provisions For all Food Categories" and "Annex to GMP Table".
+// data/fssai/annex1-groups.txt: "Annexure-1", the additive groups (BENZOATES, ...) used in Tables 1-15.
+
+const APPENDIX_A = {
+  document: 'FSS (Food Products Standards and Food Additives) Regulations, 2011, Appendix A, Version 3 (01.08.2025), FSSAI compendium',
+  file: 'data/fssai/fpsfa-appendix-a-v3-2025-08-01.pdf',
+  url: 'https://fssai.gov.in/docs/food-law/regulations/compendium/food-products-standards/Appendix%20A(4).pdf',
+};
+
+const INS_TOKEN = String.raw`\d{3,4}\s?[a-z]?\s?(?:\(\s*[ivx]+\s*\))?(?:\s*,\s*\(\s*[ivx]+\s*\))*`;
+const isFooter = (l: string) => /V\s?e\s?r\s?s\s?i\s?o\s?n\s+3|^\s*\d{1,3}\s*$/.test(l);
+
+/** "322(i), (ii)" -> ["322(i)", "322(ii)"]; "470 (iii)" -> ["470(iii)"]. */
+function expandIns(token: string): string[] {
+  const t = token.replace(/\s+/g, '');
+  const m = t.match(/^(\d{3,4}[a-z]?)((?:\([ivx]+\))(?:,\([ivx]+\))*)?$/);
+  if (!m) return [t];
+  if (!m[2]) return [m[1]];
+  return m[2].split(',').map((s) => m[1] + s);
+}
+
+function parseGmpTable(text: string) {
+  const lines = text.split('\n');
+  const annexAt = lines.findIndex((l) => /ANNEX TO GMP Table/i.test(l));
+  const rows: Row[] = [];
+  let last: Row | null = null;
+  const rowRe = new RegExp(String.raw`^\s*\[?\s*(${INS_TOKEN})\s+(\S.*?)\]?\s*$`);
+  for (const line of lines.slice(0, annexAt)) {
+    if (!line.trim() || isFooter(line) || /^\s*INS No\.|GMP Table Provisions|following additives|except those categories|conditions\s*$|Good Manufacturing Practice/i.test(line)) continue;
+    const m = line.match(rowRe);
+    if (m) {
+      for (const ins of expandIns(m[1])) {
+        last = { sNo: rows.length + 1, name: tidy(m[2]), insNo: ins, functionalUse: null, maxLevel: 'GMP', note: null };
+        rows.push(last);
+      }
+      continue;
+    }
+    if (last) {
+      const cont = tidy(line.replace(/\]\s*$/, ''));
+      // Wrapped name; applies to every row expanded from the same line.
+      for (const r of rows.filter((x) => x.name === last!.name)) r.name = tidy(`${r.name} ${cont}`);
+    }
+  }
+  const excluded: string[] = [];
+  for (const line of lines.slice(annexAt)) {
+    // "  5. 1.2 ...", "[60A 11.1.6 ...", or a category printed alone with its item number on the next line.
+    const m = line.match(/^\s*\[?\s*(?:\d+[A-Z]?\.?\s+)?(\d{1,2}(?:\.\d+)+)(?:\s|$)/);
+    if (m) excluded.push(m[1]);
+  }
+  if (rows.length !== 184) throw new Error(`GMP Table: expected 184 rows (183 lines, 322(i),(ii) split), got ${rows.length}`);
+  if (excluded.length !== 90) throw new Error(`GMP Table annex: expected 90 categories (items 1-86 and 60A-60D), got ${excluded.length}`);
+  return { rows, excluded };
+}
+
+const GROUP_ORDER = [
+  'SULFITES', 'PHOSPHATES', 'RIBOFLAVINS', 'ASCORBYL ESTERS', 'BENZOATES', 'CAROTENOIDS',
+  'CHLOROPHYLLS AND CHLOROPHYLLINS, COPPER COMPLEXES', 'HYDROXYBENZOATES, PARA-', 'NITRITES', 'QUILLAIA EXTRACTS',
+  'SODIUM ALUMINIUM PHOSPHATES', 'STEAROYL LACTYLATES', 'THIODIPROPIONATES', 'TOCOPHEROLS', 'SACCHARINS', 'SORBATES',
+  'POLYSORBATES', 'POLYOXYETHYLENE STEARATES', 'IRON OXIDES', 'FERROCYANIDES', 'TARTRATES',
+  'ETHYLENE DIAMINE TETRA ACETATES', 'SORBITAN ESTERS OF FATTY ACIDS',
+];
+
+function parseGroups(text: string) {
+  const letters = (s: string) => s.replace(/[^A-Z]/g, '');
+  const groups: { name: string; members: { name: string; insNo: string }[] }[] = [];
+  let next = 0;
+  let lastMember: { name: string; insNo: string } | null = null;
+  const insEnd = /\s(\d\s?\d{2,3}[a-z]?(?:\([ivx]+\)?)?)\s*$/;
+  for (const raw of text.split('\n')) {
+    if (/^Note No\./.test(raw)) break;
+    if (!raw.trim() || isFooter(raw) || /Group Name|^\s*No\.\s*$|Annexure-1|All capital and bold|as listed below/.test(raw)) continue;
+    let line = raw.replace(/^\s*\[\s*/, '').replace(/\]\s*$/, '');
+    // Leading upper-case words are (part of) a group name.
+    const capsMatch = line.match(/^\s*((?:[A-Z][A-Z,\-'.]*\s+)*[A-Z][A-Z,\-'.]*)(?=\s|$)/);
+    const caps = capsMatch && !/[a-z]/.test(capsMatch[1]) ? capsMatch[1] : '';
+    if (caps && next < GROUP_ORDER.length && letters(caps).length >= 2 && letters(GROUP_ORDER[next]).startsWith(letters(caps))) {
+      groups.push({ name: GROUP_ORDER[next++], members: [] });
+    }
+    if (caps) line = line.slice(capsMatch![0].length);
+    const g = groups[groups.length - 1];
+    if (!g) continue;
+    const ins = line.match(insEnd);
+    if (ins) {
+      lastMember = { name: tidy(line.slice(0, ins.index)), insNo: ins[1].replace(/\s+/g, '') };
+      g.members.push(lastMember);
+    } else if (line.trim() === ')' && lastMember) {
+      lastMember.insNo += ')';
+    } else if (line.trim() && lastMember && g.members.includes(lastMember)) {
+      lastMember.name = tidy(`${lastMember.name} ${line}`);
+    }
+  }
+  // Typo in the printed Annexure-1 ("Tripotassium ydrogen phosphate"); Codex name for 340(iii).
+  for (const g of groups) for (const m of g.members) if (m.insNo === '340(iii)') m.name = 'Tripotassium phosphate';
+  if (next !== GROUP_ORDER.length) throw new Error(`Annexure-1: found ${next} of ${GROUP_ORDER.length} groups`);
+  return groups;
+}
+
+/**
+ * Rule 127 of the Drugs and Cosmetics Rules, 1945: colours permitted in drugs. Annexure 3 permits
+ * these in tablets/capsules/syrups (S.No. 52). Transcribed by hand from the Indian Kanoon text of
+ * the rule (data/fssai/dc-rules-1945-rule-127-indiankanoon.pdf).
+ */
+const RULE_127 = {
+  title: 'Rule 127, Drugs and Cosmetics Rules, 1945: colours permitted in drugs',
+  source: 'Drugs and Cosmetics Rules, 1945, Rule 127 (as amended; text from indiankanoon.org/doc/43130809)',
+  file: 'data/fssai/dc-rules-1945-rule-127-indiankanoon.pdf',
+  lakes: 'The aluminium or calcium salts (lakes) of any of the water-soluble colours listed are also permitted.',
+  colours: [
+    ['Natural', 'Annatto', null], ['Natural', 'Carotene', null], ['Natural', 'Chlorophyll', null], ['Natural', 'Cochineal', null],
+    ['Natural', 'Curcumin', null], ['Natural', 'Red oxide of iron', null], ['Natural', 'Yellow oxide of iron', null],
+    ['Natural', 'Titanium dioxide', null], ['Natural', 'Black oxide of iron', null], ['Natural', 'Titanium dioxide coated mica pearlescent pigments', null],
+    ['Artificial', 'Caramel', null], ['Artificial', 'Riboflavine', null],
+    ['Coal tar (green)', 'Quinazarine Green SS', '61565'], ['Coal tar (green)', 'Alizarin Cyanine Green F', '61570'], ['Coal tar (green)', 'Fast Green FCF', '42053'],
+    ['Coal tar (yellow)', 'Tartrazine', '19140'], ['Coal tar (yellow)', 'Sunset Yellow FCF', '15985'], ['Coal tar (yellow)', 'Quinoline Yellow WS', '47005'],
+    ['Coal tar (red)', 'Erythrosine', '45430'], ['Coal tar (red)', 'Eosin YS (Eosine G)', '45380'], ['Coal tar (red)', 'Toney Red (Sudan III)', '26100'],
+    ['Coal tar (red)', 'Ponceau 4R', '16255'], ['Coal tar (red)', 'Carmoisine', '14720'],
+    ['Coal tar (blue)', 'Indigo Carmine', '73015'], ['Coal tar (blue)', 'Brilliant Blue FCF', '42090'],
+    ['Coal tar (orange)', 'Orange G', '16230'], ['Coal tar (brown)', 'Resorcin Brown', '20170'], ['Coal tar (black)', 'Naphthol Blue Black', '20470'],
+  ].map(([cls, name, ci]) => ({ class: cls, name, colourIndex: ci })),
+};
+
+const gmp = parseGmpTable(fs.readFileSync(path.join(ROOT, 'data', 'fssai', 'gmp-table.txt'), 'utf8'));
+const groups = parseGroups(fs.readFileSync(path.join(ROOT, 'data', 'fssai', 'annex1-groups.txt'), 'utf8'));
+const appendixOut = path.join(ROOT, 'src', 'compliance', 'data', 'appendix-a.json');
+fs.writeFileSync(
+  appendixOut,
+  JSON.stringify(
+    {
+      source: APPENDIX_A,
+      gmpTable: {
+        id: 'GMP-TABLE',
+        title: 'GMP Table: additives permitted in all food categories at GMP',
+        appliesTo: 'All food categories except those in the Annex to the GMP Table (no category 13 is excluded)',
+        reference: `${APPENDIX_A.document}: GMP Table Provisions For all Food Categories`,
+        note: 'Food categories in the Annex to the GMP Table are excluded.',
+        rows: gmp.rows,
+      },
+      gmpExcludedCategories: gmp.excluded,
+      groups,
+      rule127: RULE_127,
+    },
+    null,
+    1,
+  ) + '\n',
+);
+console.log(`Wrote ${path.relative(ROOT, appendixOut)}: GMP Table ${gmp.rows.length} rows, ${gmp.excluded.length} excluded categories, ${groups.length} groups (${groups.reduce((s, g) => s + g.members.length, 0)} members), Rule 127 ${RULE_127.colours.length} colours`);

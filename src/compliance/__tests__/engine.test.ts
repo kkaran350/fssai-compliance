@@ -162,7 +162,7 @@ Excipients:
 - Magnesium Stearate`);
     // Capsule (adultMen default) -> tablet/capsule/syrup list, S.No. 41, 2%; no quantity, so review.
     expect(r.additives[0].listing?.row.sNo).toBe(41);
-    expect(r.additives[0].insNo).toBe('470');
+    expect(r.additives[0].insNo).toBe('470(iii)');
     expect(r.additives[0].status).toBe('review');
   });
 });

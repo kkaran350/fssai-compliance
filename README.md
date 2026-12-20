@@ -31,13 +31,19 @@ For each formulation line the engine:
    - picks the list from the food category and format, as the FSS (Nutra) Regulations, 2022 do:
      tablets, capsules, pills and syrups use the Annexure 3 tablet/capsule/syrup list; other formats
      use the category list (13.6 health supplements / nutraceuticals / pre- and probiotics,
-     13.5 FSDU, 13.3–13.4 FSMP); the seven additives of the 10.05.2022 order are allowed at GMP in all;
-   - finds the additive by name, common name, group (e.g. sodium benzoate is in BENZOATES) or the
-     INS number written in the formulation;
+     13.5 FSDU, 13.3–13.4 FSMP) plus the GMP Table of FSS (FPS&FA) Appendix A (its Annex of
+     excluded categories has no category 13); the seven additives of the 10.05.2022 order are
+     allowed at GMP in all. Category 13 has no table of its own in Appendix A: Table 13 refers
+     additives for these products to the Nutra regulations, so Annexure 3 is the 13.x list;
+   - finds the additive by name, common name, group (e.g. sodium benzoate is in BENZOATES, with
+     members from Annexure-1 of Appendix A) or the INS number written in the formulation;
+   - checks tablet/capsule/syrup colours against the colours named in Rule 127 of the Drugs and
+     Cosmetics Rules, 1945 (and their aluminium/calcium lakes);
    - checks the amount against the listed maximum: % of unit weight, mg/kg, or mg per capsule. The
      unit weight comes from the product format or serving size ("Tablet (750 mg)"); without it, the
      sum of declared quantities is used as a lower bound, which can only pass or send to review;
-   - takes the INS number from the list row, else from the FSSAI INS list.
+   - takes the INS number from the list row or group, else from Appendix A, Ver. 3 (current Codex
+     numbering such as 470(iii), 322(i)), else from the 2005 FSSAI INS list.
 5. **Reports** pass / needs review / fail with the reason for every row. The score is the share of
    rows that pass every check.
 
@@ -55,6 +61,7 @@ words, an equally good second match, unverified reference data).
 | `data/fssai/*.pdf` | FSSAI source documents for additives (see below) | Downloaded from fssai.gov.in |
 | `src/compliance/data/additive-schedules.json` | The four Annexure 3 additive lists and the 10.05.2022 order. Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/ins-list.json` | FSSAI INS list (555 additives). Do not edit by hand | `npm run build:additives` |
+| `src/compliance/data/appendix-a.json` | GMP Table (184 rows) and its Annex (90 excluded categories), Annexure-1 groups (23), Rule 127 colours (28). Do not edit by hand | `npm run build:additives` |
 | `src/compliance/additives.ts` | List choice, matching, synonyms, group membership, INS for common excipients | Regulatory team |
 
 After changing the workbook, rebuild and commit the generated JSON:
@@ -73,8 +80,10 @@ The additive data comes from these FSSAI documents (copies in `data/fssai/`):
 | Order dated 10.05.2022 ([pdf](https://fssai.gov.in/docs/food-law/advisory/627a160339d32Order_FSS_Nutra_10_05_2022.pdf)) | Seven additives allowed at GMP (scanned image; transcribed in the build script) |
 | Direction dated 18.10.2022 ([pdf](https://fssai.gov.in/docs/food-law/advisory/63849e4f8ba75Direction_Nutra_28_11_2022.pdf)) | Re-operationalises both from 01.10.2022 (latest Nutra direction on FSSAI's advisories page as of Dec 2026) |
 | FSS (FPS&FA) Regulations, 2011 ([pdf](https://fssai.gov.in/docs/food-law/regulations/Food_Additives_Regulations.pdf)) | INS list (Appendix A, Codex list of 23.11.2005) |
+| FSS (FPS&FA) Regulations, Appendix A, Version 3, 01.08.2025 ([pdf](https://fssai.gov.in/docs/food-law/regulations/compendium/food-products-standards/Appendix%20A(4).pdf), from FSSAI's compendium page) | GMP Table and its Annex (`gmp-table.txt`), Annexure-1 additive groups (`annex1-groups.txt`) |
+| Drugs and Cosmetics Rules, 1945, Rule 127 (Indian Kanoon printout, `dc-rules-1945-rule-127-indiankanoon.pdf`) | Colours for tablet-list S.No. 52; transcribed by hand in the build script. A secondary source: check against the Gazette text |
 
-`annexure3.txt` and `ins-list.txt` are the `pdftotext -layout` text of the relevant pages. After
+`annexure3.txt`, `ins-list.txt`, `gmp-table.txt` and `annex1-groups.txt` are the `pdftotext -layout` text of the relevant pages. After
 changing them, run `npm run build:additives`; it checks the row counts and numbering. The "Download parsed database" button exports
 every entry with the original text next to the machine reading, for checking.
 
@@ -87,15 +96,15 @@ every entry with the original text next to the machine reading, for checking.
   phosphorus, potassium) are not in the brief note and stay `"verified": false` until checked
   against the full ICMR-NIN 2020 report; %RDA results using them are "Needs review". Children,
   pregnancy and lactation have no reference rows yet.
-- **Additives: GMP Table not loaded.** For formats other than tablets/capsules/syrups the direction
-  also permits the GMP Table (Appendix A) of FSS (FPS&FA). It is not in this repo (fssai.gov.in
-  serves the 2017 consolidation, which predates it), so an additive permitted only through it, such
-  as silicon dioxide (INS 551) or MCC in a powder, shows "Needs review", never "Fail".
 - **Additive policies to confirm** (`additives.ts`, `additiveEngine.ts`): for a tablet or capsule,
-  an additive that is only in the category list (e.g. sucralose in the HS list) is "Needs review";
-  where the tablet list gives a % limit but the 10.05.2022 order allows GMP (croscarmellose sodium,
-  sodium starch glycolate), exceeding the % is "Needs review"; colours in tablets are matched to
-  "colours permitted under Rule 127 of the D&C Rules" and need confirming.
+  an additive that is only in the category list or the GMP Table (e.g. sucralose in the HS list,
+  silicon dioxide in the GMP Table) is "Needs review", because the direction allows only "additives
+  as specified by the Food Authority" in those formats; for FSMP, GMP Table additives are "Needs
+  review"; where the tablet list gives a % limit but the 10.05.2022 order or the GMP Table allows GMP
+  (croscarmellose sodium, sodium starch glycolate), exceeding the % is "Needs review"; a
+  colour not named in Rule 127 is "Needs review".
+- **Rule 127 source**: the colour list is from an Indian Kanoon printout of the rule; check it
+  against the Gazette text of the Drugs and Cosmetics Rules as last amended.
 - **Policies to confirm** (`engine.ts`): an amount below the permitted minimum is "Needs review"
   (`BELOW_MIN_STATUS`); for mixed targets such as "Adults (Men & Women)" the %RDA must be within
   range for both men and women.

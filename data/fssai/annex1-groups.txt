@@ -1,0 +1,126 @@
+Annexure-1
+
+All capital and bold additives in the Table 1 to 15 refers to the group of additives
+as listed below
+
+ Group Name                   Additive Name                                INS
+                                                                           No.
+ SULFITES                     Sulfur dioxide                               220
+                              Sodium sulfite                               221
+                              Sodium hydrogen sulfite                      222
+                              Sodium disulfite                             223
+                              Potassium metabisulfite                      224
+                              Potassium sulfite                            225
+                              Calcium hydrogen sulfite                     227
+                              Potassium hydrogen sulfite                   228
+                              Sodium thiosulfate                           539
+ PHOSPHATES                   Phosphoric acid                              338
+                              Sodium hydrogen phosphate                    339(i)
+                              Disodium hydrogen phosphate                  339(ii)
+                              Trisodium orthophosphate                     339(iii)
+                              Potassium dihydrogen phosphate               340(i)
+                              Dipotassium hydrogen phosphate               340(ii)
+                              Tripotassium ydrogen phosphate               340(iii)
+                              Monocalcium orthophosphate                   341(i)
+                              Calcium hydrogen phosphate                   341(ii)
+                              Tricalcium phosphate                         341(iii)
+                              Ammonium dihydrogen phosphate                342(i)
+                              Diammonium Hydrogen phosphate                342(ii)
+Group Name        Additive Name                            INS
+                                                           No.
+                  Magnesium phosphate                      343(i)
+                  Dimagnesium hydrogen phosphate           343(ii)
+                  Trimagnesium phosphate                   343(iii)
+                  Disodium diphosphate                     450(i)
+                  Trisodium diphosphate                    450(ii)
+                  Tetrasodium diphosphate                  450(iii)
+                  Tetrapotassium diphosphate               450(v)
+                  Dicalcium diphosphate                    450(vi)
+                  Calcium dihydrogen diphosphate           450(vii)
+                  Pentasodium triphosphate                 451(i)
+                  Pentapotassium triphosphate              451(ii)
+                  Sodium polyphosphate                     452(i)
+                  Potassium polyphosphate                  452(ii)
+                  Sodium calcium polyphosphate             452(iii)
+                  Calcium polyphosphate                    452(iv)
+                  Ammonium polyphosphate                   452(v)
+                  Magnesium dihydrogen diphosphate         450(ix)
+RIBOFLAVINS       Riboflavin, synthetic                    101(i)
+                  Riboflavin 5’-phosphate sodium           101(ii)
+                  Riboflavin (Bacillus subtilis)           101(iii)
+ASCORBYL ESTERS   Ascorbyl palmitate                       304
+                  Ascorbyl stearate                        305
+BENZOATES         Benzoic acid                             210
+                  Sodium benzoate                          211
+                  Potassium benzoate                       212
+                  Calcium benzoate                         213
+CAROTENOIDS       beta-Carotenes (synthetic)               160a(i)
+                  beta-Carotenes (Blakeslea trispora)      160a(iii
+                                                           )
+                  beta-apo-8’-Carotenal                    160e
+                  beta-apo-8’-Carotenoic acid, ethyl ester 160f
+CHLOROPHYLLS      Chlorophylls, copper complexes           141(i)
+AND               Chlorophyllin copper complexes, sodium 141(ii)
+CHLOROPHYLLINS,   and potassium salts
+Group Name        Additive Name                            INS
+                                                           No.
+COPPER
+COMPLEXES
+HYDROXYBENZOAT    Ethyl para-hydroxybenzoate               214
+ES, PARA-         Methyl para-hydroxybenzoate              218
+NITRITES          Potassium nitrite                        249
+                  Sodium nitrite                           250
+QUILLAIA          Quillaia extract type 2                  999(ii)
+EXTRACTS          Quillaia extract type I                  999(i)
+SODIUM            Sodium aluminium phosphate, acidic       541(i)
+ALUMINIUM         Sodium aluminium phosphate, basic        541(ii)
+PHOSPHATES
+STEAROYL          Calcium stearoyl lactylate               482(i)
+LACTYLATES        Sodium stearoyl lactylate                481(i)
+THIODIPROPIONAT   Dilauryl thiodipropionate                389
+ES                Thiodipropionic acid                     388
+TOCOPHEROLS       dl-alpha-Tocopherol                      3 07c
+                  d-alpha-Tocopherol                       307a
+                  Tocopherol concentrate, mixed            307b
+SACCHARINS        Saccharin                                954(i)
+                  Calcium saccharin                        954(ii)
+                  Potassium saccharin                      954(iii)
+                  Sodium saccharin                         954(iv)
+SORBATES          Sorbic acid                              200
+                  Sodium sorbate                           201
+                  Potassium sorbate                        202
+                  Calcium sorbate                          203
+POLYSORBATES      Polyoxyethylene        (20)     sorbitan 432
+                  monolaurate
+                  Polyoxyethylene        (20)     sorbitan 433
+                  monooleate
+                  Polyoxyethylene        (20)     sorbitan 434
+                  monopalmitate
+                  Polyoxyethylene        (20)     sorbitan 435
+                  monostearate
+Group Name                Additive Name                     INS
+                                                            No.
+                  Polyoxyethylene (20) sorbitan tristearate 436
+POLYOXYETHYLEN Polyoxyethylene (40) stearate                431
+E STEARATES       Polyoxyethylene (8) stearate              430
+IRON OXIDES       Iron oxide, black                         172(i)
+                  Iron oxide, red                           172(ii)
+                  Iron oxide, yellow                        172(iii)
+FERROCYANIDES     Calcium ferrocyanide                      538
+                  Potassium ferrocyanide                    536
+                  Sodium ferrocyanide                       535
+TARTRATES         Potassium sodium L(+)-tartrate            337
+                  Sodium L(+)-tartrate                      335(ii)
+                  L(+)-Tartaric acid                        334
+ETHYLENE DIAMINE Calcium                          disodium 385
+TETRA ACETATES    ethylenediaminetetraacetate
+                  Disodium ethylenediaminetetraacetate      386
+52
+  [      SORBITAN
+ESTERS OF FATTY Sorbitan monolaurate                        493
+ACIDS             Sorbitan monooleate                       494
+                  Sorbitan monopalmitate                    495
+                  Sorbitan monostearate                     491
+                  Sorbitan tristearate                      492]
+
+

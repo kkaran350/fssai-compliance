@@ -29,6 +29,8 @@ const ADDITIVE_LIST_LABELS: Record<string, string> = {
   FSDU: 'Additives: FSDU (13.5)',
   FSMP: 'Additives: FSMP (13.3 / 13.4)',
   'GMP-ORDER': 'Additives: GMP-level additives (Order 10.05.2022)',
+  'GMP-TABLE': 'Additives: GMP Table, all food categories (Appendix A, 2025)',
+  'RULE-127': 'Colours: Rule 127, Drugs and Cosmetics Rules (tablets/capsules/syrups)',
 };
 type AdditiveView = `Add:${string}`;
 
@@ -146,20 +148,22 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                   ))}
                 </div>
               </div>
-              <div className="flex items-start space-x-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-3 text-xs">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>
-                  The GMP Table (Appendix A) of the FSS (FPS&amp;FA) Regulations, 2011, which the direction also permits for formats other than
-                  tablets/capsules/syrups, is not included here.
-                </span>
-              </div>
+              {additiveList.id === 'RULE-127' && (
+                <div className="flex items-start space-x-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-3 text-xs">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Transcribed from a printout of Rule 127 (Indian Kanoon), not from the Gazette. INS numbers are added for reference; the rule
+                    itself gives Colour Index numbers (in the Class column).
+                  </span>
+                </div>
+              )}
               <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 font-semibold">
                     <th className="py-2 px-3 w-14">S.No.</th>
                     <th className="py-2 px-3">Additive</th>
                     <th className="py-2 px-3">INS No.</th>
-                    {additiveList.id === 'FORMAT' && <th className="py-2 px-3">Function</th>}
+                    {(additiveList.id === 'FORMAT' || additiveList.id === 'RULE-127') && <th className="py-2 px-3">{additiveList.id === 'RULE-127' ? 'Class' : 'Function'}</th>}
                     <th className="py-2 px-3">Max. permitted level</th>
                     <th className="py-2 px-3">Note</th>
                   </tr>
@@ -170,7 +174,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                       <td className="py-2 px-3 text-slate-500">{r.sNo}</td>
                       <td className="py-2 px-3 font-semibold text-slate-900">{r.name}</td>
                       <td className="py-2 px-3 font-mono">{r.insNo ?? '—'}</td>
-                      {additiveList.id === 'FORMAT' && <td className="py-2 px-3 text-slate-700">{r.functionalUse ?? '—'}</td>}
+                      {(additiveList.id === 'FORMAT' || additiveList.id === 'RULE-127') && <td className="py-2 px-3 text-slate-700">{r.functionalUse ?? '—'}</td>}
                       <td className="py-2 px-3 text-slate-700">{r.maxLevel}</td>
                       <td className="py-2 px-3 text-slate-600">{r.note ?? ''}</td>
                     </tr>

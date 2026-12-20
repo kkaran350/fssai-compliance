@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ADDITIVE_GROUPS,
   ADDITIVE_LISTS,
   ADDITIVE_REFERENCE,
+  GMP_TABLE_EXCLUDED_CATEGORIES,
   INS_LIST,
   applicableAdditiveLists,
   insEntry,
@@ -29,7 +31,7 @@ function additive(line: string, product: Partial<ProductContext> = {}) {
 describe('FSSAI additive data', () => {
   it('has every row of Annexure 3 and the 10.05.2022 order', () => {
     const counts = Object.fromEntries(ADDITIVE_LISTS.map((l) => [l.id, l.rows.length]));
-    expect(counts).toEqual({ FSMP: 26, FSDU: 24, HS: 40, FORMAT: 86, 'GMP-ORDER': 7 });
+    expect(counts).toEqual({ FSMP: 26, FSDU: 24, HS: 40, FORMAT: 86, 'GMP-ORDER': 7, 'GMP-TABLE': 184, 'RULE-127': 28 });
     for (const l of ADDITIVE_LISTS) expect(l.rows.map((r) => r.sNo)).toEqual(l.rows.map((_, i) => i + 1));
   });
 
@@ -45,13 +47,37 @@ describe('FSSAI additive data', () => {
     expect(row('FORMAT', 86)).toMatchObject({ name: 'Magnesium Aluminometasilicate', functionalUse: null, maxLevel: '1%' });
   });
 
+  it('has the GMP Table of Appendix A, Version 3 (2025)', () => {
+    const gmp = ADDITIVE_LISTS.find((l) => l.id === 'GMP-TABLE')!;
+    const byIns = (ins: string) => gmp.rows.filter((r) => r.insNo === ins).map((r) => r.name);
+    expect(byIns('470(iii)')).toEqual(['Magnesium stearate']);
+    expect(byIns('322(i)')).toEqual(['Lecithins']);
+    expect(byIns('322(ii)')).toEqual(['Lecithins']);
+    expect(byIns('551')).toEqual(['Silicon dioxide, amorphous']);
+    expect(byIns('469')).toEqual(['Sodium carboxymethyl cellulose, enzymatically hydrolysed (Cellulose gum, enzymatically hydrolyzed)']);
+    expect(byIns('1201')).toEqual([]); // povidone is in the tablet list, not the GMP Table
+    expect(gmp.rows.every((r) => r.maxLevel === 'GMP' && r.insNo)).toBe(true);
+    // The Annex lists items 1-86 and 60A-60D; no category 13 is excluded.
+    expect(GMP_TABLE_EXCLUDED_CATEGORIES).toHaveLength(90);
+    expect(GMP_TABLE_EXCLUDED_CATEGORIES.filter((c) => c.startsWith('13'))).toEqual([]);
+    expect(GMP_TABLE_EXCLUDED_CATEGORIES).toContain('11.1.6.3');
+  });
+
+  it('has the additive groups of Annexure-1', () => {
+    expect(Object.keys(ADDITIVE_GROUPS)).toHaveLength(23);
+    expect(ADDITIVE_GROUPS.CAROTENOIDS.map((m) => m.insNo)).toEqual(['160a(i)', '160a(iii)', '160e', '160f']);
+    expect(ADDITIVE_GROUPS.SACCHARINS.map((m) => m.insNo)).toEqual(['954(i)', '954(ii)', '954(iii)', '954(iv)']);
+    expect(ADDITIVE_GROUPS.TOCOPHEROLS.map((m) => m.insNo)).toEqual(['307c', '307a', '307b']);
+    expect(ADDITIVE_GROUPS.PHOSPHATES).toHaveLength(29);
+  });
+
   it('has the full FSSAI INS list', () => {
     expect(INS_LIST).toHaveLength(555);
     expect(insEntry('551')?.name).toBe('Silicon dioxide, amorphous');
     expect(insEntry('421')?.name).toBe('Mannitol');
   });
 
-  it('only uses INS numbers that are in the FSSAI INS list', () => {
+  it('only uses INS numbers that are in Appendix A (2025) or the FSSAI INS list', () => {
     for (const r of ADDITIVE_REFERENCE) if (r.insNo) expect(insEntry(r.insNo), `${r.name} ${r.insNo}`).toBeDefined();
     // Annexure 3 prints a few numbers assigned after the 2005 INS list (neotame, aspartame-acesulfame salt, PVA).
     const notInInsList = new Set<string>();
@@ -78,9 +104,11 @@ describe('FSSAI additive data', () => {
 describe('which list applies', () => {
   it('chooses by category and format', () => {
     expect(applicableAdditiveLists('13.6', 'Film-coated tablet').primary.map((l) => l.id)).toEqual(['FORMAT', 'GMP-ORDER']);
-    expect(applicableAdditiveLists('13.6', 'Powder sachet').primary.map((l) => l.id)).toEqual(['HS', 'GMP-ORDER']);
-    expect(applicableAdditiveLists('13.5', 'Ready-to-drink').primary.map((l) => l.id)).toEqual(['FSDU', 'GMP-ORDER']);
+    expect(applicableAdditiveLists('13.6', 'Film-coated tablet').secondary.map((l) => l.id)).toEqual(['HS', 'GMP-TABLE']);
+    expect(applicableAdditiveLists('13.6', 'Powder sachet').primary.map((l) => l.id)).toEqual(['HS', 'GMP-TABLE', 'GMP-ORDER']);
+    expect(applicableAdditiveLists('13.5', 'Ready-to-drink').primary.map((l) => l.id)).toEqual(['FSDU', 'GMP-TABLE', 'GMP-ORDER']);
     expect(applicableAdditiveLists('13.4', 'Powder').primary.map((l) => l.id)).toEqual(['FSMP', 'GMP-ORDER']);
+    expect(applicableAdditiveLists('13.4', 'Powder').secondary.map((l) => l.id)).toEqual(['GMP-TABLE']);
     expect(applicableAdditiveLists('14.0', 'Capsule').primary).toEqual([]);
   });
 });
@@ -127,11 +155,45 @@ describe('additive checks', () => {
     expect(a.status).toBe('pass');
   });
 
-  it('sends unlisted additives to review, never fail', () => {
+  it('accepts GMP Table additives for powders and cites the GMP Table', () => {
+    const a = additive('Colloidal Silicon Dioxide - 5 mg', { productFormat: 'Powder sachet (5 g)' });
+    expect(a.listing?.list.id).toBe('GMP-TABLE');
+    expect(a.listing?.citation).toBe('FSS (FPS&FA) Regs 2011, Appendix A (Ver. 3, 01.08.2025), GMP Table: Silicon dioxide, amorphous, INS 551 (GMP)');
+    expect(a.insNo).toBe('551');
+    expect(a.status).toBe('pass');
+    expect(additive('Magnesium Stearate - 50 mg', { productFormat: 'Powder sachet (5 g)' })).toMatchObject({ insNo: '470(iii)', status: 'pass' });
+  });
+
+  it('sends GMP Table additives in a tablet to review, never fail', () => {
     const a = additive('Colloidal Silicon Dioxide - 5 mg');
     expect(a.listing).toBeNull();
     expect(a.insNo).toBe('551');
+    expect(a.checks.find((c) => c.rule === 'additive-list')?.message).toMatch(/GMP Table: Silicon dioxide/);
     expect(a.status).toBe('review');
+  });
+
+  it('takes group members from Annexure-1', () => {
+    const a = additive('Sodium Saccharin - 1 mg', { productFormat: 'Powder sachet (5 g)' });
+    expect(a.listing?.row.name).toBe('SACCHARINS');
+    expect(a.insNo).toBe('954(iv)');
+  });
+
+  it('checks tablet colours against Rule 127', () => {
+    const tio2 = additive('Titanium Dioxide - 2 mg');
+    expect(tio2.listing?.row.sNo).toBe(52);
+    expect(tio2.displayName).toBe('Titanium Dioxide');
+    expect(tio2.insNo).toBe('171');
+    expect(tio2.status).toBe('pass');
+    expect(tio2.listing?.citation).toMatch(/S\.No\. 52 .*; Rule 127, Drugs and Cosmetics Rules 1945: Titanium dioxide$/);
+    const lake = additive('Sunset Yellow FCF Lake - 0.5 mg');
+    expect(lake.status).toBe('pass');
+    expect(lake.checks.some((c) => /Lakes/.test(c.message))).toBe(true);
+    expect(additive('Red Iron Oxide - 1 mg').status).toBe('pass');
+    // Allura red is not in Rule 127.
+    const allura = additive('Allura Red colour - 0.5 mg');
+    expect(allura.checks.find((c) => /Rule 127/.test(c.message))?.status).toBe('review');
+    expect(allura.listing).toBeNull();
+    expect(allura.status).toBe('review');
   });
 
   it('asks for confirmation when the additive is only in the category list for a tablet', () => {

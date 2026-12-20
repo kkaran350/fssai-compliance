@@ -7,46 +7,113 @@
  *    the Order dated 10.05.2022 (seven additives at GMP level), both re-operationalised from
  *    01.10.2022 by the Direction dated 18.10.2022.
  *  - ins-list.json: the INS list in Appendix A of the FSS (FPS&FA) Regulations, 2011.
+ *  - appendix-a.json: from Appendix A, Version 3 (01.08.2025): the GMP Table (additives permitted
+ *    at GMP in all food categories except those in its Annex; no category 13 is in the Annex), and
+ *    Annexure-1 (the additive groups such as BENZOATES and their members, current INS numbering);
+ *    and the colours of Rule 127 of the Drugs and Cosmetics Rules, 1945 (tablet list S.No. 52).
  *
- * What is NOT here: the GMP Table (Appendix A) of the FSS (FPS&FA) Regulations, 2011, which the
- * direction also permits for products other than tablets/capsules/pills/syrups. An additive that
- * is in none of the lists below is therefore sent for review, not failed.
+ * An additive that is in none of the applicable lists is sent for review, not failed.
  */
 import schedulesJson from './data/additive-schedules.json';
 import insJson from './data/ins-list.json';
+import appendixJson from './data/appendix-a.json';
 import { containsPhrase, normalize } from './text';
 import { AdditiveList, AdditiveListRow, AdditiveReference, InsEntry } from './types';
 
-export const ADDITIVE_LISTS: AdditiveList[] = (schedulesJson as { lists: AdditiveList[] }).lists;
-export const ADDITIVE_SOURCES: { document: string; file: string; url: string }[] = (
-  schedulesJson as { sources: { document: string; file: string; url: string }[] }
-).sources;
+interface Rule127Colour {
+  class: string;
+  name: string;
+  colourIndex: string | null;
+}
+interface AppendixA {
+  source: { document: string; file: string; url: string };
+  gmpTable: AdditiveList;
+  gmpExcludedCategories: string[];
+  groups: { name: string; members: { name: string; insNo: string }[] }[];
+  rule127: { title: string; source: string; file: string; lakes: string; colours: Rule127Colour[] };
+}
+const APPENDIX = appendixJson as AppendixA;
+
+/** Food categories where the GMP Table does not apply (Annex to the GMP Table). */
+export const GMP_TABLE_EXCLUDED_CATEGORIES: string[] = APPENDIX.gmpExcludedCategories;
+export const RULE_127 = APPENDIX.rule127;
+
+/** INS numbers of the Rule 127 colours that have one (for display only; the rule itself gives Colour Index numbers). */
+const RULE_127_INS: Record<string, string> = {
+  Curcumin: '100(i)', Chlorophyll: '140', Cochineal: '120', 'Red oxide of iron': '172(ii)', 'Yellow oxide of iron': '172(iii)',
+  'Black oxide of iron': '172(i)', 'Titanium dioxide': '171', Riboflavine: '101(i)', 'Fast Green FCF': '143', Tartrazine: '102',
+  'Sunset Yellow FCF': '110', 'Quinoline Yellow WS': '104', Erythrosine: '127', 'Ponceau 4R': '124', Carmoisine: '122',
+  'Indigo Carmine': '132', 'Brilliant Blue FCF': '133',
+};
+const RULE_127_ALIASES: Record<string, string[]> = {
+  'Red oxide of iron': ['iron oxide red', 'red iron oxide'],
+  'Yellow oxide of iron': ['iron oxide yellow', 'yellow iron oxide'],
+  'Black oxide of iron': ['iron oxide black', 'black iron oxide'],
+  'Titanium dioxide': ['tio2'],
+  Carotene: ['beta carotene', 'carotenes'],
+  Chlorophyll: ['chlorophylls'],
+  Cochineal: ['carminic acid'],
+  Riboflavine: ['riboflavin'],
+  Erythrosine: ['erythrosin'],
+  'Eosin YS (Eosine G)': ['eosin', 'eosine'],
+  'Toney Red (Sudan III)': ['toney red', 'sudan iii'],
+  'Indigo Carmine': ['indigotine'],
+  Carmoisine: ['azorubine'],
+  'Sunset Yellow FCF': ['sunset yellow'],
+  'Brilliant Blue FCF': ['brilliant blue'],
+  'Fast Green FCF': ['fast green'],
+  'Quinoline Yellow WS': ['quinoline yellow'],
+};
+
+const RULE_127_LIST: AdditiveList = {
+  id: 'RULE-127',
+  title: APPENDIX.rule127.title,
+  appliesTo: 'Colours in tablets, capsules and syrups (Annexure 3 tablet/capsule/syrup list, S.No. 52)',
+  reference: APPENDIX.rule127.source,
+  note: APPENDIX.rule127.lakes,
+  rows: APPENDIX.rule127.colours.map((c, i) => ({
+    sNo: i + 1,
+    name: c.name,
+    insNo: RULE_127_INS[c.name] ?? null,
+    functionalUse: `${c.class} colour${c.colourIndex ? `, Colour Index ${c.colourIndex}` : ''}`,
+    maxLevel: 'As permitted',
+    note: null,
+  })),
+};
+
+export const ADDITIVE_LISTS: AdditiveList[] = [...(schedulesJson as { lists: AdditiveList[] }).lists, APPENDIX.gmpTable, RULE_127_LIST];
+export const ADDITIVE_SOURCES: { document: string; file: string; url: string }[] = [
+  ...(schedulesJson as { sources: { document: string; file: string; url: string }[] }).sources,
+  APPENDIX.source,
+  { document: `${APPENDIX.rule127.source}. Secondary source: a printout of the rule's text, not the Gazette.`, file: APPENDIX.rule127.file, url: 'https://indiankanoon.org/doc/43130809/' },
+];
 export const INS_LIST: InsEntry[] = (insJson as { entries: InsEntry[] }).entries;
 export const INS_SOURCE: string = (insJson as { source: string }).source;
 
 const listById = (id: string) => ADDITIVE_LISTS.find((l) => l.id === id)!;
 
-export const insEntry = (insNo: string): InsEntry | undefined => INS_LIST.find((e) => e.insNo === insNo);
+/**
+ * INS numbers as Appendix A, Version 3 (2025) prints them (GMP Table and Annexure-1 groups), which
+ * follow the current Codex numbering (e.g. 470(iii), 322(i)); the 2005 INS list has older numbers.
+ */
+const CURRENT_INS = new Map<string, InsEntry>();
+for (const r of APPENDIX.gmpTable.rows) if (r.insNo && !CURRENT_INS.has(r.insNo)) CURRENT_INS.set(r.insNo, { slNo: 0, insNo: r.insNo, name: r.name, functions: '' });
+for (const g of APPENDIX.groups) for (const m of g.members) if (!CURRENT_INS.has(m.insNo)) CURRENT_INS.set(m.insNo, { slNo: 0, insNo: m.insNo, name: m.name, functions: '' });
+
+/** True when the number is printed in Appendix A, Version 3 (GMP Table or Annexure-1). */
+export const isCurrentIns = (insNo: string) => CURRENT_INS.has(insNo);
+
+/** INS entry: Appendix A, Version 3 (current numbering) first, then the 2005 INS list. */
+export const insEntry = (insNo: string): InsEntry | undefined => CURRENT_INS.get(insNo) ?? INS_LIST.find((e) => e.insNo === insNo);
 export const formatIns = (insNo: string | null | undefined) => (insNo ? `INS ${insNo}` : null);
 
 /**
- * Additive groups in the lists (upper-case names, as in the Codex GSFA), with the INS numbers
- * each group covers. Members are taken from the FSSAI INS list: every entry whose number is one
- * of these, or a sub-number of one (339 covers 339(i), 339(ii), ...).
+ * Additive groups in the lists (upper-case names such as BENZOATES) and their members, from
+ * Annexure-1 of Appendix A, Version 3 (2025).
  */
-const GROUP_INS: Record<string, string[]> = {
-  'ASCORBYL ESTERS': ['304', '305'],
-  BENZOATES: ['210', '211', '212', '213'],
-  CAROTENOIDS: ['160a(i)', '160a(iii)', '160a(iv)', '160e', '160f'],
-  'CHLOROPHYLLS AND CHLOROPHYLLINS, COPPER COMPLEXES': ['141'],
-  'ETHYLENE DIAMINE TETRA ACETATES': ['385', '386'],
-  'IRON OXIDES': ['172'],
-  PHOSPHATES: ['338', '339', '340', '341', '342', '343', '450', '451', '452', '542'],
-  POLYSORBATES: ['432', '433', '434', '435', '436'],
-  RIBOFLAVINS: ['101'],
-  SACCHARINS: ['954'],
-  SORBATES: ['200', '201', '202', '203'],
-};
+export const ADDITIVE_GROUPS: Record<string, InsEntry[]> = Object.fromEntries(
+  APPENDIX.groups.map((g) => [g.name, g.members.map((m) => ({ slNo: 0, insNo: m.insNo, name: m.name, functions: insEntry(m.insNo)?.functions ?? '' }))]),
+);
 
 /** Rows of the tablet/capsule/syrup list that stand for a group of additives. */
 const FORMAT_ROW_GROUPS: Record<number, string[]> = {
@@ -59,9 +126,9 @@ const matchesInsBase = (insNo: string, bases: string[]) =>
   bases.some((b) => insNo === b || (insNo.startsWith(b) && /^\(/.test(insNo.slice(b.length))));
 
 export function groupMembers(rowName: string, list?: AdditiveList, row?: AdditiveListRow): InsEntry[] {
-  const bases = (list?.id === 'FORMAT' && row ? FORMAT_ROW_GROUPS[row.sNo] : undefined) ?? GROUP_INS[rowName.toUpperCase()];
-  if (!bases) return [];
-  return INS_LIST.filter((e) => matchesInsBase(e.insNo, bases));
+  const bases = list?.id === 'FORMAT' && row ? FORMAT_ROW_GROUPS[row.sNo] : undefined;
+  if (bases) return INS_LIST.filter((e) => matchesInsBase(e.insNo, bases));
+  return ADDITIVE_GROUPS[rowName.toUpperCase()] ?? [];
 }
 
 /**
@@ -127,7 +194,7 @@ const ROW_SYNONYMS: Record<string, string[]> = {
   'choline salt and esters': ['choline chloride', 'choline bitartrate'],
 };
 
-/** Colours a tablet/capsule list row 52 ("Colors permitted under Rule 127 of D&C Rules") might cover. */
+/** Words that show an item is a colour; one not in the Rule 127 list still matches tablet-list row 52, for review. */
 const COLOUR_WORDS = [
   'colour', 'color', 'titanium dioxide', 'iron oxide', 'iron oxides', 'sunset yellow', 'tartrazine', 'erythrosine',
   'brilliant blue', 'indigo carmine', 'allura red', 'ponceau', 'carmoisine', 'quinoline yellow', 'lake',
@@ -136,6 +203,26 @@ const COLOUR_WORDS = [
 /** Common names of INS-list entries that formulations use instead of the INS-list name. */
 const INS_SYNONYMS: Record<string, string[]> = {
   '300': ['ascorbic acid'],
+  '260': ['acetic acid'],
+  '270': ['lactic acid'],
+  '296': ['malic acid'],
+  '551': ['silicon dioxide', 'colloidal silicon dioxide', 'colloidal anhydrous silica', 'silica'],
+  '460(i)': ['mcc', 'cellulose microcrystalline'],
+  '466': ['sodium carboxymethyl cellulose', 'carmellose sodium', 'cmc sodium'],
+  '468': ['croscarmellose sodium', 'crosscarmellose sodium', 'cross carmellose sodium', 'croscarmellose'],
+  '464': ['hydroxypropyl methylcellulose', 'hydroxy propyl methylcellulose', 'hypromellose', 'hpmc'],
+  '470(iii)': ['magnesium stearate'],
+  '470(i)': ['calcium stearate', 'sodium stearate', 'potassium stearate'],
+  '322(i)': ['lecithin', 'soy lecithin', 'soya lecithin', 'sunflower lecithin'],
+  '422': ['glycerin', 'glycerine'],
+  '553(iii)': ['purified talc', 'talcum'],
+  '1202': ['crospovidone'],
+  '500(ii)': ['sodium bicarbonate'],
+  '501(ii)': ['potassium bicarbonate'],
+  '414': ['acacia gum', 'gum acacia'],
+  '440': ['pectin'],
+  '1200': ['polydextrose'],
+  '171': ['tio2'],
   '432': ['polysorbate 20', 'tween 20'],
   '433': ['polysorbate 80', 'tween 80'],
   '434': ['polysorbate 40', 'tween 40'],
@@ -174,11 +261,12 @@ function rowPhrases(list: AdditiveList, row: AdditiveListRow): { phrase: string;
   };
   add(row.name);
   add(row.name.replace(/\(.*?\)/g, ' '));
-  for (const m of row.name.matchAll(/\(([^)]+)\)/g)) if (!/^ins\b/i.test(m[1]) && m[1].length > 3) add(m[1]);
+  for (const m of row.name.matchAll(/\(([^)]+)\)/g)) if (!/^(ins|note)\b/i.test(m[1]) && m[1].length > 3) add(m[1]);
   // "X and its salts", "X and its esters and salts"
   const base = row.name.match(/^(.*?)\s+and its\b/i);
   if (base) add(base[1]);
   for (const s of ROW_SYNONYMS[normalize(row.name)] ?? []) add(s);
+  if (row.insNo) for (const s of INS_SYNONYMS[row.insNo] ?? []) add(s);
   for (const e of groupMembers(row.name, list, row)) {
     add(e.name, e);
     add(e.name.replace(/\(.*?\)/g, ' '), e);
@@ -229,9 +317,24 @@ export function matchInList(text: string, list: AdditiveList): ListMatch | null 
       }
     }
   }
-  if (!best && list.id === 'FORMAT' && COLOUR_WORDS.some((w) => containsPhrase(text, w))) {
+  if (list.id === 'FORMAT') {
+    // Row 52, "Colors permitted under Rule 127 of D&C Rules": match the colours that rule names.
     const row = list.rows.find((r) => /Rule 127/i.test(r.name))!;
-    best = { list, row, via: 'colour', strength: 1 };
+    const colour = rule127Colour(text);
+    if (colour && (!best || colour.strength > best.strength)) best = { list, row, via: `Rule 127: ${colour.colour.name}`, strength: colour.strength };
+    if (!best && COLOUR_WORDS.some((w) => containsPhrase(text, w))) best = { list, row, via: 'colour', strength: 1 };
+  }
+  return best;
+}
+
+/** The Rule 127 colour named in the text (longest name wins), or null. */
+export function rule127Colour(text: string): { colour: AdditiveListRow; strength: number } | null {
+  let best: { colour: AdditiveListRow; strength: number } | null = null;
+  for (const row of RULE_127_LIST.rows) {
+    for (const p of [row.name, row.name.replace(/\(.*?\)/g, ' '), ...(RULE_127_ALIASES[row.name] ?? [])]) {
+      const n = normalize(p);
+      if (n.length >= 4 && (!best || n.length > best.strength) && containsPhrase(text, n)) best = { colour: row, strength: n.length };
+    }
   }
   return best;
 }
@@ -284,11 +387,15 @@ export function applicableAdditiveLists(categoryNo: string, productFormat: strin
   const gmpOrder = listById('GMP-ORDER');
   const categoryList = productClass === 'HS' ? listById('HS') : productClass === 'FSDU' ? listById('FSDU') : productClass === 'FSMP' ? listById('FSMP') : null;
   const format = listById('FORMAT');
+  const gmpTable = listById('GMP-TABLE');
+  const cat = (categoryNo || '').trim().match(/^(\d+(?:\.\d+)*)/)?.[1] ?? '';
+  // The GMP Table applies unless the category (or a parent of it) is in the Annex to the GMP Table.
+  const gmpTableApplies = !GMP_TABLE_EXCLUDED_CATEGORIES.some((c) => cat === c || cat.startsWith(`${c}.`));
 
   if (productClass === 'unknown') {
     return {
       primary: [],
-      secondary: [listById('HS'), listById('FSDU'), listById('FSMP'), format, gmpOrder],
+      secondary: [listById('HS'), listById('FSDU'), listById('FSMP'), format, gmpOrder, gmpTable],
       basis: `Category "${categoryNo || '(not set)'}" is not 13.3, 13.4, 13.5 or 13.6, so no FSSAI Nutra additive list can be chosen.`,
       productClass,
       dosageFormat,
@@ -297,8 +404,8 @@ export function applicableAdditiveLists(categoryNo: string, productFormat: strin
   if (productClass === 'FSMP') {
     return {
       primary: [categoryList!, gmpOrder],
-      secondary: [],
-      basis: 'FSMP: additives permitted for categories 13.3 and 13.4 (reg. 6(5)(e)); Annexure 3 FSMP list until notified in FSS (FPS&FA).',
+      secondary: gmpTableApplies ? [gmpTable] : [],
+      basis: 'FSMP: additives permitted for categories 13.3 and 13.4 (reg. 6(5)(e)); Annexure 3 FSMP list until notified in FSS (FPS&FA). GMP Table additives are sent for review: confirm they suit the patient group.',
       productClass,
       dosageFormat,
     };
@@ -306,16 +413,16 @@ export function applicableAdditiveLists(categoryNo: string, productFormat: strin
   if (dosageFormat) {
     return {
       primary: [format, gmpOrder],
-      secondary: [categoryList!],
-      basis: `${productClass === 'HS' ? 'Health supplement / nutraceutical' : 'FSDU'} in tablet/capsule/pill/liquid format: only additives specified by the Food Authority (Annexure 3 list for tablets, capsules and syrups).`,
+      secondary: [categoryList!, ...(gmpTableApplies ? [gmpTable] : [])],
+      basis: `${productClass === 'HS' ? 'Health supplement / nutraceutical' : 'FSDU'} in tablet/capsule/pill/liquid format: only additives specified by the Food Authority (Annexure 3 list for tablets, capsules and syrups; colours under Rule 127 of the D&C Rules). Additives only in the category list or the GMP Table are sent for review.`,
       productClass,
       dosageFormat,
     };
   }
   return {
-    primary: [categoryList!, gmpOrder],
+    primary: [categoryList!, ...(gmpTableApplies ? [gmpTable] : []), gmpOrder],
     secondary: dosageFormat === null ? [format] : [],
-    basis: `${productClass === 'HS' ? 'Health supplement / nutraceutical / pre-probiotic' : 'FSDU'}${dosageFormat === null ? ' (format not set)' : ''}: additives permitted for category ${productClass === 'HS' ? '13.6' : '13.5'} (Annexure 3 list) and the GMP Table of FSS (FPS&FA).`,
+    basis: `${productClass === 'HS' ? 'Health supplement / nutraceutical / pre-probiotic' : 'FSDU'}${dosageFormat === null ? ' (format not set)' : ''}: additives permitted for category ${productClass === 'HS' ? '13.6' : '13.5'} (Annexure 3 list)${gmpTableApplies ? ' and the GMP Table of FSS (FPS&FA), Appendix A (category 13 is not in its Annex)' : ''}.`,
     productClass,
     dosageFormat,
   };
@@ -324,15 +431,15 @@ export function applicableAdditiveLists(categoryNo: string, productFormat: strin
 // ---- INS references for additives the lists name without a number -------------------------
 
 /**
- * Common excipients and the INS number they are listed under in the FSSAI INS list
- * (FSS (FPS&FA) Regulations, 2011, Appendix A). A test checks every number against that list.
- * `notes` records where the current Codex list has a finer sub-number.
+ * Common excipients and their INS numbers, as Appendix A, Version 3 (2025) prints them where it
+ * lists the additive (GMP Table, Annexure-1), else as in the FSSAI INS list. A test checks every
+ * number against those.
  */
 export const ADDITIVE_REFERENCE: AdditiveReference[] = [
   { name: 'Microcrystalline Cellulose', aliases: ['microcrystalline cellulose', 'mcc', 'cellulose microcrystalline', 'avicel'], insNo: '460(i)', functionalClass: 'Bulking agent / Binder' },
   { name: 'Powdered Cellulose', aliases: ['powdered cellulose'], insNo: '460(ii)', functionalClass: 'Bulking agent' },
   { name: 'Silicon Dioxide, Amorphous', aliases: ['silicon dioxide', 'colloidal silicon dioxide', 'colloidal anhydrous silica', 'aerosil', 'silica'], insNo: '551', functionalClass: 'Anticaking agent' },
-  { name: 'Magnesium Stearate', aliases: ['magnesium stearate', 'mg stearate'], insNo: '470', functionalClass: 'Anticaking agent / Lubricant', notes: 'FSSAI INS list: 470 (salts of fatty acids); the current Codex list numbers magnesium stearate 470(iii).' },
+  { name: 'Magnesium Stearate', aliases: ['magnesium stearate', 'mg stearate'], insNo: '470(iii)', functionalClass: 'Anticaking agent / Lubricant' },
   { name: 'Stearic Acid', aliases: ['stearic acid'], insNo: '570', functionalClass: 'Lubricant / Glazing agent' },
   { name: 'Talc', aliases: ['talc', 'purified talc', 'talcum'], insNo: '553(iii)', functionalClass: 'Anticaking agent' },
   { name: 'Hydroxypropyl Methyl Cellulose', aliases: ['hydroxypropyl methyl cellulose', 'hydroxypropyl methylcellulose', 'hydroxy propyl methylcellulose', 'hpmc', 'hypromellose'], insNo: '464', functionalClass: 'Thickener / Capsule shell / Coating' },
@@ -344,13 +451,13 @@ export const ADDITIVE_REFERENCE: AdditiveReference[] = [
   { name: 'Sodium Hydrogen Carbonate', aliases: ['sodium bicarbonate', 'sodium hydrogen carbonate'], insNo: '500(ii)', functionalClass: 'Raising agent / Acidity regulator' },
   { name: 'Sodium Carbonate', aliases: ['sodium carbonate'], insNo: '500(i)', functionalClass: 'Acidity regulator' },
   { name: 'Mannitol', aliases: ['mannitol', 'd mannitol', 'manitol'], insNo: '421', functionalClass: 'Sweetener / Bulking agent' },
-  { name: 'Sorbitol', aliases: ['sorbitol'], insNo: '420', functionalClass: 'Sweetener / Humectant' },
+  { name: 'Sorbitol', aliases: ['sorbitol'], insNo: '420(i)', functionalClass: 'Sweetener / Humectant' },
   { name: 'Xylitol', aliases: ['xylitol'], insNo: '967', functionalClass: 'Sweetener' },
-  { name: 'Maltitol', aliases: ['maltitol'], insNo: '965', functionalClass: 'Sweetener' },
+  { name: 'Maltitol', aliases: ['maltitol'], insNo: '965(i)', functionalClass: 'Sweetener' },
   { name: 'Isomalt', aliases: ['isomalt'], insNo: '953', functionalClass: 'Sweetener' },
   { name: 'Lactitol', aliases: ['lactitol'], insNo: '966', functionalClass: 'Sweetener' },
   { name: 'Calcium Carbonate', aliases: ['calcium carbonate'], insNo: '170(i)', functionalClass: 'Diluent / Acidity regulator' },
-  { name: 'Calcium Stearate', aliases: ['calcium stearate'], insNo: '470', functionalClass: 'Lubricant', notes: 'FSSAI INS list: 470 (salts of fatty acids).' },
+  { name: 'Calcium Stearate', aliases: ['calcium stearate'], insNo: '470(i)', functionalClass: 'Lubricant' },
   { name: 'Magnesium Carbonate', aliases: ['magnesium carbonate', 'light magnesium carbonate'], insNo: '504(i)', functionalClass: 'Anticaking agent' },
   { name: 'Magnesium Oxide', aliases: ['magnesium oxide', 'light magnesium oxide'], insNo: '530', functionalClass: 'Anticaking agent' },
   { name: 'Sodium Alginate', aliases: ['sodium alginate'], insNo: '401', functionalClass: 'Thickener / Binder' },
@@ -365,14 +472,14 @@ export const ADDITIVE_REFERENCE: AdditiveReference[] = [
   { name: 'Steviol Glycosides', aliases: ['steviol glycosides', 'stevia extract', 'stevioside', 'rebaudioside a'], insNo: '960', functionalClass: 'Sweetener' },
   { name: 'Sodium Benzoate', aliases: ['sodium benzoate'], insNo: '211', functionalClass: 'Preservative' },
   { name: 'Potassium Sorbate', aliases: ['potassium sorbate'], insNo: '202', functionalClass: 'Preservative' },
-  { name: 'Titanium Dioxide', aliases: ['titanium dioxide', 'tio2'], insNo: '171', functionalClass: 'Colour', notes: 'Not in the Annexure 3 lists by name; check the current FSSAI position on titanium dioxide.' },
+  { name: 'Titanium Dioxide', aliases: ['titanium dioxide', 'tio2'], insNo: '171', functionalClass: 'Colour' },
   { name: 'Iron Oxide, Black', aliases: ['iron oxide black', 'black iron oxide'], insNo: '172(i)', functionalClass: 'Colour' },
   { name: 'Iron Oxide, Red', aliases: ['iron oxide red', 'red iron oxide', 'red oxide of iron'], insNo: '172(ii)', functionalClass: 'Colour' },
   { name: 'Iron Oxide, Yellow', aliases: ['iron oxide yellow', 'yellow iron oxide'], insNo: '172(iii)', functionalClass: 'Colour' },
   { name: 'Sunset Yellow FCF', aliases: ['sunset yellow fcf', 'sunset yellow'], insNo: '110', functionalClass: 'Colour' },
   { name: 'Tartrazine', aliases: ['tartrazine'], insNo: '102', functionalClass: 'Colour' },
   { name: 'Glycerol', aliases: ['glycerol', 'glycerin', 'glycerine'], insNo: '422', functionalClass: 'Humectant / Plasticizer' },
-  { name: 'Lecithin', aliases: ['lecithin', 'soy lecithin', 'soya lecithin', 'sunflower lecithin'], insNo: '322', functionalClass: 'Emulsifier', notes: 'FSSAI INS list: 322 (lecithins); the current Codex list numbers lecithin 322(i).' },
+  { name: 'Lecithin', aliases: ['lecithin', 'soy lecithin', 'soya lecithin', 'sunflower lecithin'], insNo: '322(i)', functionalClass: 'Emulsifier' },
   { name: 'Xanthan Gum', aliases: ['xanthan gum'], insNo: '415', functionalClass: 'Thickener' },
   { name: 'Gum Arabic', aliases: ['gum arabic', 'acacia gum', 'gum acacia'], insNo: '414', functionalClass: 'Stabilizer' },
   { name: 'Pectin', aliases: ['pectin', 'pectins'], insNo: '440', functionalClass: 'Gelling agent' },
@@ -445,5 +552,7 @@ const SHORT_LIST_NAME: Record<string, string> = {
 /** Short citation for the SOI, e.g. "Annexure 3, FSDU list, S.No. 23 (FSSAI Direction 29.03.2022)". */
 export function citeRow(list: AdditiveList, row: AdditiveListRow): string {
   if (list.id === 'GMP-ORDER') return `FSSAI Order 10.05.2022, para 2(i), item ${row.sNo} (GMP)`;
+  if (list.id === 'GMP-TABLE') return `FSS (FPS&FA) Regs 2011, Appendix A (Ver. 3, 01.08.2025), GMP Table: ${row.name}${row.insNo ? `, INS ${row.insNo}` : ''} (GMP)`;
+  if (list.id === 'RULE-127') return `Rule 127, Drugs and Cosmetics Rules 1945: ${row.name}`;
   return `${SHORT_LIST_NAME[list.id] ?? list.title}, S.No. ${row.sNo} (FSSAI Direction 29.03.2022)`;
 }
