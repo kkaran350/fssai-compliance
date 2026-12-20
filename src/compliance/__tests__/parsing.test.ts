@@ -3,7 +3,7 @@ import { parseLimitText } from '../limitParser';
 import { findQuantities } from '../units';
 import { elementFraction } from '../chemistry';
 import { parseFormulation, servingsPerDayFromText } from '../formulationParser';
-import { canonicalNutrient, RDA_TABLE } from '../nutrients';
+import { canonicalNutrient, RDA_TABLE, rdaGroupsForTarget } from '../nutrients';
 import { REGULATION_DB } from '../knowledgeBase';
 
 describe('limit text parsing', () => {
@@ -111,17 +111,57 @@ describe('regulation database', () => {
 });
 
 describe('RDA reference table', () => {
-  // ICMR-NIN 2020 brief note (nin.res.in/rdabook/brief_note.pdf), Tables 3 and 4: [men, women]
-  const OFFICIAL: Record<string, [number, number]> = {
-    'Vitamin A': [1000, 840], 'Vitamin D': [15, 15], 'Vitamin B1': [1.8, 1.7], 'Vitamin B2': [2.5, 2.4],
-    Niacin: [18, 14], 'Vitamin B6': [2.4, 1.9], Folate: [300, 220], 'Vitamin B12': [2.2, 2.2],
-    'Vitamin C': [80, 65], Calcium: [1000, 1000], Magnesium: [440, 370], Iron: [19, 29],
-    Zinc: [17, 13], Iodine: [150, 150],
+  // ICMR-NIN 2020 full report, Table A2 (adults at moderate activity, pregnancy, a child and an
+  // adolescent band) and Table A5 (other minerals, adults). Vitamin D in mcg (IU / 40).
+  const A2: Record<string, Record<string, number>> = {
+    'Vitamin A': { adult_man: 1000, adult_woman: 840, pregnant: 900, child_4_6: 510, girl_13_15: 890, elderly_woman: 840 },
+    'Vitamin D': { adult_man: 15, adult_woman: 15, pregnant: 15, child_4_6: 15, girl_13_15: 15, elderly_woman: 20 },
+    'Vitamin B1': { adult_man: 1.8, adult_woman: 1.7, pregnant: 2.0, child_4_6: 0.9, girl_13_15: 1.6, elderly_woman: 1.4 },
+    'Vitamin B2': { adult_man: 2.5, adult_woman: 2.4, pregnant: 2.7, lactating_7_12m: 2.9, girl_13_15: 2.2 },
+    Niacin: { adult_man: 18, adult_woman: 14, pregnant: 13, child_4_6: 9, elderly_woman: 11 },
+    'Vitamin B6': { adult_man: 2.4, adult_woman: 1.9, lactating_0_6m: 2.16, lactating_7_12m: 2.07 },
+    Folate: { adult_man: 300, adult_woman: 220, pregnant: 570, boy_16_18: 340, elderly_woman: 200 },
+    'Vitamin B12': { adult_man: 2.2, pregnant: 2.45, lactating_0_6m: 3.2, child_1_3: 1.2 },
+    'Vitamin C': { adult_man: 80, adult_woman: 65, lactating_0_6m: 115, child_1_3: 30 },
+    Calcium: { adult_man: 1000, adult_woman: 1000, lactating_0_6m: 1200, boy_16_18: 1050, elderly_man: 1200 },
+    Magnesium: { adult_man: 440, adult_woman: 370, girl_10_12: 250, boy_13_15: 345 },
+    Iron: { adult_man: 19, adult_woman: 29, pregnant: 27, girl_16_18: 32, elderly_woman: 19 },
+    Zinc: { adult_man: 17, adult_woman: 13.2, boy_16_18: 17.6, girl_13_15: 12.8 },
+    Iodine: { adult_man: 140, adult_woman: 140, pregnant: 220, lactating_0_6m: 280, child_7_9: 90, boy_10_12: 100 },
+    Phosphorus: { adult_man: 600, adult_woman: 600 },
+    Potassium: { adult_man: 3500 },
+    Copper: { adult_man: 1.7, adult_woman: 1.7 },
+    Manganese: { adult_man: 4 },
+    Chromium: { adult_man: 50 },
+    Selenium: { adult_man: 40 },
   };
 
-  it('matches the official ICMR-NIN 2020 values for every verified row', () => {
+  it('matches the ICMR-NIN 2020 full report for every verified row', () => {
     const verified = RDA_TABLE.filter((r) => r.verified);
-    expect(verified.map((r) => r.nutrient).sort()).toEqual(Object.keys(OFFICIAL).sort());
-    for (const r of verified) expect([r.adult_man, r.adult_woman]).toEqual(OFFICIAL[r.nutrient]);
+    expect(verified.map((r) => r.nutrient).sort()).toEqual(Object.keys(A2).sort());
+    for (const r of verified) for (const [g, v] of Object.entries(A2[r.nutrient])) expect(r.values[g as keyof typeof r.values], `${r.nutrient} ${g}`).toBe(v);
+    // A2 nutrients cover all 16 groups; A5 minerals only adults and the elderly.
+    for (const r of verified) expect(Object.keys(r.values)).toHaveLength(r.nutrient in { Phosphorus: 1, Potassium: 1, Copper: 1, Manganese: 1, Chromium: 1, Selenium: 1 } ? 4 : 16);
+    expect(RDA_TABLE.filter((r) => !r.verified).map((r) => r.nutrient)).toEqual(['Vitamin E', 'Vitamin K', 'Biotin', 'Pantothenic acid']);
+  });
+});
+
+describe('RDA groups from the target group', () => {
+  it('maps target-group text to ICMR-NIN groups', () => {
+    const g = (t: string) => rdaGroupsForTarget(t).groups;
+    expect(g('Adult Males (> 18 Years)')).toEqual(['adult_man']);
+    expect(g('Adults (Men & Women)')).toEqual(['adult_man', 'adult_woman']);
+    expect(g('Adults & Elderly (> 40 Years)')).toEqual(['adult_man', 'adult_woman', 'elderly_man', 'elderly_woman']);
+    expect(g('Pregnant & Lactating Women')).toEqual(['pregnant', 'lactating_0_6m', 'lactating_7_12m']);
+    expect(g('Lactating mothers (0-6 months)')).toEqual(['lactating_0_6m']);
+    expect(g('Children (4-12 years)')).toEqual(['child_4_6', 'child_7_9', 'boy_10_12', 'girl_10_12']);
+    expect(g('Girls 13-18 years')).toEqual(['girl_13_15', 'girl_16_18']);
+    expect(g('Children above 5 years of age')).toEqual(['child_4_6', 'child_7_9', 'boy_10_12', 'girl_10_12', 'boy_13_15', 'girl_13_15', 'boy_16_18', 'girl_16_18']);
+    expect(g('Adolescents (12-18 Years)')).toEqual(['boy_10_12', 'girl_10_12', 'boy_13_15', 'girl_13_15', 'boy_16_18', 'girl_16_18']);
+    expect(g('Elderly / Geriatric Population (> 60 Years)')).toEqual(['elderly_man', 'elderly_woman']);
+    expect(g('Athletes & Active Individuals')).toEqual(['adult_man', 'adult_woman']);
+    expect(g('Senior citizens')).toEqual(['elderly_man', 'elderly_woman']);
+    expect(rdaGroupsForTarget('Children')).toMatchObject({ groups: [], unsupported: [expect.stringMatching(/unstated age/)] });
+    expect(rdaGroupsForTarget('Infants 0-6 months')).toMatchObject({ groups: [], unsupported: [expect.stringMatching(/infants/)] });
   });
 });

@@ -57,7 +57,7 @@ words, an equally good second match, unverified reference data).
 | `data/NUtra Regulation Data base.xlsx` | Source workbook (Schedules I–IV) | Regulatory team |
 | `src/compliance/data/regulations.json` | Generated from the workbook. Do not edit by hand | `npm run build:regulations` |
 | `src/compliance/data/synonyms.json` | Extra names for entries (e.g. niacinamide → nicotinamide) | Regulatory team |
-| `src/compliance/data/rda-reference.json` | RDA values for %RDA. 14 of 24 nutrients verified, see below | Regulatory team |
+| `src/compliance/data/rda-reference.json` | RDA values for %RDA by ICMR-NIN group. 20 of 24 nutrients verified, see below | Regulatory team |
 | `data/fssai/*.pdf` | FSSAI source documents for additives (see below) | Downloaded from fssai.gov.in |
 | `src/compliance/data/additive-schedules.json` | The four Annexure 3 additive lists and the 10.05.2022 order. Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/ins-list.json` | FSSAI INS list (555 additives). Do not edit by hand | `npm run build:additives` |
@@ -89,13 +89,22 @@ every entry with the original text next to the machine reading, for checking.
 
 ## Open items for the regulatory team
 
-- **RDA table**: 14 nutrients (vitamins A, D, B1, B2, niacin, B6, folate, B12, C; calcium,
-  magnesium, iron, zinc, iodine) are verified against the official ICMR-NIN 2020 brief note
-  (nin.res.in/rdabook/brief_note.pdf, Tables 3 and 4), and a test pins them to those values. The
-  other 10 (vitamins E and K, biotin, pantothenic acid, selenium, copper, manganese, chromium,
-  phosphorus, potassium) are not in the brief note and stay `"verified": false` until checked
-  against the full ICMR-NIN 2020 report; %RDA results using them are "Needs review". Children,
-  pregnancy and lactation have no reference rows yet.
+- **RDA table**: 20 of 24 nutrients are verified against the full ICMR-NIN 2020 report
+  (Nutrient Requirements for Indians; NIN posts it view-only on its RDA page), and a test pins
+  them to it:
+  - Table A2: vitamins A, D, B1, B2, niacin, B6, folate, B12, C; calcium, magnesium, iron, zinc and
+    iodine, for 16 groups: adult men and women (moderate activity), pregnancy, lactation 0–6 and
+    7–12 months, children 1–3, 4–6 and 7–9 years, and boys and girls 10–12, 13–15 and 16–18 years.
+  - Table A3: the elderly (≥60 years; e.g. calcium 1200 mg, vitamin D 800 IU).
+  - Table A5: phosphorus (600 mg, an adequate intake), potassium, copper, manganese, chromium,
+    selenium, for adults and the elderly only. For other groups these are "Needs review".
+  - The full report differs from the brief note on adult iodine (140 µg, not 150) and adult women's
+    zinc (13.2 mg, not 13.0); the full report is used.
+  - Still unverified (adult values only, "Needs review"): vitamins E and K, biotin, pantothenic acid.
+  - The target group text picks the groups ("Children (4–12 years)" → child 4–6, 7–9, boy and girl
+    10–12). "Children" with no ages, and infants, are "Needs review". Adults use the moderate-activity
+    values for B1, B2, niacin and B6; confirm that choice.
+  - Values were transcribed from screenshots of pages 36–37; a second person should check them.
 - **Decided:** for a tablet or capsule, an additive that is only in the category list or the GMP
   Table (e.g. sucralose in the HS list, silicon dioxide in the GMP Table) stays "Needs review",
   because the direction allows only "additives as specified by the Food Authority" in those formats.

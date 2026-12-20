@@ -121,8 +121,28 @@ describe('%RDA', () => {
     const verified = one('Vitamin C (L-Ascorbic Acid) - 40 mg');
     expect(verified.checks.find((c) => c.rule === 'rda-range')!.status).toBe('pass');
     expect(verified.status).toBe('pass');
-    const unverified = one('Elemental Selenium (as Sodium Selenite) - 20 mcg');
+    const selenium = one('Elemental Selenium (as Sodium Selenite) - 20 mcg'); // Table A5: 40 mcg
+    expect(selenium.checks.find((c) => c.rule === 'rda-range')!.status).toBe('pass');
+    const unverified = one('Biotin - 20 mcg');
     expect(unverified.checks.find((c) => c.rule === 'rda-range')!.status).toBe('review');
+  });
+
+  it('uses the ICMR-NIN group for pregnancy, children and the elderly', () => {
+    const folate = one('Folic Acid - 400 mcg', { targetGroup: 'Pregnant women' });
+    expect(folate.rdaPercent.map((r) => [r.group, Math.round(r.percent)])).toEqual([['Pregnant woman', 70]]);
+    const iron = one('Elemental Iron (as Ferrous Fumarate) - 10 mg', { targetGroup: 'Children (4-9 years)' });
+    expect(iron.rdaPercent.map((r) => Math.round(r.percent))).toEqual([91, 67]);
+    const d = one('Vitamin D3 (Cholecalciferol) - 400 IU', { targetGroup: 'Elderly (60+ years)' });
+    expect(d.rdaPercent.map((r) => Math.round(r.percent))).toEqual([50, 50]); // 800 IU for >=60
+  });
+
+  it('sends nutrients without a value for the group to review', () => {
+    const se = one('Elemental Selenium (as Sodium Selenite) - 20 mcg', { targetGroup: 'Children (4-9 years)' });
+    expect(se.checks.find((c) => c.rule === 'rda-group')?.message).toMatch(/no Selenium value for child 4–6 y, child 7–9 y/);
+    expect(se.status).toBe('review');
+    const kids = one('Vitamin C (L-Ascorbic Acid) - 20 mg', { targetGroup: 'Children' });
+    expect(kids.rdaPercent).toEqual([]);
+    expect(kids.checks.find((c) => c.rule === 'rda-group')?.message).toMatch(/state the age range/);
   });
 
   it('adds up the same nutrient from several sources', () => {

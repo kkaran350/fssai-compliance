@@ -4,13 +4,17 @@ import { normalize } from './text';
 import { Quantity } from './types';
 import { convertMass, isMass } from './units';
 
-export type RdaGroup = 'adult_man' | 'adult_woman';
+export type RdaGroup =
+  | 'adult_man' | 'adult_woman' | 'elderly_man' | 'elderly_woman'
+  | 'pregnant' | 'lactating_0_6m' | 'lactating_7_12m'
+  | 'child_1_3' | 'child_4_6' | 'child_7_9'
+  | 'boy_10_12' | 'girl_10_12' | 'boy_13_15' | 'girl_13_15' | 'boy_16_18' | 'girl_16_18';
 
 export interface RdaRow {
   nutrient: string;
   unit: 'mg' | 'mcg';
-  adult_man: number;
-  adult_woman: number;
+  /** ICMR-NIN 2020 value per group; a group without a value has none in the tables used. */
+  values: Partial<Record<RdaGroup, number>>;
   verified: boolean;
   note?: string;
 }
@@ -69,26 +73,73 @@ export function rdaFor(nutrient: string): RdaRow | null {
   return RDA_TABLE.find((r) => r.nutrient === nutrient) ?? null;
 }
 
+/** Child and adolescent bands of ICMR-NIN 2020 Table A2: [first year, last year, group(s)]. */
+const CHILD_BANDS: [number, number, RdaGroup, RdaGroup][] = [
+  [1, 3, 'child_1_3', 'child_1_3'],
+  [4, 6, 'child_4_6', 'child_4_6'],
+  [7, 9, 'child_7_9', 'child_7_9'],
+  [10, 12, 'boy_10_12', 'girl_10_12'],
+  [13, 15, 'boy_13_15', 'girl_13_15'],
+  [16, 18, 'boy_16_18', 'girl_16_18'],
+];
+
 /**
- * Which RDA reference groups a free-text target group maps to.
- * Returns `unsupported` text when the group (children, pregnancy, ...) has no reference row yet.
+ * Which ICMR-NIN 2020 groups a free-text target group maps to, e.g. "Adult Males (> 18 Years)"
+ * -> adult man; "Children (4-12 years)" -> child 4-6, child 7-9, boy and girl 10-12;
+ * "Pregnant & Lactating Women" -> pregnant, lactating; "Adults & Elderly (> 40 Years)" -> adult and
+ * elderly men and women. `unsupported` lists what the tables do not cover (infants, children of
+ * unstated age).
  */
 export function rdaGroupsForTarget(targetGroup: string): { groups: RdaGroup[]; unsupported: string[] } {
-  const t = targetGroup.toLowerCase();
+  const t = targetGroup.toLowerCase().replace(/[–—]/g, '-');
   const unsupported: string[] = [];
-  if (/pregnan/.test(t)) unsupported.push('pregnant women');
-  if (/lactat/.test(t)) unsupported.push('lactating women');
-  if (/child|kid|adolescent|teen|infant|toddler|boys|girls|\b(1[0-7]|[1-9])\s*(-|to)\s*1[0-8]\s*y/.test(t)) {
-    unsupported.push('children / adolescents');
+  const groups = new Set<RdaGroup>();
+  const female = /\b(females?|women|woman|ladies|girls?|mothers?)\b/.test(t);
+  const male = /\b(males?|men|man|boys?)\b/.test(t);
+  const sexes = female && !male ? ['f'] : male && !female ? ['m'] : ['m', 'f'];
+
+  const pregnant = /pregnan|expecting/.test(t);
+  const lactating = /lactat|breast\s*feed|nursing/.test(t);
+  const infants = /infant|neonat|newborn/.test(t) || (!lactating && /\b0\s*-\s*(6|12)\s*m/.test(t));
+  if (infants) unsupported.push('infants (food supplements are not for infants)');
+  const elderlyWord = /elderly|senior|geriatric|old age/.test(t);
+  if (pregnant) groups.add('pregnant');
+  if (lactating) {
+    if (/7\s*-\s*12\s*m/.test(t)) groups.add('lactating_7_12m');
+    else if (/0\s*-\s*6\s*m/.test(t)) groups.add('lactating_0_6m');
+    else (groups.add('lactating_0_6m'), groups.add('lactating_7_12m'));
   }
-  const female = /\b(females?|women|woman|ladies)\b/.test(t);
-  const male = /\b(males?|men|man)\b/.test(t);
-  let groups: RdaGroup[];
-  if (female && !male) groups = ['adult_woman'];
-  else if (male && !female) groups = ['adult_man'];
-  else groups = ['adult_man', 'adult_woman'];
-  if (/pregnan|lactat/.test(t) && !male) groups = ['adult_woman'];
-  return { groups, unsupported };
+
+  // Age range in years: "4-12 years", "(13 to 18 y)", "> 18 years", "60+", "above 40".
+  const range = t.match(/(\d{1,2})\s*(?:-|to)\s*(\d{1,3})\s*(?:y|yr|yrs|year|years)\b/);
+  const above = t.match(/(?:>|≥|>=|above|over|\bage[sd]?\s+)\s*(\d{1,2})\s*\+?\s*(?:y|yr|yrs|year|years)?\b|(\d{1,2})\s*\+\s*(?:y|yr|yrs|year|years)?/);
+  let lo: number | null = null;
+  let hi: number | null = null;
+  if (range) [lo, hi] = [+range[1], +range[2]];
+  // An open-ended "> 18 years" means adults; the elderly groups apply only from 60 or when named.
+  else if (above) {
+    lo = +(above[1] ?? above[2]) + (/[>]|above|over/.test(above[0]) && !/≥|>=/.test(above[0]) ? 1 : 0);
+    hi = lo >= 60 ? 200 : Math.max(lo, 59);
+  }
+  const childWords = /child|kid|adolescent|teen|toddler|school|\bboys?\b|\bgirls?\b/.test(t);
+  // "Children above 5 years" stops at 18.
+  if (!range && above && childWords && !/adult/.test(t) && hi !== null) hi = Math.min(hi, 18);
+
+  if (lo !== null && hi !== null) {
+    if (lo < 18) for (const [a, b, boy, girl] of CHILD_BANDS) if (lo <= b && hi >= a) for (const s of sexes) groups.add(s === 'm' ? boy : girl);
+    if (hi > 18 && !pregnant && !lactating) {
+      if (lo < 60) for (const s of sexes) groups.add(s === 'm' ? 'adult_man' : 'adult_woman');
+      if (hi >= 60) for (const s of sexes) groups.add(s === 'm' ? 'elderly_man' : 'elderly_woman');
+    }
+  } else if (childWords) {
+    unsupported.push('children / adolescents of unstated age (state the age range, e.g. "Children 4-9 years")');
+  } else if (!pregnant && !lactating && !infants && (!elderlyWord || /adult/.test(t))) {
+    for (const s of sexes) groups.add(s === 'm' ? 'adult_man' : 'adult_woman');
+  }
+  if (elderlyWord && !pregnant && !lactating) for (const s of sexes) groups.add(s === 'm' ? 'elderly_man' : 'elderly_woman');
+
+  const ORDER = Object.keys(RDA_GROUP_LABELS) as RdaGroup[];
+  return { groups: ORDER.filter((g) => groups.has(g)), unsupported };
 }
 
 /** Mineral salt named in the text, choosing the longest (most specific) name. */

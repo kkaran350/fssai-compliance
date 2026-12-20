@@ -187,12 +187,21 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
           }
           const { groups, unsupported } = rdaGroupsForTarget(product.targetGroup);
           if (unsupported.length) {
-            checks.push({ rule: 'rda-group', status: 'review', message: `No RDA reference yet for ${unsupported.join(', ')}; %RDA shown for adults only.` });
+            checks.push({ rule: 'rda-group', status: 'review', message: `No ICMR-NIN 2020 RDA group for ${unsupported.join('; ')}.` });
+          }
+          if (!groups.length && !unsupported.length) {
+            checks.push({ rule: 'rda-group', status: 'review', message: `Target group "${product.targetGroup}" does not map to an ICMR-NIN 2020 group; %RDA not computed.` });
+          }
+          const missing = groups.filter((g) => rda.values[g] == null);
+          if (missing.length) {
+            checks.push({ rule: 'rda-group', status: 'review', message: `ICMR-NIN 2020 gives no ${nutrient} value for ${missing.map((g) => RDA_GROUP_LABELS[g].toLowerCase()).join(', ')}${rda.note ? ` (${rda.note})` : ''}; check %RDA by hand.` });
           }
           for (const g of groups) {
-            const pct = (conv.amount.value / rda[g]) * 100;
-            rdaPercent.push({ group: RDA_GROUP_LABELS[g], percent: pct, rda: { value: rda[g], unit: rda.unit, raw: '' }, verified: rda.verified });
-            const label = `${fmt(pct)}% of RDA for ${RDA_GROUP_LABELS[g].toLowerCase()} (${fmt(conv.amount.value)} of ${fmt(rda[g])} ${rda.unit})`;
+            const rdaValue = rda.values[g];
+            if (rdaValue == null) continue;
+            const pct = (conv.amount.value / rdaValue) * 100;
+            rdaPercent.push({ group: RDA_GROUP_LABELS[g], percent: pct, rda: { value: rdaValue, unit: rda.unit, raw: '' }, verified: rda.verified });
+            const label = `${fmt(pct)}% of RDA for ${RDA_GROUP_LABELS[g].toLowerCase()} (${fmt(conv.amount.value)} of ${fmt(rdaValue)} ${rda.unit})`;
             if (pct > rdaLimit.maxPct + 1e-9) {
               checks.push({ rule: 'rda-range', status: 'fail', message: `${label} is above the permitted ${rdaLimit.maxPct}%.` });
             } else if (pct < rdaLimit.minPct - 1e-9) {
@@ -290,7 +299,9 @@ export function evaluateFormulation(
     const total = rows.reduce((s, r) => s + (r.dailyNutrient?.value ?? 0), 0);
     const { groups } = rdaGroupsForTarget(ctx.targetGroup);
     for (const g of groups) {
-      const pct = (total / rda[g]) * 100;
+      const rdaValue = rda.values[g];
+      if (rdaValue == null) continue;
+      const pct = (total / rdaValue) * 100;
       if (pct > 100 + 1e-9) {
         const msg = `${nutrient} from ${rows.length} sources totals ${fmt(total)} ${rda.unit}/day = ${fmt(pct)}% of RDA for ${RDA_GROUP_LABELS[g].toLowerCase()}, above 100%.`;
         productChecks.push({ rule: 'nutrient-total', status: 'fail', message: msg });
@@ -306,7 +317,7 @@ export function evaluateFormulation(
     productChecks.push({ rule: 'servings', status: 'review', message: 'Servings per day not set; assumed 1.' });
   }
   if (ingredients.some((a) => a.rdaPercent.some((r) => !r.verified))) {
-    productChecks.push({ rule: 'rda-reference', status: 'review', message: 'The RDA reference table has not been verified against ICMR-NIN 2020 yet, so %RDA results need review.' });
+    productChecks.push({ rule: 'rda-reference', status: 'review', message: 'Some RDA values used (vitamins E and K, biotin, pantothenic acid) are not yet verified against the ICMR-NIN 2020 report, so those %RDA results need review.' });
   }
   if (additiveLists.productClass === 'unknown') {
     productChecks.push({ rule: 'additive-schedule', status: 'review', message: `${additiveLists.basis} Use 13.6 (health supplements, nutraceuticals, pre/probiotics), 13.5 (FSDU) or 13.3/13.4 (FSMP).` });
