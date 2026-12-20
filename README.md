@@ -96,10 +96,10 @@ every entry with the original text next to the machine reading, for checking.
   phosphorus, potassium) are not in the brief note and stay `"verified": false` until checked
   against the full ICMR-NIN 2020 report; %RDA results using them are "Needs review". Children,
   pregnancy and lactation have no reference rows yet.
-- **Additive policies to confirm** (`additives.ts`, `additiveEngine.ts`): for a tablet or capsule,
-  an additive that is only in the category list or the GMP Table (e.g. sucralose in the HS list,
-  silicon dioxide in the GMP Table) is "Needs review", because the direction allows only "additives
-  as specified by the Food Authority" in those formats; for FSMP, GMP Table additives are "Needs
+- **Decided:** for a tablet or capsule, an additive that is only in the category list or the GMP
+  Table (e.g. sucralose in the HS list, silicon dioxide in the GMP Table) stays "Needs review",
+  because the direction allows only "additives as specified by the Food Authority" in those formats.
+- **Additive policies to confirm** (`additives.ts`, `additiveEngine.ts`): for FSMP, GMP Table additives are "Needs
   review"; where the tablet list gives a % limit but the 10.05.2022 order or the GMP Table allows GMP
   (croscarmellose sodium, sodium starch glycolate), exceeding the % is "Needs review"; a
   colour not named in Rule 127 is "Needs review".
