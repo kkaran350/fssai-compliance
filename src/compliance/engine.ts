@@ -317,7 +317,7 @@ export function evaluateFormulation(
     productChecks.push({ rule: 'servings', status: 'review', message: 'Servings per day not set; assumed 1.' });
   }
   if (ingredients.some((a) => a.rdaPercent.some((r) => !r.verified))) {
-    productChecks.push({ rule: 'rda-reference', status: 'review', message: 'Some RDA values used (vitamins E and K, biotin, pantothenic acid) are not yet verified against the ICMR-NIN 2020 report, so those %RDA results need review.' });
+    productChecks.push({ rule: 'rda-reference', status: 'review', message: 'Some RDA values used (biotin, pantothenic acid) are not yet verified against the ICMR-NIN 2020 report, so those %RDA results need review.' });
   }
   if (additiveLists.productClass === 'unknown') {
     productChecks.push({ rule: 'additive-schedule', status: 'review', message: `${additiveLists.basis} Use 13.6 (health supplements, nutraceuticals, pre/probiotics), 13.5 (FSDU) or 13.3/13.4 (FSMP).` });

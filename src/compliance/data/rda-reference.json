@@ -1,8 +1,8 @@
 {
  "title": "RDA reference values used for %RDA (Schedule I: 15% to 100% of RDA as per ICMR)",
  "source": "ICMR-NIN Expert Group on Nutrient Requirement for Indians, Recommended Dietary Allowances (RDA) and Estimated Average Requirements (EAR) - 2020",
- "verifiedAgainst": "Rows with \"verified\": true were checked on 2026-12-20 against the full ICMR-NIN 2020 report (NIN's RDA_FULL_COPY.pdf, pages 36-37 of 337): Table A2 (RDA, all groups), Table A3 (elderly, RDA rows) and Table A5 (other minerals and trace elements in adults). Transcribed from screenshots of NIN's view-only copy.",
- "status": "Vitamins E and K, biotin and pantothenic acid are not in those tables and stay \"verified\": false (adult values only) until checked; %RDA results using them are marked \"Needs review\". Infants are not covered.",
+ "verifiedAgainst": "Rows with \"verified\": true were checked on 2026-12-20 against the full ICMR-NIN 2020 report (NIN's RDA_FULL_COPY.pdf, pages 36-37 of 337): Table A2 (RDA, all groups), Table A3 (elderly, RDA rows) and Table A5 (other minerals and trace elements in adults), and section 13.3 (p. 298) for vitamins E and K. Transcribed from screenshots of NIN's view-only copy.",
+ "status": "Biotin and pantothenic acid are not in the pages checked and stay \"verified\": false (adult values only) until checked; %RDA results using them are marked \"Needs review\". Infants are not covered.",
  "groups": {
   "adult_man": "Adult man (>18 y, moderate activity)",
   "adult_woman": "Adult woman (>18 y, moderate activity)",
@@ -385,10 +385,13 @@
    "basis": "alpha-tocopherol",
    "values": {
     "adult_man": 10,
-    "adult_woman": 7.5
+    "adult_woman": 7.5,
+    "elderly_man": 10,
+    "elderly_woman": 7.5
    },
-   "verified": false,
-   "note": "Not in the tables checked so far (full report A2, A3, A5); check the chapter for this nutrient."
+   "verified": true,
+   "sourceRef": "Full report section 13.3 (p. 298): suggested intake 0.8 mg alpha-tocopherol per g of dietary essential fatty acid, \"roughly 8-10 mg tocopherol/d, depending on the edible oil used\"; the FAO/WHO RDA of 7.5-10 mg/d for adults is accepted.",
+   "note": "The report gives a range, not a value per sex. 10 mg (men) and 7.5 mg (women) are the FAO/WHO adult values, at the ends of that range. No values for pregnancy, lactation or children."
   },
   {
    "nutrient": "Vitamin K",
@@ -396,10 +399,13 @@
    "basis": "phylloquinone",
    "values": {
     "adult_man": 55,
-    "adult_woman": 55
+    "adult_woman": 55,
+    "elderly_man": 55,
+    "elderly_woman": 55
    },
-   "verified": false,
-   "note": "Not in the tables checked so far (full report A2, A3, A5); check the chapter for this nutrient."
+   "verified": true,
+   "sourceRef": "Full report section 13.3 (p. 298): FAO/WHO 55 µg vitamin K/d for adults, accepted by the committee.",
+   "note": "Adults only; no values for pregnancy, lactation or children."
   },
   {
    "nutrient": "Biotin",
@@ -410,7 +416,7 @@
     "adult_woman": 40
    },
    "verified": false,
-   "note": "Not in the tables checked so far (full report A2, A3, A5); check the chapter for this nutrient."
+   "note": "Not in the pages checked so far (full report Tables A2, A3, A5 and section 13.3); check the report chapter for this nutrient."
   },
   {
    "nutrient": "Pantothenic acid",
@@ -421,7 +427,7 @@
     "adult_woman": 5
    },
    "verified": false,
-   "note": "Not in the tables checked so far (full report A2, A3, A5); check the chapter for this nutrient."
+   "note": "Not in the pages checked so far (full report Tables A2, A3, A5 and section 13.3); check the report chapter for this nutrient."
   },
   {
    "nutrient": "Phosphorus",

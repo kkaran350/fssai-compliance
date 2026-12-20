@@ -57,7 +57,7 @@ words, an equally good second match, unverified reference data).
 | `data/NUtra Regulation Data base.xlsx` | Source workbook (Schedules I–IV) | Regulatory team |
 | `src/compliance/data/regulations.json` | Generated from the workbook. Do not edit by hand | `npm run build:regulations` |
 | `src/compliance/data/synonyms.json` | Extra names for entries (e.g. niacinamide → nicotinamide) | Regulatory team |
-| `src/compliance/data/rda-reference.json` | RDA values for %RDA by ICMR-NIN group. 20 of 24 nutrients verified, see below | Regulatory team |
+| `src/compliance/data/rda-reference.json` | RDA values for %RDA by ICMR-NIN group. 22 of 24 nutrients verified, see below | Regulatory team |
 | `data/fssai/*.pdf` | FSSAI source documents for additives (see below) | Downloaded from fssai.gov.in |
 | `src/compliance/data/additive-schedules.json` | The four Annexure 3 additive lists and the 10.05.2022 order. Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/ins-list.json` | FSSAI INS list (555 additives). Do not edit by hand | `npm run build:additives` |
@@ -89,7 +89,7 @@ every entry with the original text next to the machine reading, for checking.
 
 ## Open items for the regulatory team
 
-- **RDA table**: 20 of 24 nutrients are verified against the full ICMR-NIN 2020 report
+- **RDA table**: 22 of 24 nutrients are verified against the full ICMR-NIN 2020 report
   (Nutrient Requirements for Indians; NIN posts it view-only on its RDA page), and a test pins
   them to it:
   - Table A2: vitamins A, D, B1, B2, niacin, B6, folate, B12, C; calcium, magnesium, iron, zinc and
@@ -100,7 +100,10 @@ every entry with the original text next to the machine reading, for checking.
     selenium, for adults and the elderly only. For other groups these are "Needs review".
   - The full report differs from the brief note on adult iodine (140 µg, not 150) and adult women's
     zinc (13.2 mg, not 13.0); the full report is used.
-  - Still unverified (adult values only, "Needs review"): vitamins E and K, biotin, pantothenic acid.
+  - Section 13.3 (p. 298): vitamin K 55 µg and vitamin E 7.5–10 mg for adults (FAO/WHO values,
+    accepted by the committee). The report gives vitamin E as a range; men 10 mg and women 7.5 mg
+    are the FAO/WHO values at its ends.
+  - Still unverified (adult values only, "Needs review"): biotin, pantothenic acid.
   - The target group text picks the groups ("Children (4–12 years)" → child 4–6, 7–9, boy and girl
     10–12). "Children" with no ages, and infants, are "Needs review". Adults use the moderate-activity
     values for B1, B2, niacin and B6; confirm that choice.
