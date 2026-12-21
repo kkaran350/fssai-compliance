@@ -134,3 +134,91 @@ npm install
 npm run dev        # http://localhost:3000 ; GEMINI_API_KEY in .env.local is only needed for letterhead reading
 npm test           # compliance engine tests
 ```
+
+## Deploy to Google Cloud Run
+
+The app is one stateless container: a Node.js server that serves the web page and the API, with
+the regulation data built in. It needs no database or disk. `GEMINI_API_KEY` is optional; without
+it, everything works except letterhead reading.
+
+### 1. Test the container locally
+
+```bash
+docker build -t fssai-compliance .
+```
+
+The build runs the test suite and the type check first; if either fails, no image is made.
+
+```bash
+docker run --rm -p 8080:8080 fssai-compliance
+```
+
+Open http://localhost:8080, run each preset, generate an SOI and download the Excel file. The
+container uses about 65 MB of memory when idle.
+
+### 2. One-time Google Cloud setup
+
+Needs a Google Cloud project with billing enabled. In Cloud Shell, or with `gcloud` logged in:
+
+```bash
+gcloud config set project YOUR_PROJECT_ID
+```
+
+```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+```
+
+Store the Gemini key as a secret (only for letterhead reading):
+
+```bash
+printf '%s' 'YOUR_GEMINI_KEY' | gcloud secrets create gemini-api-key --data-file=-
+```
+
+Let Cloud Run's service account read it:
+
+```bash
+gcloud secrets add-iam-policy-binding gemini-api-key --member="serviceAccount:$(gcloud projects describe $(gcloud config get-value project) --format='value(projectNumber)')-compute@developer.gserviceaccount.com" --role=roles/secretmanager.secretAccessor
+```
+
+### 3. Deploy, private first
+
+This builds the image on Google Cloud from the repository and deploys it in Mumbai. With
+`--no-allow-unauthenticated`, only people you grant access can open it:
+
+```bash
+gcloud run deploy fssai-compliance --source . --region asia-south1 --memory 512Mi --set-secrets GEMINI_API_KEY=gemini-api-key:latest --no-allow-unauthenticated
+```
+
+Test the deployed service from your own machine before giving anyone access:
+
+```bash
+gcloud run services proxy fssai-compliance --region asia-south1 --port 8080
+```
+
+Then open http://localhost:8080 and repeat the checks from step 1.
+
+### 4. Give people access
+
+For colleagues with Google accounts, grant them the invoker role:
+
+```bash
+gcloud run services add-iam-policy-binding fssai-compliance --region asia-south1 --member="user:colleague@yourcompany.com" --role=roles/run.invoker
+```
+
+Browsers do not send Google credentials to Cloud Run directly. For sign-in in the browser, turn on
+Identity-Aware Proxy (IAP) for the service in the Cloud console. Only make it public
+(`--allow-unauthenticated`) if anyone with the link may use it.
+
+### 5. Later updates
+
+Run the same `gcloud run deploy` command. To try a new version before switching users to it:
+
+```bash
+gcloud run deploy fssai-compliance --source . --region asia-south1 --no-traffic --tag preview
+```
+
+Test the preview URL it prints, then move traffic to it:
+
+```bash
+gcloud run services update-traffic fssai-compliance --region asia-south1 --to-latest
+```

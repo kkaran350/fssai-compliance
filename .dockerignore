@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.env*
+!.env.example
+*.zip
+*.log
+docs
+data/fssai/*.pdf
+coverage
