@@ -13,7 +13,23 @@
  *    which need an analysis or specification, so they are listed for review.
  */
 import standardsJson from './data/product-standards.json';
+import { specChecks } from './specCheck';
 import { AdditiveAssessment, CheckResult } from './types';
+
+/** A numeric limit of a standard: "Moisture Not more than 13.0 percent by weight". */
+export interface StandardLimit {
+  parameter: string;
+  min?: number;
+  max?: number;
+  /** "%", "mg/kg", "mg/l", ... or "" for a number without unit (pH, acid value). */
+  unit: string;
+  basis: '' | 'dry' | 'salt-free';
+  page: number;
+  /** For a standard covering several products, the one the limit belongs to. */
+  variant?: string;
+  /** The row as printed. */
+  text: string;
+}
 
 export type RestrictionKind = 'no-colour' | 'no-preservative' | 'no-sweetener' | 'additives';
 
@@ -29,6 +45,10 @@ export interface ProductStandard {
   /** Products named inside the standard ("1. Biscuit.-", "(1) Chilli Sauce"). */
   names: string[];
   requirements: string[];
+  /** Numeric limits read from the requirement rows. */
+  limits: StandardLimit[];
+  /** Requirement rows with a limit that could not be read as a number. */
+  otherRequirements: string[];
   restrictions: { kind: RestrictionKind; quote: string; allows?: string[] }[];
   /** Length of the full text; long standards cover several products. */
   length: number;
@@ -145,7 +165,7 @@ export interface StandardFindings {
   additiveChecks: Map<number, CheckResult>;
 }
 
-export function standardChecks(s: ProductStandard, additives: AdditiveAssessment[]): StandardFindings {
+export function standardChecks(s: ProductStandard, additives: AdditiveAssessment[], productName = '', specification = ''): StandardFindings {
   const productChecks: CheckResult[] = [];
   const additiveChecks = new Map<number, CheckResult>();
   const cite = citeStandard(s);
@@ -167,7 +187,10 @@ export function standardChecks(s: ProductStandard, additives: AdditiveAssessment
       additiveChecks.set(i, { rule: 'product-standard', status: broad ? 'review' : 'fail', message });
     });
   }
-  if (s.requirements.length) {
+  const where = (l: StandardLimit) => `${s.no}, p. ${l.page}`;
+  if (s.limits.length || specification.trim()) {
+    productChecks.push(...specChecks(s, productName, specification, where));
+  } else if (s.requirements.length) {
     const shown = s.requirements.slice(0, 12);
     productChecks.push({
       rule: 'product-standard-composition',

@@ -3,6 +3,7 @@ import { X, Search, Database, FileSpreadsheet, Plus, Filter, AlertTriangle } fro
 import { ADDITIVE_LISTS, ADDITIVE_SOURCES, AdditiveList, REGULATION_DB, RegulationDatabase, ScheduleCode } from '../compliance';
 import { CategoryRow, FOOD_CATEGORIES, categoryProvisions } from '../compliance/foodCategories';
 import { PRODUCT_STANDARDS, citeStandard } from '../compliance/productStandards';
+import { describeLimit } from '../compliance/specCheck';
 import { normalize } from '../compliance/text';
 import { downloadRegulationExcel } from '../utils/excelGenerator';
 
@@ -184,7 +185,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                     <th className="py-2 px-3 w-24">No.</th>
                     <th className="py-2 px-3">Standard</th>
                     <th className="py-2 px-3">Additive clauses</th>
-                    <th className="py-2 px-3">Compositional requirements</th>
+                    <th className="py-2 px-3">Numeric limits (checked against a specification)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -205,7 +206,17 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                           </div>
                         ))}
                       </td>
-                      <td className="py-2 px-3 text-slate-600 whitespace-pre-line">{s.requirements.slice(0, 8).join('\n') || '—'}</td>
+                      <td className="py-2 px-3 text-slate-600">
+                        {s.limits.length === 0 && <span className="text-slate-400">None read</span>}
+                        {s.limits.slice(0, 40).map((l, i) => (
+                          <div key={i} title={`${l.text} (p. ${l.page})`}>
+                            {l.variant && (i === 0 || s.limits[i - 1].variant !== l.variant) && <div className="font-semibold text-slate-800 mt-1">{l.variant}</div>}
+                            {describeLimit(l)}
+                          </div>
+                        ))}
+                        {s.limits.length > 40 && <div className="text-slate-400">… {s.limits.length - 40} more</div>}
+                        {s.otherRequirements.length > 0 && <div className="text-amber-700 mt-1">{s.otherRequirements.length} more rows to check by hand</div>}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

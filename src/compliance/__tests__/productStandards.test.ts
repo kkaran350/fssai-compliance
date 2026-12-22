@@ -74,7 +74,7 @@ describe('engine checks against the product standard', () => {
     expect(yellow.checks.find((c) => c.rule === 'product-standard')?.message).toMatch(/2\.3\.28 .* bars added colour: "It may contain caramel but shall not contain any other added colour/);
     expect(by(/benzoate/i).checks.some((c) => c.rule === 'product-standard')).toBe(false);
     expect(r.productChecks.find((c) => c.rule === 'product-standard')).toMatchObject({ status: 'pass' });
-    expect(r.productChecks.find((c) => c.rule === 'product-standard-composition')?.message).toMatch(/Not less than 8\.0 percent/);
+    expect(r.productChecks.find((c) => c.rule === 'spec-limit')?.message).toMatch(/Chilli Sauce sets 2 limits: Total Soluble Solids \(Salt free basis\) \(m\/m\) min 8%/);
   });
 
   it('fails a colour in a spice blend', () => {

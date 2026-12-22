@@ -68,9 +68,19 @@ For each formulation line the engine:
        preservatives and artificial sweeteners are fixed INS lists. In a standard that covers several
        products (frozen vegetables, nuts and raisins, food grains, malted foods), the clause may apply
        to only one of them, so the additive is sent for review instead;
-     - the standard's compositional requirements ("Total soluble solids ... Not less than 25.0
-       percent") are listed for review: they need an analysis or a specification. Lines from tables lose
-       their column headings, so read them with the standard;
+     - the **product specification** (one parameter per line: "Moisture: max 12.5 %", "TSS (salt free
+       basis) 26 %", "Acid insoluble ash NMT 0.5 %"; `specCheck.ts`) is checked against the standard's
+       numeric limits (1,068 limits in 145 standards, read from the requirement rows and tables):
+       - parameters are matched by canonical name (TSS = total soluble solids; acid insoluble ash = ash
+         insoluble in dilute HCl; HMF = hydroxymethylfurfural);
+       - a dry-basis limit is compared after converting with the spec's moisture (value × 100 / (100 −
+         moisture)); a salt-free TSS is TSS − salt. Without the moisture or salt the row is "Needs review";
+       - a spec value may be exact, a bound ("max", "NMT", "≤") or a range; a spec maximum does not prove
+         a standard minimum (review), and a range that may cross the limit is review, not fail;
+       - where a standard has limits for several products (cardamom whole / seeds / powder, colostrum /
+         colostrum powder, atta / protein-rich atta), the product name picks the set, or the report asks;
+       - limits the spec does not give are listed for review, and so are requirement rows that were not
+         read as numbers (rows with one value per product column, descriptive limits);
      - with no standard set, up to three are suggested from the product name (titles, and products named
        inside a standard, such as "Biscuit" in 2.4.15 Bakery products). A product with no standard is a
        non-specified food.
@@ -92,9 +102,9 @@ words, an equally good second match, unverified reference data).
 | `src/compliance/data/additive-schedules.json` | The four Annexure 3 additive lists and the 10.05.2022 order. Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/ins-list.json` | FSSAI INS list (555 additives). Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/appendix-a.json` | GMP Table (184 rows) and its Annex (90 excluded categories), Annexure-1 groups (23), Rule 127 colours (28). Do not edit by hand | `npm run build:additives` |
-| `src/compliance/data/food-additive-tables.json` | Appendix A, Ver. 3: the food category system (270 categories), Tables 1–15 (3,444 provisions), "no additives" categories, remarks, and the Notes (330). Do not edit by hand | `npm run build:food-tables` |
+| `src/compliance/data/food-additive-tables.json` | Appendix A, Ver. 3: the food category system (271 categories), Tables 1–15 (3,444 provisions), "no additives" categories, remarks, and the Notes (330). Do not edit by hand | `npm run build:food-tables` |
 | `data/fssai/fps-compendium/*.pdf` | FSS (FPS&FA) Regulations, Chapter 1 and Chapter 2 (food product standards), FSSAI compendium, versions of 2023–2025 (2.11 missing, see below) | Downloaded from fssai.gov.in |
-| `src/compliance/data/product-standards.json` | Chapter 2: 270 standards with title, page, compositional requirement lines, additive clauses and the opening text. Do not edit by hand | `npm run build:standards` |
+| `src/compliance/data/product-standards.json` | Chapter 2: 270 standards with title, page, numeric limits (parameter, min/max, unit, basis, product variant), requirement rows not read as numbers, additive clauses and the opening text. Do not edit by hand | `npm run build:standards` |
 | `src/compliance/additives.ts` | List choice, matching, synonyms, group membership, INS for common excipients | Regulatory team |
 
 After changing the workbook, rebuild and commit the generated JSON:
@@ -128,6 +138,12 @@ splits each chapter at its sub-regulation headings (2.3.27, joining headings tha
 ones), and the meat and fish chapters at their numbered products. FSSAI's link for chapter 2.11 (Other food products and
 ingredients: baking powder, catechu, gelatin, silver leaf, pan masala, cocoa and carob powders) returns 404, so 2.11 comes from the
 older consolidated text (`fss-fpsfa-regulations-2011.pdf`, 2016) and the report says so; replace it when FSSAI fixes the link.
+Limits are read from each requirement row by column position (the parameter on the left may wrap; the limit is "Not more than 13.0
+percent by weight", or a number under a "Limit" heading with "Max."/"minimum" in the parameter), from tables whose columns are
+parameters (2.3.28 chilli sauce: TSS and acidity), and from sentences ("The total soluble solid content, in the case of jams shall not
+be less than 65 percent"). Rows with one value per product column, amended-out ("[Omitted]") values and fragments are left out and
+listed for checking by hand. A sample of 40 limits read against the printed rows was correct in 36; the database browser shows every
+limit with its printed row on hover.
 
 `annexure3.txt`, `ins-list.txt`, `gmp-table.txt` and `annex1-groups.txt` are the `pdftotext -layout` text of the relevant pages. After
 changing them, run `npm run build:additives`; it checks the row counts and numbering. The "Download parsed database" button exports
@@ -169,6 +185,8 @@ every entry with the original text next to the machine reading, for checking.
 - **Policies to confirm** (`engine.ts`): an amount below the permitted minimum is "Needs review"
   (`BELOW_MIN_STATUS`); for mixed targets such as "Adults (Men & Women)" the %RDA must be within
   range for both men and women.
+- **Specification limits**: about one in ten limits may be read imperfectly (a sub-row such as "Bleached" under moisture
+  taken as its own parameter). Check the limits of your own products in the database browser before relying on a pass.
 - **Product standards**: the colour and preservative clauses were read by pattern from the text (all 56 are listed in the
   database browser under "Product standards" with their wording); check that none is missed for your products. Chapter 2.11 is
   from the 2016 text.

@@ -29,6 +29,8 @@ export interface ProductDetails {
   servingsPerDay?: number;
   /** Product standard of FSS (FPS&FA) Regulations, Chapter 2, e.g. "2.3.27" (general foods). */
   productStandard?: string;
+  /** Product specification, one parameter per line, e.g. "Moisture: max 12.5 %". */
+  specification?: string;
 }
 
 export interface IngredientValidationItem {

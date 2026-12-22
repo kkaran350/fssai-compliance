@@ -328,7 +328,7 @@ export function evaluateFormulation(
     const typed = (product.productStandard ?? '').trim();
     const standard = typed ? findStandard(typed) : null;
     if (standard) {
-      const found = standardChecks(standard, additives);
+      const found = standardChecks(standard, additives, product.productName, product.specification ?? '');
       productChecks.push(...found.productChecks);
       for (const [i, check] of found.additiveChecks) {
         additives[i].checks.push(check);

@@ -63,6 +63,16 @@ def categories_from_part_one():
             cats.append(cur)
         elif cur is not None and not re.match(r'^\s*\(?[a-z]\)', line):
             cur['name'] += ' ' + line.strip()
+    # Two categories printed on one line: "11.4 Other sugars and syrups 11.5 Honey".
+    split = []
+    for c in cats:
+        m = re.search(r'\s(\d{1,2}\.\d{1,2}(?:\.\d{1,2}){0,3})\s+([A-Z][a-z].*)$', c['name'])
+        if m and not re.search(r'categor', c['name'][max(0, m.start() - 30):m.start()], re.I):
+            split.append({'no': c['no'], 'name': c['name'][:m.start()]})
+            split.append({'no': m.group(1), 'name': m.group(2)})
+        else:
+            split.append(c)
+    cats = split
     for c in cats:
         c['name'] = clean(c['name']).rstrip(']').strip()
     return cats

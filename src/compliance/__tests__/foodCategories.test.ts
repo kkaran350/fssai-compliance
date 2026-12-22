@@ -21,8 +21,9 @@ describe('Appendix A food category tables (data)', () => {
   const row = (cat: string, name: string) => rows(cat).find((r) => r.name === name);
 
   it('has the whole category system (Part I) and every table', () => {
-    expect(FOOD_CATEGORIES.length).toBe(270);
-    expect(new Set(FOOD_CATEGORIES.map((c) => c.no)).size).toBe(270);
+    expect(FOOD_CATEGORIES.length).toBe(271);
+    expect(new Set(FOOD_CATEGORIES.map((c) => c.no)).size).toBe(271);
+    expect(FOOD_CATEGORIES.find((c) => c.no === "11.5")?.name).toBe("Honey"); // printed on one line with 11.4 in Part I
     for (const t of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15]) {
       expect(FOOD_CATEGORIES.some((c) => c.no === `${t}.0`)).toBe(true);
     }

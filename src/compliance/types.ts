@@ -213,6 +213,8 @@ export interface ProductContext {
    * than 13.x. When empty, one is suggested from the product name.
    */
   productStandard?: string;
+  /** Product specification, one parameter per line ("Moisture: max 12.5 %"), checked against the standard's limits. */
+  specification?: string;
 }
 
 export interface ComplianceReport {

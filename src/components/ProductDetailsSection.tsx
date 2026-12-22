@@ -4,6 +4,7 @@ import { ProductDetails } from '../types';
 import { servingsPerDayFromText } from '../compliance/formulationParser';
 import { FOOD_CATEGORIES, categoryProvisions } from '../compliance/foodCategories';
 import { PRODUCT_STANDARDS, findStandard, suggestStandards } from '../compliance/productStandards';
+import { applicable, canonicalParam, chooseVariant, parseSpecification } from '../compliance/specCheck';
 
 interface ProductDetailsSectionProps {
   productDetails: ProductDetails;
@@ -51,6 +52,19 @@ function standardHint(value: string, productName: string, categoryNo: string): s
   return suggested.length
     ? `From the product name: ${suggested.map((s) => `${s.no} ${s.title}`).join('; ')}`
     : 'Leave empty if the food has no standard in Chapter 2 (non-specified food).';
+}
+
+/** What the specification box will be checked against. */
+function specHint(standardNo: string, productName: string, spec: string): string {
+  const s = findStandard(standardNo);
+  if (!s) return 'Set the product standard to check the specification against its limits.';
+  if (!s.limits.length) return `No numeric limits were read from ${s.no}; check its requirements by hand.`;
+  const { variants, chosen } = chooseVariant(s.limits, productName, s.title);
+  if (chosen === null) return `${s.no} has limits for several products (${variants.slice(0, 4).join('; ')}${variants.length > 4 ? '; …' : ''}): name the product as one of them.`;
+  const limits = applicable(s.limits, chosen);
+  const keys = new Set(parseSpecification(spec).map((v) => v.key));
+  const matched = limits.filter((l) => keys.has(canonicalParam(l.parameter))).length;
+  return `${limits.length} limits${chosen ? ` for ${chosen}` : ''}${spec.trim() ? `; ${matched} matched by the specification` : ''}: ${limits.slice(0, 6).map((l) => l.parameter.replace(/,.*$/, '')).join(', ')}${limits.length > 6 ? ', …' : ''}`;
 }
 
 const TARGET_GROUPS = [
@@ -185,6 +199,26 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             {standardHint(productDetails.productStandard ?? '', productDetails.productName, productDetails.categoryNo)}
           </span>
         </div>
+
+        {!/^13\.[3-6]\b/.test(productDetails.categoryNo.trim()) && (
+          <div className="md:col-span-2 lg:col-span-3">
+            <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
+              <Scale className="w-3.5 h-3.5 text-amber-600" />
+              <span>Product Specification (one parameter per line)</span>
+            </label>
+            <textarea
+              value={productDetails.specification ?? ''}
+              onChange={(e) => handleChange('specification', e.target.value)}
+              rows={4}
+              placeholder={'e.g.\nMoisture: max 12.5 %\nTotal soluble solids (salt free basis): 26 %\nAcidity as acetic acid: 1.1 %\nAcid insoluble ash (dry basis): NMT 0.5 %'}
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
+              data-testid="spec-input"
+            />
+            <span className="text-[10px] text-slate-400 mt-0.5 block" data-testid="spec-hint">
+              {specHint(productDetails.productStandard ?? '', productDetails.productName, productDetails.specification ?? '')}
+            </span>
+          </div>
+        )}
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
