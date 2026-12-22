@@ -207,4 +207,47 @@ describe('additive checks', () => {
     const r = evaluateFormulation(parseFormulation('Active Ingredients:\n- Glucosamine Hydrochloride - 250 mg'), { ...base, categoryNo: '13.3' });
     expect(r.productChecks.find((c) => c.rule === 'format')?.status).toBe('fail');
   });
+
+  // Cases found in real SOIs.
+  describe('real SOI cases', () => {
+    const powder = { productFormat: 'Powder', servingSize: '10 g' };
+
+    it('sends a Schedule IV prebiotic written as an additive to the ingredient table (PHGG is not guar gum)', () => {
+      const a = additive('Partially Hydrolyzed Guar Gum (PHGG)', powder);
+      expect(a.insNo).toBeNull();
+      expect(a.listing).toBeNull();
+      expect(a.status).toBe('review');
+      expect(a.checks[0].message).toMatch(/ingredient, not an additive: Schedule IV, S\. No 14/);
+      // Plain guar gum stays an additive.
+      expect(additive('Guar gum', powder).insNo).toBe('412');
+    });
+
+    it('keeps sugar alcohols as additives although Schedule IV lists them too', () => {
+      const s = additive('Sorbitol - 5 mg', powder);
+      expect(s.insNo).toBe('420(i)');
+      expect(s.listing?.list.id).toBe('GMP-TABLE');
+    });
+
+    it('permits named vegetable oils under tablet-list S.No. 73', () => {
+      const a = additive('Soybean Oil - 100 mg', { productFormat: 'Softgel Capsule (1000 mg)' });
+      expect(a.listing?.row.sNo).toBe(73);
+      expect(a.displayName).toBe('Soybean Oil (Vegetable oils)');
+      expect(a.status).toBe('pass');
+      // Hydrogenated oil has its own row with a 1% limit.
+      expect(additive('Hydrogenated soybean oil - 5 mg', { productFormat: 'Softgel Capsule (1000 mg)' }).listing?.row.sNo).toBe(30);
+    });
+
+    it('gives the INS number of an additive listed only in a secondary list', () => {
+      const a = additive('Beeswax - 10 mg', { productFormat: 'Softgel Capsule (1000 mg)' });
+      expect(a.insNo).toBe('901');
+      expect(a.status).toBe('review');
+    });
+
+    it('points flavourings to reg. 3.1.10 instead of asking for prior approval', () => {
+      const a = additive('Natural Flavouring Substances (Lemon)', powder);
+      expect(a.status).toBe('review');
+      expect(a.checks.find((c) => c.rule === 'additive-list')?.message).toMatch(/reg\. 3\.1\.10/);
+      expect(a.checks.some((c) => /prior approval/.test(c.message))).toBe(false);
+    });
+  });
 });

@@ -135,6 +135,10 @@ npm run dev        # http://localhost:3000 ; GEMINI_API_KEY in .env.local is onl
 npm test           # compliance engine tests
 ```
 
+## Validation against real SOIs
+
+Seven real SOIs were checked line by line: see [docs/soi-validation.md](docs/soi-validation.md). It found 8 engine bugs, all fixed with tests, and about 20 errors in the manufacturers' own SOIs.
+
 ## Deploy to Google Cloud Run
 
 The app is one stateless container: a Node.js server that serves the web page and the API, with

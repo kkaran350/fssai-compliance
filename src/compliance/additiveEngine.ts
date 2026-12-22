@@ -17,12 +17,15 @@ import {
   matchInList,
   parseAdditiveLevel,
 } from './additives';
-import { normalize } from './text';
+import { CONFIDENT_SCORE, matchItem } from './matcher';
+import { containsPhrase, normalize } from './text';
 import { AdditiveAssessment, CheckResult, CheckStatus, FormulationItem, ProductContext } from './types';
 import { convertMass, findQuantities, fmt, isMass } from './units';
 
 const RANK: Record<CheckStatus, number> = { pass: 0, review: 1, fail: 2 };
 const worstOf = (s: CheckStatus[]) => s.reduce<CheckStatus>((w, x) => (RANK[x] > RANK[w] ? x : w), 'pass');
+
+const FLAVOUR_WORDS = ['flavour', 'flavours', 'flavor', 'flavors', 'flavouring', 'flavourings', 'flavoring', 'flavorings', 'flavouring substances', 'flavoring substances'];
 
 const ANNEXURE_INS_SOURCE = 'FSSAI additive list (Annexure 3)';
 const GMP_TABLE_INS_SOURCE = 'GMP Table (FSS (FPS&FA) Regulations, Appendix A, Ver. 3, 2025)';
@@ -127,6 +130,33 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   const checks: CheckResult[] = [];
   const reference = findAdditive(text);
 
+  // An ingredient written in the additive table, e.g. "Partially hydrolysed guar gum" (a Schedule IV
+  // prebiotic, not guar gum INS 412). Probiotics and prebiotics are ingredients, never additives.
+  // Sugar alcohols are both (sorbitol: Schedule IV S.No. 12 and INS 420), so only redirect when the
+  // ingredient name is more specific than any additive listing it matches.
+  const asIngredient = matchItem(item).best;
+  const additiveStrength = Math.max(0, ...ADDITIVE_LISTS.map((l) => matchInList(text, l)?.strength ?? 0));
+  if (
+    asIngredient &&
+    asIngredient.score >= CONFIDENT_SCORE &&
+    asIngredient.entry.schedule.startsWith('IV') &&
+    asIngredient.matchedAlias.length > additiveStrength
+  ) {
+    const message = `This is an ingredient, not an additive: ${asIngredient.entry.citation} (${asIngredient.entry.name}). Move it to the ingredient table.`;
+    return {
+      item,
+      displayName: item.name,
+      listing: null,
+      reference: null,
+      insNo: null,
+      insSource: null,
+      permittedLevel: null,
+      actualLevel: null,
+      checks: [{ rule: 'additive-list', status: 'review', message }],
+      status: 'review',
+    };
+  }
+
   const matchAll = (ls: typeof lists.primary) => ls.map((l) => matchInList(text, l)).filter((m): m is ListMatch => !!m);
   const primary = matchAll(lists.primary);
   // A colour word that names no Rule 127 colour (e.g. "Allura red") is not a listing: review, with no citation.
@@ -135,6 +165,7 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   const alsoListed = best ? primary.filter((m) => m !== best && m.strength === best.strength) : [];
 
   let actualLevel: string | null = null;
+  let secondaryBest: ListMatch | null = null;
   if (!best && unlistedColour) {
     checks.push({ rule: 'additive-list', status: 'review', message: 'Colour not found in the Rule 127 list (Drugs and Cosmetics Rules, 1945), which tablet-list S.No. 52 refers to; confirm it is permitted, or name the colour.' });
   } else if (best) {
@@ -154,8 +185,16 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
       lv.check.message += ` Also listed at GMP in ${alsoListed.map((m) => citeRow(m.list, m.row)).join('; ')}; confirm which limit applies.`;
     }
     checks.push(lv.check);
+  } else if (FLAVOUR_WORDS.some((w) => containsPhrase(text, w))) {
+    checks.push({
+      rule: 'additive-list',
+      status: 'review',
+      message:
+        'Flavouring agents are governed by FSS (FPS&FA) Regulations, 2011, reg. 3.1.10, not by the additive lists. State the type (natural, nature-identical or artificial), check it is not one of the flavours prohibited by reg. 3.1.10(4), and declare it on the label.',
+    });
   } else {
     const secondary = matchAll(lists.secondary);
+    secondaryBest = secondary.reduce<ListMatch | null>((b, m) => (!b || m.strength > b.strength ? m : b), null);
     const otherFormat = !lists.secondary.length && lists.dosageFormat === false ? matchAll(ADDITIVE_LISTS.filter((l) => l.id === 'FORMAT')) : [];
     if (secondary.length) {
       checks.push({
@@ -190,6 +229,10 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   } else if (reference?.insNo) {
     insNo = reference.insNo;
     insSource = insSourceFor(reference.insNo);
+  } else if (secondaryBest?.row.insNo || secondaryBest?.member) {
+    // Not permitted for this product by these lists, but the list that names it gives its INS number.
+    insNo = secondaryBest.row.insNo ?? secondaryBest.member!.insNo;
+    insSource = secondaryBest.row.insNo ? (secondaryBest.list.id === 'GMP-TABLE' ? GMP_TABLE_INS_SOURCE : ANNEXURE_INS_SOURCE) : GROUP_INS_SOURCE;
   } else if (!reference) {
     const byName = insFromName(text);
     if (byName) {
@@ -217,8 +260,10 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   const asWritten = item.name.replace(/\(?\s*\b(?:INS|E)\s*-?\s*\d{3,4}[^)]*\)?/gi, '').replace(/\s+/g, ' ').trim();
   const colourName = best?.via.startsWith('Rule 127: ') ? best.via.slice(10) : null;
   const citation = best ? `${citeRow(best.list, best.row)}${colourName ? `; Rule 127, Drugs and Cosmetics Rules 1945: ${colourName}` : ''}` : null;
+  const genericRow = best && /^vegetable oils$/i.test(best.row.name) && normalize(asWritten) !== 'vegetable oils';
   const baseName =
-    reference?.name ?? (best?.member ? asWritten || best.member.name : colourName ?? (best && best.via !== 'colour' ? best.row.name : item.name));
+    reference?.name ??
+    (genericRow ? `${asWritten} (${best!.row.name})` : best?.member ? asWritten || best.member.name : colourName ?? (best && best.via !== 'colour' ? best.row.name : item.name));
   return {
     item,
     displayName: groupName && normalize(groupName) !== normalize(baseName) ? `${baseName} (${groupName})` : baseName,

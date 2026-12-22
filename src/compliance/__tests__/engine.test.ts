@@ -187,3 +187,35 @@ Excipients:
     expect(r.additives[0].status).toBe('review');
   });
 });
+
+describe('real SOI cases', () => {
+  const powder = { productFormat: 'Powder', servingSize: '10 g' };
+
+  it('reads wheat dextrin as resistant dextrin, not wheat bran', () => {
+    expect(one('Wheat Dextrin Fiber - 8.5 g', powder).match?.entry.id).toBe('IV-Prebiotics:16');
+  });
+
+  it('reads a 99% caffeine as caffeine, not the coffee plant', () => {
+    const a = one('Coffee Arabica (Natural Caffeine 99%) - 150 mg', powder);
+    expect(a.match?.entry.id).toBe('III-A:6');
+    // A low-purity marker does not override the plant.
+    expect(one('Green Coffee Bean Extract (Chlorogenic acids 45%) - 200 mg', powder).match?.entry.id).not.toBe('III-A:6');
+  });
+
+  it('does not read sodium hyaluronate as a sodium source', () => {
+    const a = one('Sodium Hyaluronate - 30 mg');
+    expect(a.match?.entry.id).toBe('III-B:91');
+    expect(a.status).toBe('pass');
+  });
+
+  it('matches collagen peptide to the hydrolysed collagen entry', () => {
+    expect(one('Collagen Peptide Type 1 - 40 mg').match?.entry.id).toBe('III-B:53');
+  });
+
+  it('flags beta-alanine below its 4-6 g range', () => {
+    const a = one('Beta Alanine - 3.2 g', powder);
+    expect(a.status).toBe('review');
+    expect(a.checks.some((c) => /below the permitted minimum/.test(c.message))).toBe(true);
+  });
+});
+

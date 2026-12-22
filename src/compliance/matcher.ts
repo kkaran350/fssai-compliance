@@ -34,6 +34,12 @@ function subspeciesConflict(query: string, entry: RegulationEntry): boolean {
   return false;
 }
 
+/** "Natural Caffeine 99%", "Curcumin 95 %": a bracket that gives a purity of 90% or more. */
+function isPurityQualifier(q: string): boolean {
+  const m = q.match(/(\d{2,3}(?:\.\d+)?)\s*%/);
+  return !!m && Number(m[1]) >= 90 && Number(m[1]) <= 100;
+}
+
 function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEntry): MatchCandidate | null {
   if (subspeciesConflict(fullText, entry)) return null;
   // "Elemental Iron (as Ferrous Ascorbate)": for a Schedule I vitamin/mineral the form is what
@@ -86,6 +92,9 @@ function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEn
   // "Curcuminoids 95% (Curcuma longa extract)" is curcuminoids first, turmeric second.
   const mainName = item.name.replace(/\([^)]*\)/g, ' ');
   if (matchedAlias && containsPhrase(mainName, matchedAlias)) best += 0.03;
+  // "Coffee arabica (Natural Caffeine 99%)": a bracket that names a substance at 90% purity or more
+  // says what the material is, so that substance outranks the source plant.
+  if (matchedAlias && item.qualifiers.some((q) => isPurityQualifier(q) && containsPhrase(q, matchedAlias))) best += 0.1;
 
   // Prefer an entry that has a limit for the material basis stated on the line (extract vs powder).
   if (item.materialBasis && entry.limits.some((l) => l.kind === 'range' && l.basis === item.materialBasis)) {
@@ -117,7 +126,10 @@ export function matchItem(item: FormulationItem, db: RegulationDatabase = REGULA
   const nutrient = canonicalNutrient(item.name);
   const bestIsSameNutrient =
     best && best.entry.schedule === 'I' && canonicalNutrient(best.entry.nutrient) === nutrient;
-  if (nutrient && !bestIsSameNutrient) {
+  // "Sodium hyaluronate" names sodium, but it is listed whole (Schedule III); it is not a sodium source.
+  const listedWhole =
+    best && best.entry.schedule !== 'I' && best.score >= CONFIDENT_SCORE && nutrient && containsPhrase(best.matchedAlias, nutrient);
+  if (nutrient && !bestIsSameNutrient && !listedWhole) {
     const forms = db.entries.filter(
       (e) => e.schedule === 'I' && e.nutrient && canonicalNutrient(e.nutrient) === nutrient && e.group !== 'Amino Acids and other nutrients',
     );

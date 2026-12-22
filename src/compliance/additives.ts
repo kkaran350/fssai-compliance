@@ -145,6 +145,9 @@ const ROW_SYNONYMS: Record<string, string[]> = {
   'polydimethylsiloxane': ['dimethicone', 'dimethylpolysiloxane'],
   'shellac bleached': ['shellac', 'pharmaceutical glaze'],
   'beeswax': ['bees wax', 'white beeswax', 'yellow beeswax'],
+  // Tablet-list S.No. 73 "Vegetable oils": named vegetable oils that have no row of their own.
+  'vegetable oils': ['vegetable oil', 'soybean oil', 'soyabean oil', 'soya bean oil', 'soya oil', 'soy oil', 'sesame oil', 'olive oil', 'rice bran oil', 'coconut oil', 'palm oil', 'palmolein', 'mustard oil', 'rapeseed oil', 'canola oil', 'cottonseed oil', 'groundnut oil', 'flaxseed oil', 'linseed oil'],
+  'hydrogenated vegetable oil': ['hydrogenated soybean oil', 'hydrogenated soyabean oil', 'hydrogenated soya oil', 'hydrogenated palm oil', 'hydrogenated cottonseed oil', 'hydrogenated rapeseed oil'],
   'carnauba wax': ['carnauba'],
   'steviol glycosides': ['stevia extract', 'stevioside', 'rebaudioside a', 'stevia'],
   'sucralose trichloro galactosucrose': ['trichlorogalactosucrose'],
