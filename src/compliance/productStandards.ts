@@ -12,7 +12,9 @@
  *  - the standard's compositional requirements ("Total soluble solids ... Not less than 25.0 percent"),
  *    which need an analysis or specification, so they are listed for review.
  */
+import correctionsJson from './data/standard-corrections.json';
 import standardsJson from './data/product-standards.json';
+import { ReviewStatus, StandardCorrections, applyCorrections, assignIds } from './standardCorrections';
 import { specChecks } from './specCheck';
 import { AdditiveAssessment, CheckResult } from './types';
 
@@ -29,6 +31,10 @@ export interface StandardLimit {
   variant?: string;
   /** The row as printed. */
   text: string;
+  /** Stable ID, from what was read (see standardCorrections.ts). */
+  id: string;
+  /** The regulatory team's review, if any. */
+  review?: ReviewStatus;
 }
 
 export type RestrictionKind = 'no-colour' | 'no-preservative' | 'no-sweetener' | 'additives';
@@ -49,7 +55,7 @@ export interface ProductStandard {
   limits: StandardLimit[];
   /** Requirement rows with a limit that could not be read as a number. */
   otherRequirements: string[];
-  restrictions: { kind: RestrictionKind; quote: string; allows?: string[] }[];
+  restrictions: { kind: RestrictionKind; quote: string; allows?: string[]; id: string; review?: ReviewStatus }[];
   /** Length of the full text; long standards cover several products. */
   length: number;
   /** The opening of the standard (its definition). */
@@ -61,11 +67,19 @@ interface StandardsData {
   chapters: { no: string; title: string }[];
   standards: ProductStandard[];
 }
-const DATA = standardsJson as StandardsData;
+const DATA = standardsJson as unknown as StandardsData;
+assignIds(DATA.standards);
 
 export const PRODUCT_STANDARD_SOURCE = DATA.source;
 export const PRODUCT_STANDARD_CHAPTERS = DATA.chapters;
-export const PRODUCT_STANDARDS: ProductStandard[] = DATA.standards;
+/** The standards as read from the PDFs, before the team's corrections. */
+export const EXTRACTED_STANDARDS: ProductStandard[] = DATA.standards;
+export const STANDARD_CORRECTIONS = correctionsJson as unknown as StandardCorrections;
+const APPLIED = applyCorrections(EXTRACTED_STANDARDS, STANDARD_CORRECTIONS);
+/** Corrections whose limit or clause is no longer in the extracted data; a test keeps this empty. */
+export const ORPHAN_CORRECTIONS = APPLIED.orphans;
+/** The standards the engine uses: as read, with the team's corrections applied. */
+export const PRODUCT_STANDARDS: ProductStandard[] = APPLIED.standards;
 
 /** A standard longer than this covers several products, so a clause in it may apply to only one. */
 const BROAD = 8000;
@@ -176,11 +190,16 @@ export function standardChecks(s: ProductStandard, additives: AdditiveAssessment
   const broad = s.length > BROAD;
   for (const kind of ['no-colour', 'no-preservative', 'no-sweetener'] as const) {
     const clauses = s.restrictions.filter((r) => r.kind === kind);
+    const disputed = clauses.find((c) => c.review?.state === 'disputed');
     if (!clauses.length) continue;
     const quote = clauses[0].quote;
     const allows = clauses.flatMap((c) => c.allows ?? []);
     additives.forEach((a, i) => {
       if (!additiveClasses(a).has(KIND_CLASS[kind]) || allowed(a, allows)) return;
+      if (disputed) {
+        additiveChecks.set(i, { rule: 'product-standard', status: 'review', message: `Standard ${s.no} bars ${KIND_LABEL[kind]} ("${quote}"), but the regulatory team marked this reading as possibly wrong${disputed.review?.comment ? `: ${disputed.review.comment}` : ''}.` });
+        return;
+      }
       const message = broad
         ? `Standard ${s.no} bars ${KIND_LABEL[kind]} for some of the products it covers: "${quote}" Check whether this applies to the product.`
         : `Standard ${s.no} ${s.title} bars ${KIND_LABEL[kind]}: "${quote}"`;

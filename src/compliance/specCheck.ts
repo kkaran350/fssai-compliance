@@ -218,6 +218,18 @@ function onBasis(v: SpecValue, l: StandardLimit, spec: SpecValue[]): { lo?: numb
   return { problem: `the limit is on a ${want || 'as-is'} basis and the spec value on a ${have || 'as-is'} basis` };
 }
 
+/** Adds the regulatory team's review of the limit: a limit marked possibly wrong sends the row for review. */
+function withReview(c: CheckResult, l: StandardLimit): CheckResult {
+  const r = l.review;
+  if (!r) return c;
+  const who = r.checkedBy ? ` by ${r.checkedBy}` : '';
+  if (r.state === 'disputed') {
+    return { ...c, status: 'review', message: `${c.message} The regulatory team marked this limit as possibly misread${who}${r.comment ? `: ${r.comment}` : ''}; confirm against the standard.` };
+  }
+  const what = r.state === 'checked' ? 'Limit checked' : r.state === 'corrected' ? 'Limit corrected' : 'Limit added';
+  return { ...c, message: `${c.message} ${what}${who} (${r.date}).` };
+}
+
 function compare(v: SpecValue, l: StandardLimit, spec: SpecValue[], where: string): CheckResult {
   const head = `${l.parameter}: spec ${describeSpec(v)} against ${describeLimit(l).slice(l.parameter.length + 1)} (${where})`;
   if (l.unit && v.unit && v.unit !== l.unit) {
@@ -284,7 +296,7 @@ export function specChecks(s: ProductStandard, productName: string, specText: st
       continue;
     }
     used.add(v);
-    out.push(compare(v, l, spec, cite(l)));
+    out.push(withReview(compare(v, l, spec, cite(l)), l));
   }
   if (missing.length) {
     out.push({ rule: 'spec-limit', status: 'review', message: `Not in the specification (standard ${s.no}${label}): ${missing.map(describeLimit).join(' · ')}.` });

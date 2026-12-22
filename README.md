@@ -105,6 +105,7 @@ words, an equally good second match, unverified reference data).
 | `src/compliance/data/food-additive-tables.json` | Appendix A, Ver. 3: the food category system (271 categories), Tables 1–15 (3,444 provisions), "no additives" categories, remarks, and the Notes (330). Do not edit by hand | `npm run build:food-tables` |
 | `data/fssai/fps-compendium/*.pdf` | FSS (FPS&FA) Regulations, Chapter 1 and Chapter 2 (food product standards), FSSAI compendium, versions of 2023–2025 (2.11 missing, see below) | Downloaded from fssai.gov.in |
 | `src/compliance/data/product-standards.json` | Chapter 2: 270 standards with title, page, numeric limits (parameter, min/max, unit, basis, product variant), requirement rows not read as numbers, additive clauses and the opening text. Do not edit by hand | `npm run build:standards` |
+| `src/compliance/data/standard-corrections.json` | The regulatory team's corrections to the product-standard data (checked, corrected, disputed, removed and added limits; clauses). Do not edit by hand | `npm run import:corrections` |
 | `src/compliance/additives.ts` | List choice, matching, synonyms, group membership, INS for common excipients | Regulatory team |
 
 After changing the workbook, rebuild and commit the generated JSON:
@@ -189,6 +190,16 @@ every entry with the original text next to the machine reading, for checking.
   taken as its own parameter). Check the limits of your own products before relying on a pass: "Download limits for checking
   (.xlsx)" in the database browser's Product standards view (or `npm run export:limits -- out.xlsx`) gives every limit as read
   next to the row as printed, with its page, the rows to check by hand and the additive clauses, and columns to mark each one.
+- **Applying the team's corrections**: `npm run import:corrections -- marked.xlsx` (add `--dry-run` to only see what would change)
+  reads the marked workbook and records the result in `src/compliance/data/standard-corrections.json`, which is applied on top of
+  the extracted data each time it is loaded (re-running the extractor keeps it). Only marks and cell values are acted on, never
+  free text: Y = checked (reports say "Limit checked by …"); N with changed cells = corrected; N with nothing changed = marked
+  possibly wrong (comparisons with that limit become "Needs review", with the comment); Delete = removed; a new row without ID =
+  a limit added by the team. Changed cells without a mark are applied with a warning, and rows with errors (a value that is not a
+  number, an unknown unit, an ID from an older export) are listed and left out. For additive clauses, N sends barred additives
+  for review instead of failing them. Every limit and clause has a stable ID made from what was read, so a file can be exported,
+  marked, imported and exported again; a test fails if a recorded correction no longer matches the data (after an extractor
+  change), so it is not lost silently. Review the printed summary, run `npm test`, then commit the corrections file.
 - **Product standards**: the colour and preservative clauses were read by pattern from the text (all 56 are listed in the
   database browser under "Product standards" with their wording); check that none is missed for your products. Chapter 2.11 is
   from the 2016 text.
