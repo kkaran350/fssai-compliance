@@ -1,0 +1,110 @@
+/**
+ * Workbook of the product-standard data, for the regulatory team to check against the regulation text:
+ * every numeric limit as the engine reads it, next to the row as printed, with columns to mark it.
+ * Used by the database browser's download button and by `npm run export:limits`.
+ */
+import * as XLSX from 'xlsx';
+import { PRODUCT_STANDARDS, PRODUCT_STANDARD_SOURCE, ProductStandard, citeStandard } from '../compliance/productStandards';
+import { canonicalParam } from '../compliance/specCheck';
+
+export const LIMITS_WORKBOOK_NAME = 'FSSAI product standard limits (for checking).xlsx';
+
+const REVIEW_COLUMNS = { 'Checked by': '', 'Correct? (Y/N)': '', 'Correct reading / comment': '' };
+
+function sheet(rows: Record<string, unknown>[], widths: number[]): XLSX.WorkSheet {
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = widths.map((wch) => ({ wch }));
+  if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
+  return ws;
+}
+
+const basisLabel = (b: string) => (b === 'dry' ? 'Dry basis' : b === 'salt-free' ? 'Salt-free basis' : 'As is');
+const sourceLabel = (s: ProductStandard) => (s.source.includes('fps-compendium') ? `Compendium ch. ${s.chapter}${s.version ? `, ${s.version}` : ''}` : 'Consolidated text 2016 (ch. 2.11)');
+
+export function buildLimitsWorkbook(standards: ProductStandard[] = PRODUCT_STANDARDS): XLSX.WorkBook {
+  const limits = standards.flatMap((s) =>
+    s.limits.map((l) => ({
+      Standard: s.no,
+      'Standard title': s.title,
+      'Product (variant)': l.variant ?? '(the product of the title)',
+      'Parameter as read': l.parameter,
+      'Matched to spec lines named': canonicalParam(l.parameter),
+      Min: l.min ?? '',
+      Max: l.max ?? '',
+      Unit: l.unit || '(none)',
+      Basis: basisLabel(l.basis),
+      Page: l.page,
+      Source: sourceLabel(s),
+      'Row as printed': l.text,
+      ...REVIEW_COLUMNS,
+    })),
+  );
+  const byHand = standards.flatMap((s) =>
+    s.otherRequirements.map((r) => ({
+      Standard: s.no,
+      'Standard title': s.title,
+      'Starts on page': s.page,
+      Source: sourceLabel(s),
+      'Row as printed': r,
+      ...REVIEW_COLUMNS,
+    })),
+  );
+  const clauses = standards.flatMap((s) =>
+    s.restrictions
+      .filter((r) => r.kind !== 'additives')
+      .map((r) => ({
+        Standard: s.no,
+        'Standard title': s.title,
+        Clause: r.kind === 'no-colour' ? 'No added colour' : r.kind === 'no-preservative' ? 'No preservative' : 'No artificial sweetener',
+        'Still allowed': (r.allows ?? []).join(', '),
+        'Applied as': s.length > 8000 ? 'Review (standard covers several products)' : 'Fail',
+        'Sentence as printed': r.quote,
+        Source: sourceLabel(s),
+        ...REVIEW_COLUMNS,
+      })),
+  );
+  const summary = standards.map((s) => ({
+    Standard: s.no,
+    Title: s.title,
+    Chapter: s.chapter,
+    Page: s.page,
+    Source: sourceLabel(s),
+    'Numeric limits': s.limits.length,
+    'Products with own limits': [...new Set(s.limits.map((l) => l.variant).filter(Boolean))].join('; '),
+    'Rows to check by hand': s.otherRequirements.length,
+    'Additive clauses': [...new Set(s.restrictions.map((r) => r.kind))].join(', '),
+    Citation: citeStandard(s),
+  }));
+
+  const readMe = [
+    ['FSSAI product standard limits: data for checking'],
+    [],
+    ['What this is', 'The numeric limits, additive clauses and other requirements that the compliance tool reads from FSS (Food Products Standards and Food Additives) Regulations, 2011, Chapter 2 (food product standards), and uses to check product specifications.'],
+    ['Source', `${PRODUCT_STANDARD_SOURCE.document}. Chapter PDFs in ${PRODUCT_STANDARD_SOURCE.files}. Chapter 2.11 is from the 2016 consolidated text because FSSAI's compendium link for it is broken.`],
+    ['Generated', new Date().toISOString().slice(0, 10)],
+    [],
+    ['Sheet', 'Rows', 'What to check'],
+    ['Limits', limits.length, 'Each limit as read (parameter, min, max, unit, basis, product variant) next to the row as printed. Check the numbers, the min/max direction, the unit, the basis and the product it is assigned to, against the PDF page given.'],
+    ['Check by hand', byHand.length, 'Requirement rows the tool could not read as a number (one value per product column, descriptive limits). The tool lists these for manual checking; nothing is checked automatically.'],
+    ['Additive clauses', clauses.length, 'Sentences that bar added colour or preservatives. "Applied as" says whether an additive of that class fails, or is sent for review because the standard covers several products.'],
+    ['Standards', summary.length, 'One row per standard, with counts.'],
+    [],
+    ['How to mark', '', 'Fill "Checked by", "Correct? (Y/N)" and, where wrong, "Correct reading / comment". Send the file back and the corrections can be applied to the extraction script.'],
+    ['Column "Matched to spec lines named"', '', 'The canonical name used to match specification lines. A spec line is compared with this limit when its parameter reduces to the same name (e.g. "TSS" and "Total soluble solids" both reduce to "total soluble solids").'],
+    ['Basis', '', 'Dry basis: the tool converts a spec value with the spec moisture (value × 100 / (100 − moisture)). Salt-free basis: TSS minus salt. As is: compared directly.'],
+  ];
+  const rm = XLSX.utils.aoa_to_sheet(readMe);
+  rm['!cols'] = [{ wch: 34 }, { wch: 12 }, { wch: 120 }];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, rm, 'Read me');
+  XLSX.utils.book_append_sheet(wb, sheet(limits, [10, 36, 30, 44, 26, 8, 8, 9, 14, 6, 30, 70, 14, 14, 36]), 'Limits');
+  XLSX.utils.book_append_sheet(wb, sheet(byHand, [10, 36, 8, 30, 90, 14, 14, 36]), 'Check by hand');
+  XLSX.utils.book_append_sheet(wb, sheet(clauses, [10, 36, 22, 16, 30, 80, 30, 14, 14, 36]), 'Additive clauses');
+  XLSX.utils.book_append_sheet(wb, sheet(summary, [10, 44, 8, 6, 30, 10, 50, 10, 30, 80]), 'Standards');
+  return wb;
+}
+
+export function downloadStandardLimitsExcel() {
+  XLSX.writeFile(buildLimitsWorkbook(), LIMITS_WORKBOOK_NAME);
+}

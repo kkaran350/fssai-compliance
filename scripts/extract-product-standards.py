@@ -91,6 +91,7 @@ def key(no):
 
 def title_of(rest):
     t = re.sub(r'[\[\]“”"]', '', rest).strip()
+    t = re.sub(r'(?<=\s)\d{1,3}(?=[a-z])', '', t)  # an amendment number set against a word: "Interesterified 26vegetable"
     t = re.split(r'\s+means\b|\s+shall\b|\s*[:]\s|\s*\.\s*[-–]\s*|\s*[-–]\s*\(1\)|\s*\.-|\s+refers\s+to\b|\s+is\s+the\b|\s+is\s+(?:obtained|a|an|prepared|made|derived)\b', t)[0]
     return t.strip(' .:-–').strip()[:120]
 

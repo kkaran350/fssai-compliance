@@ -14,7 +14,8 @@
     "build:regulations": "tsx scripts/build-regulations.ts",
     "build:additives": "tsx scripts/build-additive-schedules.ts",
     "build:food-tables": "python3 scripts/extract-appendix-a-tables.py",
-    "build:standards": "python3 scripts/extract-product-standards.py"
+    "build:standards": "python3 scripts/extract-product-standards.py",
+    "export:limits": "tsx scripts/export-standard-limits.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

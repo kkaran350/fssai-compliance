@@ -186,7 +186,9 @@ every entry with the original text next to the machine reading, for checking.
   (`BELOW_MIN_STATUS`); for mixed targets such as "Adults (Men & Women)" the %RDA must be within
   range for both men and women.
 - **Specification limits**: about one in ten limits may be read imperfectly (a sub-row such as "Bleached" under moisture
-  taken as its own parameter). Check the limits of your own products in the database browser before relying on a pass.
+  taken as its own parameter). Check the limits of your own products before relying on a pass: "Download limits for checking
+  (.xlsx)" in the database browser's Product standards view (or `npm run export:limits -- out.xlsx`) gives every limit as read
+  next to the row as printed, with its page, the rows to check by hand and the additive clauses, and columns to mark each one.
 - **Product standards**: the colour and preservative clauses were read by pattern from the text (all 56 are listed in the
   database browser under "Product standards" with their wording); check that none is missed for your products. Chapter 2.11 is
   from the 2016 text.

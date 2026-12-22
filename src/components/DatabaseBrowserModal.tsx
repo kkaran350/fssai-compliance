@@ -6,6 +6,7 @@ import { PRODUCT_STANDARDS, citeStandard } from '../compliance/productStandards'
 import { describeLimit } from '../compliance/specCheck';
 import { normalize } from '../compliance/text';
 import { downloadRegulationExcel } from '../utils/excelGenerator';
+import { downloadStandardLimitsExcel } from '../utils/standardsExcel';
 
 interface DatabaseBrowserModalProps {
   isOpen: boolean;
@@ -176,8 +177,19 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
           )}
           {view === 'Standards' ? (
             <>
-              <div className="text-xs text-slate-500 font-medium px-1">
-                {standards.length} of {PRODUCT_STANDARDS.length} standards. Chapter 2.11 is from the 2016 consolidated text (its compendium link is broken).
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div className="text-xs text-slate-500 font-medium">
+                  {standards.length} of {PRODUCT_STANDARDS.length} standards. Chapter 2.11 is from the 2016 consolidated text (its compendium link is broken).
+                </div>
+                <button
+                  onClick={downloadStandardLimitsExcel}
+                  data-testid="limits-download"
+                  className="flex items-center space-x-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium rounded-lg transition"
+                  title="Every limit as read, next to the row as printed, with columns to mark it checked"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Download limits for checking (.xlsx)</span>
+                </button>
               </div>
               <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden" data-testid="standards-table">
                 <thead>
