@@ -109,7 +109,9 @@ describe('which list applies', () => {
     expect(applicableAdditiveLists('13.5', 'Ready-to-drink').primary.map((l) => l.id)).toEqual(['FSDU', 'GMP-TABLE', 'GMP-ORDER']);
     expect(applicableAdditiveLists('13.4', 'Powder').primary.map((l) => l.id)).toEqual(['FSMP', 'GMP-ORDER']);
     expect(applicableAdditiveLists('13.4', 'Powder').secondary.map((l) => l.id)).toEqual(['GMP-TABLE']);
-    expect(applicableAdditiveLists('14.0', 'Capsule').primary).toEqual([]);
+    expect(applicableAdditiveLists('99.1', 'Capsule').primary).toEqual([]);
+    expect(applicableAdditiveLists('99.1', 'Capsule').productClass).toBe('unknown');
+    expect(applicableAdditiveLists('14.0', 'Bottle').productClass).toBe('GENERAL');
   });
 });
 

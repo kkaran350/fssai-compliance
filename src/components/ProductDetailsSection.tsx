@@ -2,20 +2,39 @@ import React from 'react';
 import { Package, Tag, Users, Activity, Layers, Scale } from 'lucide-react';
 import { ProductDetails } from '../types';
 import { servingsPerDayFromText } from '../compliance/formulationParser';
+import { FOOD_CATEGORIES, categoryProvisions } from '../compliance/foodCategories';
 
 interface ProductDetailsSectionProps {
   productDetails: ProductDetails;
   onChange: (updated: ProductDetails) => void;
 }
 
-// Food category numbers used by the FSS (Nutra) Regulations, 2022 (FSS (FPS&FA) Appendix A numbering).
-// The category decides which FSSAI additive list applies.
-const CATEGORY_OPTIONS = [
+// Food category numbers of FSS (FPS&FA) Regulations, Appendix A. The category decides which
+// additive list applies: 13.3-13.6 use the FSS (Nutra) Regulations, 2022; the others use the
+// category tables of Appendix A (Tables 1-15) and the GMP Table.
+const NUTRA_OPTIONS = [
   { value: '13.6', label: '13.6 - Food supplements: Health Supplements, Nutraceuticals, Prebiotic & Probiotic food' },
   { value: '13.5', label: '13.5 - Dietetic foods: Food for Special Dietary Use (FSDU)' },
   { value: '13.3', label: '13.3 - Dietetic foods for special medical purposes (FSMP)' },
   { value: '13.4', label: '13.4 - Dietetic formulae for slimming and weight reduction (FSMP)' },
 ];
+const CATEGORY_OPTIONS = [
+  ...NUTRA_OPTIONS,
+  ...FOOD_CATEGORIES.filter((c) => !c.no.startsWith('13.')).map((c) => ({ value: c.no, label: `${c.no} - ${c.name}` })),
+];
+
+/** What the typed category number means for the additive checks. */
+function categoryHint(value: string): string {
+  const v = value.trim();
+  if (!v) return '13.6 HS / Nutra / Pre-Probiotics · 13.5 FSDU · 13.3, 13.4 FSMP · other numbers: Appendix A food categories';
+  if (/^13\.[3-6]\b/.test(v)) return '13.6 HS / Nutra / Pre-Probiotics · 13.5 FSDU · 13.3, 13.4 FSMP';
+  const c = categoryProvisions(v);
+  if (!c) return 'Not a food category number of Appendix A, FSS (FPS&FA) Regulations.';
+  if (c.no.startsWith('13')) return `${c.no} ${c.name}: not covered by the Nutra additive lists; use 13.3-13.6.`;
+  return c.noAdditivesPermitted
+    ? `${c.no} ${c.name}: no additives permitted (Appendix A, Table ${c.no.split('.')[0]}).`
+    : `${c.no} ${c.name}: additives from Appendix A, Table ${c.no.split('.')[0]} (${c.list.rows.length} provisions incl. parent categories).`;
+}
 
 const TARGET_GROUPS = [
   'Adults (Men & Women)',
@@ -108,7 +127,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
               list="category-options"
               value={productDetails.categoryNo}
               onChange={(e) => handleChange('categoryNo', e.target.value)}
-              placeholder="e.g. 13.6 or 13.2"
+              placeholder="e.g. 13.6 or 14.1.4.1"
               className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
             />
             <datalist id="category-options">
@@ -119,8 +138,8 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
               ))}
             </datalist>
           </div>
-          <span className="text-[10px] text-slate-400 mt-0.5 block">
-            13.6 HS / Nutra / Pre-Probiotics · 13.5 FSDU · 13.3, 13.4 FSMP
+          <span className="text-[10px] text-slate-400 mt-0.5 block" data-testid="category-hint">
+            {categoryHint(productDetails.categoryNo)}
           </span>
         </div>
 

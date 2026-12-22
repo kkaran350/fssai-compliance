@@ -320,7 +320,13 @@ export function evaluateFormulation(
     productChecks.push({ rule: 'rda-reference', status: 'review', message: 'Some RDA values used are not yet verified against the ICMR-NIN 2020 report, so those %RDA results need review.' });
   }
   if (additiveLists.productClass === 'unknown') {
-    productChecks.push({ rule: 'additive-schedule', status: 'review', message: `${additiveLists.basis} Use 13.6 (health supplements, nutraceuticals, pre/probiotics), 13.5 (FSDU) or 13.3/13.4 (FSMP).` });
+    productChecks.push({ rule: 'additive-schedule', status: 'review', message: `${additiveLists.basis} Use a category number from Appendix A, e.g. 13.6 (health supplements, nutraceuticals, pre/probiotics), 13.5 (FSDU), 13.3/13.4 (FSMP), or a general food category such as 14.1.4 (water-based flavoured drinks).` });
+  } else if (additiveLists.productClass === 'GENERAL') {
+    productChecks.push({ rule: 'additive-schedule', status: 'pass', message: additiveLists.basis });
+    for (const r of additiveLists.remarks ?? []) productChecks.push({ rule: 'additive-schedule', status: 'review', message: `Appendix A remark for this category: ${r}` });
+    if (ingredients.length) {
+      productChecks.push({ rule: 'nutra-scope', status: 'review', message: 'The ingredient rows were checked against the Schedules of the FSS (Nutra) Regulations, 2022, which apply to categories 13.3–13.6 only. For this category check the ingredients against its product standard in FSS (FPS&FA) Regulations, 2011.' });
+    }
   } else if (additiveLists.dosageFormat === null && additives.length) {
     productChecks.push({ rule: 'additive-schedule', status: 'review', message: 'Product format not set, so it is unclear whether the tablet/capsule/syrup additive list applies.' });
   }
@@ -330,7 +336,7 @@ export function evaluateFormulation(
   if (additiveLists.dosageFormat && ingredients.some((a) => a.match?.entry.schedule === 'IV-Probiotics')) {
     productChecks.push({ rule: 'format', status: 'review', message: 'Probiotic food in tablet/capsule/pill/liquid-drop format needs prior approval of the Food Authority (FSS (Nutra) Regulations, 2022, probiotic delivery formats).' });
   }
-  if (ingredients.length === 0) {
+  if (ingredients.length === 0 && additiveLists.productClass !== 'GENERAL') {
     productChecks.push({ rule: 'ingredients', status: 'fail', message: 'No active ingredients found in the formulation.' });
   }
 

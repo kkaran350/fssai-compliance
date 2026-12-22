@@ -634,7 +634,11 @@ export function checkSoi(soi: DeclaredSoi, db: RegulationDatabase = REGULATION_D
   };
   const notes = [...soi.notes];
   if (context.categoryNo && !/^13\.[3-6]\b/.test(context.categoryNo)) {
-    notes.push(`Category ${context.categoryNo} is outside 13.3–13.6, the categories of the Nutra Regulations this tool covers. The rows were still checked against the Nutra schedules and additive lists.`);
+    notes.push(
+      byName.additiveRules.basis.startsWith('Additives permitted for food category') || byName.additiveRules.basis.startsWith('No additives are permitted')
+        ? `Category ${context.categoryNo} is a general food category: the additives were checked against its table in Appendix A of FSS (FPS&FA) Regulations; the ingredient rows against the Nutra schedules, which govern 13.3–13.6 only.`
+        : `Category ${context.categoryNo} is outside 13.3–13.6, the categories of the Nutra Regulations, and not a food category of Appendix A. The rows were still checked against the Nutra schedules and additive lists.`,
+    );
   }
   return { product: soi.product, context, productFindings, rows: out, notes, summary, engineReport: byName };
 }

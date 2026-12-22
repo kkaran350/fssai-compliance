@@ -17,6 +17,7 @@
 import schedulesJson from './data/additive-schedules.json';
 import insJson from './data/ins-list.json';
 import appendixJson from './data/appendix-a.json';
+import { CategoryRow, categoryProvisions, citeCategoryRow } from './foodCategories';
 import { containsPhrase, normalize } from './text';
 import { AdditiveList, AdditiveListRow, AdditiveReference, InsEntry } from './types';
 
@@ -237,6 +238,7 @@ const INS_SYNONYMS: Record<string, string[]> = {
   '341(i)': ['monocalcium phosphate'],
   '341(ii)': ['dicalcium phosphate', 'dibasic calcium phosphate'],
   '341(iii)': ['tricalcium phosphate', 'tribasic calcium phosphate'],
+  '129': ['allura red', 'allura red ac'],
   '339(i)': ['monosodium phosphate'],
   '339(ii)': ['disodium phosphate'],
   '339(iii)': ['trisodium phosphate'],
@@ -359,7 +361,8 @@ export function insFromName(text: string): string | null {
 
 // ---- Which lists apply ---------------------------------------------------------------------
 
-export type ProductClass = 'HS' | 'FSDU' | 'FSMP' | 'unknown';
+/** HS, FSDU, FSMP: the Nutra Regulations (13.6, 13.5, 13.3/13.4). GENERAL: any other Appendix A category. */
+export type ProductClass = 'HS' | 'FSDU' | 'FSMP' | 'GENERAL' | 'unknown';
 
 /** Product class from the food category number used in the FSS (Nutra) Regulations, 2022. */
 export function productClassForCategory(categoryNo: string): ProductClass {
@@ -385,6 +388,18 @@ export interface ApplicableLists {
   basis: string;
   productClass: ProductClass;
   dosageFormat: boolean | null;
+  /** Set when the category permits no additives at all: the reason, with the citation. */
+  noAdditives?: string;
+  /** Remarks printed for the category in Appendix A ("No colours permitted in iced tea ..."). */
+  remarks?: string[];
+}
+
+/** How a list is named in messages. */
+export function listLabel(l: AdditiveList): string {
+  if (l.id === 'FCAT') return `Appendix A Table ${l.title.match(/Table (\d+)/)?.[1] ?? ''} for this category`;
+  if (l.id === 'GMP-TABLE') return 'the GMP Table';
+  if (l.id === 'GMP-ORDER') return 'the 10.05.2022 GMP order';
+  return `the ${l.id} list`;
 }
 
 export function applicableAdditiveLists(categoryNo: string, productFormat: string): ApplicableLists {
@@ -398,11 +413,35 @@ export function applicableAdditiveLists(categoryNo: string, productFormat: strin
   // The GMP Table applies unless the category (or a parent of it) is in the Annex to the GMP Table.
   const gmpTableApplies = !GMP_TABLE_EXCLUDED_CATEGORIES.some((c) => cat === c || cat.startsWith(`${c}.`));
 
+  const general = productClass === 'unknown' && !/^13(\.|$)/.test(cat) ? categoryProvisions(cat) : null;
+  if (general) {
+    const table = general.no.split('.')[0];
+    const where = `food category ${general.no} (${general.name}), FSS (FPS&FA) Regulations, 2011, Appendix A, Table ${table}`;
+    if (general.noAdditivesPermitted) {
+      return {
+        primary: [],
+        secondary: [],
+        basis: `No additives are permitted in ${where}.`,
+        productClass: 'GENERAL',
+        dosageFormat,
+        noAdditives: `Appendix A, Table ${table} says "No additives permitted" for food category ${general.no} (${general.name}).`,
+        remarks: general.remarks,
+      };
+    }
+    return {
+      primary: [general.list, ...(gmpTableApplies ? [gmpTable] : [])],
+      secondary: [],
+      basis: `Additives permitted for ${where}, including those of its parent categories (the category system is hierarchical, Appendix A, I(a))${gmpTableApplies ? ', and the GMP Table (the category is not in its Annex)' : '; the GMP Table does not apply (the category is in the Annex to the GMP Table)'}.`,
+      productClass: 'GENERAL',
+      dosageFormat,
+      remarks: general.remarks,
+    };
+  }
   if (productClass === 'unknown') {
     return {
       primary: [],
       secondary: [listById('HS'), listById('FSDU'), listById('FSMP'), format, gmpOrder, gmpTable],
-      basis: `Category "${categoryNo || '(not set)'}" is not 13.3, 13.4, 13.5 or 13.6, so no FSSAI Nutra additive list can be chosen.`,
+      basis: `Category "${categoryNo || '(not set)'}" is not a food category of Appendix A (FSS (FPS&FA) Regulations) or is 13.x other than 13.3, 13.4, 13.5 or 13.6, so no additive list can be chosen.`,
       productClass,
       dosageFormat,
     };
@@ -523,6 +562,8 @@ export function parseAdditiveLevel(text: string): AdditiveLevel {
   if (/^GMP\b/i.test(t)) return { kind: 'gmp', text: t };
   let m = t.match(/^([\d,.]+)\s*mg\s*\/\s*kg$/i);
   if (m) return { kind: 'mg/kg', max: num(m[1]), text: t };
+  m = t.match(/^([\d,.]+)\s*g\s*\/\s*kg$/i);
+  if (m) return { kind: 'mg/kg', max: num(m[1]) * 1000, text: t };
   m = t.match(/^([\d.]+)\s*(?:-|to)\s*([\d.]+)\s*%$/i);
   if (m) return { kind: 'percent', min: num(m[1]), max: num(m[2]), text: t };
   m = t.match(/^([\d.]+)\s*%$/);
@@ -560,5 +601,6 @@ export function citeRow(list: AdditiveList, row: AdditiveListRow): string {
   if (list.id === 'GMP-ORDER') return `FSSAI Order 10.05.2022, para 2(i), item ${row.sNo} (GMP)`;
   if (list.id === 'GMP-TABLE') return `FSS (FPS&FA) Regs 2011, Appendix A (Ver. 3, 01.08.2025), GMP Table: ${row.name}${row.insNo ? `, INS ${row.insNo}` : ''} (GMP)`;
   if (list.id === 'RULE-127') return `Rule 127, Drugs and Cosmetics Rules 1945: ${row.name}`;
+  if (list.id === 'FCAT') return citeCategoryRow(row as CategoryRow);
   return `${SHORT_LIST_NAME[list.id] ?? list.title}, S.No. ${row.sNo} (FSSAI Direction 29.03.2022)`;
 }

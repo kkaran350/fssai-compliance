@@ -44,6 +44,20 @@ For each formulation line the engine:
      sum of declared quantities is used as a lower bound, which can only pass or send to review;
    - takes the INS number from the list row or group, else from Appendix A, Ver. 3 (current Codex
      numbering such as 470(iii), 322(i)), else from the 2005 FSSAI INS list.
+   - **Any other food category** (dairy, fats, confectionery, bakery, beverages, ...): the additives are
+     checked against that category's table in Appendix A, Ver. 3 (Tables 1–15, 3,444 provisions) and the
+     GMP Table, unless the category is in the Annex to the GMP Table (`foodCategories.ts`). The category
+     system is hierarchical (Appendix A, I(a)), so 14.1.4.1 also gets the rows of 14.1.4, 14.1 and 14.0;
+     a category's own row wins over its parent's. "No additives permitted" categories (e.g. 14.1.1.1
+     natural mineral water) fail every additive and stop the inheritance. Group rows (PHOSPHATES,
+     SORBATES, ...) expand through Annexure-1; note numbers are shown with their text, and a note
+     saying "only" sends the row for review. Where a level is expressed "as phosphorus", "as benzoic
+     acid" and so on, an excess is review, not fail (the compound's own weight overstates use). A unit
+     weight in kg or a volume is read from the product format; a volume is taken at 1 g/ml as an
+     estimate. An additive the category does not list is sent for review with the categories that do
+     permit it, in case the category number is wrong. For these products the ingredient rows are still
+     matched against the Nutra schedules, which only govern 13.3–13.6, so a product-level note says
+     to check them against the product's standard instead.
 5. **Reports** pass / needs review / fail with the reason for every row. The score is the share of
    rows that pass every check.
 
@@ -62,6 +76,7 @@ words, an equally good second match, unverified reference data).
 | `src/compliance/data/additive-schedules.json` | The four Annexure 3 additive lists and the 10.05.2022 order. Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/ins-list.json` | FSSAI INS list (555 additives). Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/appendix-a.json` | GMP Table (184 rows) and its Annex (90 excluded categories), Annexure-1 groups (23), Rule 127 colours (28). Do not edit by hand | `npm run build:additives` |
+| `src/compliance/data/food-additive-tables.json` | Appendix A, Ver. 3: the food category system (270 categories), Tables 1–15 (3,444 provisions), "no additives" categories, remarks, and the Notes (330). Do not edit by hand | `npm run build:food-tables` |
 | `src/compliance/additives.ts` | List choice, matching, synonyms, group membership, INS for common excipients | Regulatory team |
 
 After changing the workbook, rebuild and commit the generated JSON:
@@ -82,6 +97,13 @@ The additive data comes from these FSSAI documents (copies in `data/fssai/`):
 | FSS (FPS&FA) Regulations, 2011 ([pdf](https://fssai.gov.in/docs/food-law/regulations/Food_Additives_Regulations.pdf)) | INS list (Appendix A, Codex list of 23.11.2005) |
 | FSS (FPS&FA) Regulations, Appendix A, Version 3, 01.08.2025 ([pdf](https://fssai.gov.in/docs/food-law/regulations/compendium/food-products-standards/Appendix%20A(4).pdf), from FSSAI's compendium page) | GMP Table and its Annex (`gmp-table.txt`), Annexure-1 additive groups (`annex1-groups.txt`) |
 | Drugs and Cosmetics Rules, 1945, Rule 127 (Indian Kanoon printout, `dc-rules-1945-rule-127-indiankanoon.pdf`) | Colours for tablet-list S.No. 52; transcribed by hand in the build script. A secondary source: check against the Gazette text |
+
+The food category tables are read straight from the Appendix A PDF by `scripts/extract-appendix-a-tables.py` (needs `pip install
+pdfplumber` and `pdftotext`). It reads cells from the table borders, so wrapped text stays in its column, and repairs what the PDF
+layout breaks: rows drawn without a border between them, levels and rows split by a page break, words split by wrapping
+("POLYSORBA TES"), misspelt group names ("PHOPHATES"), amendment markers ("52[700 mg/kg]"; "[Omitted]" rows are dropped). It reports
+rows and words it could not place (none in Ver. 3). Every provision's level, INS number and name was checked against the text of its
+page; run it again when FSSAI publishes a new version, and review the diff (one provision per line).
 
 `annexure3.txt`, `ins-list.txt`, `gmp-table.txt` and `annex1-groups.txt` are the `pdftotext -layout` text of the relevant pages. After
 changing them, run `npm run build:additives`; it checks the row counts and numbering. The "Download parsed database" button exports

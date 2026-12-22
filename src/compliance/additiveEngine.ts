@@ -14,9 +14,11 @@ import {
   insFromName,
   insInText,
   isCurrentIns,
+  listLabel,
   matchInList,
   parseAdditiveLevel,
 } from './additives';
+import { categoriesPermitting } from './foodCategories';
 import { CONFIDENT_SCORE, matchItem } from './matcher';
 import { containsPhrase, normalize } from './text';
 import { AdditiveAssessment, CheckResult, CheckStatus, FormulationItem, ProductContext } from './types';
@@ -32,6 +34,8 @@ const GMP_TABLE_INS_SOURCE = 'GMP Table (FSS (FPS&FA) Regulations, Appendix A, V
 const GROUP_INS_SOURCE = 'additive groups (FSS (FPS&FA) Regulations, Appendix A, Ver. 3, Annexure-1)';
 const CURRENT_INS_SOURCE = 'FSS (FPS&FA) Regulations, Appendix A, Ver. 3 (2025)';
 const FSSAI_INS_SOURCE = 'FSSAI INS list (FSS (FPS&FA) Regulations, 2011, Appendix A)';
+const CATEGORY_INS_SOURCE = 'food category table (FSS (FPS&FA) Regulations, Appendix A, Ver. 3, 2025)';
+const rowInsSource = (id: string) => (id === 'GMP-TABLE' ? GMP_TABLE_INS_SOURCE : id === 'FCAT' ? CATEGORY_INS_SOURCE : ANNEXURE_INS_SOURCE);
 const insSourceFor = (insNo: string) => (isCurrentIns(insNo) ? CURRENT_INS_SOURCE : FSSAI_INS_SOURCE);
 
 export interface UnitWeight {
@@ -54,6 +58,16 @@ export function unitWeight(product: ProductContext, items: FormulationItem[]): U
       const mg = convertMass(q.value, q.unit, 'mg')!;
       if (mg > 0) return { mg, basis: `${fmt(q.value)} ${q.unit} from "${field.trim()}"`, exact: true };
     }
+    const kg = (field || '').match(/(\d+(?:\.\d+)?)\s*kg\b/i);
+    if (kg && parseFloat(kg[1]) > 0) return { mg: parseFloat(kg[1]) * 1e6, basis: `${kg[1]} kg from "${field.trim()}"`, exact: true };
+  }
+  // A volume (beverages): read as grams at 1 g/ml, which is only approximate.
+  for (const field of [product.productFormat, product.servingSize]) {
+    const v = (field || '').match(/(\d+(?:\.\d+)?)\s*(ml|l|litres?|liters?)\b/i);
+    if (v && parseFloat(v[1]) > 0) {
+      const ml = parseFloat(v[1]) * (/^ml$/i.test(v[2]) ? 1 : 1000);
+      return { mg: ml * 1000, basis: `${v[1]} ${v[2]} from "${field.trim()}", taken as ${fmt(ml)} g (1 g/ml)`, exact: false };
+    }
   }
   let total = 0;
   for (const i of items) {
@@ -74,7 +88,9 @@ function levelCheck(m: ListMatch, item: FormulationItem, unit: UnitWeight | null
   const where =
     m.list.id === 'GMP-TABLE'
       ? 'the GMP Table of FSS (FPS&FA), Appendix A'
-      : `${m.list.id === 'GMP-ORDER' ? 'the 10.05.2022 order' : 'Annexure 3'} (S.No. ${m.row.sNo})`;
+      : m.list.id === 'FCAT'
+        ? `Appendix A, ${citeRow(m.list, m.row).split('(Ver. 3, 01.08.2025), ')[1]}`
+        : `${m.list.id === 'GMP-ORDER' ? 'the 10.05.2022 order' : 'Annexure 3'} (S.No. ${m.row.sNo})`;
   if (level.kind === 'gmp') {
     return { check: { rule: 'additive-level', status: 'pass', message: `Permitted at GMP level under ${where}.` }, actual: null };
   }
@@ -109,7 +125,9 @@ function levelCheck(m: ListMatch, item: FormulationItem, unit: UnitWeight | null
     return {
       check: unit.exact
         ? { rule: 'additive-level', status: 'fail', message: `${actualText} is above the maximum ${formatAdditiveLevel(level)} (${basis}).` }
-        : { rule: 'additive-level', status: 'review', message: `${actualText} may be above the maximum ${formatAdditiveLevel(level)}: the ${basis} is a lower bound. Add the unit weight to the product format.` },
+        : unit.basis.includes('g/ml')
+          ? { rule: 'additive-level', status: 'review', message: `${actualText} may be above the maximum ${formatAdditiveLevel(level)}: the ${basis} is an estimate. Add the net weight to the product format, e.g. "Bottle (520 g)".` }
+          : { rule: 'additive-level', status: 'review', message: `${actualText} may be above the maximum ${formatAdditiveLevel(level)}: the ${basis} is a lower bound. Add the unit weight to the product format.` },
       actual: actualText,
     };
   }
@@ -129,6 +147,21 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   const text = [item.name, ...item.qualifiers].join(' ');
   const checks: CheckResult[] = [];
   const reference = findAdditive(text);
+
+  if (lists.noAdditives) {
+    return {
+      item,
+      displayName: reference?.name ?? item.name,
+      listing: null,
+      reference,
+      insNo: reference?.insNo ?? insInText(text),
+      insSource: null,
+      permittedLevel: null,
+      actualLevel: null,
+      checks: [{ rule: 'additive-list', status: 'fail', message: `${lists.noAdditives} Remove it, or check the food category.` }],
+      status: 'fail',
+    };
+  }
 
   // An ingredient written in the additive table, e.g. "Partially hydrolysed guar gum" (a Schedule IV
   // prebiotic, not guar gum INS 412). Probiotics and prebiotics are ingredients, never additives.
@@ -179,6 +212,13 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
     }
     const lv = levelCheck(best, item, unit);
     actualLevel = lv.actual;
+    // Levels "as phosphorus", "as benzoic acid", ... (Appendix A notes): the compound's own weight
+    // overstates use, so an excess is only a reason to recalculate.
+    const expressedAs = best.row.note?.match(/Note \w+: As (?!added|a result|the|served)([^.;]+?)\./i);
+    if (lv.check.status === 'fail' && expressedAs) {
+      lv.check.status = 'review';
+      lv.check.message += ` The maximum is expressed as ${expressedAs[1]}: recalculate the amount as ${expressedAs[1]} before deciding.`;
+    }
     // Listed at GMP somewhere else that also applies (e.g. croscarmellose sodium in the 10.05.2022 order).
     if (lv.check.status === 'fail' && alsoListed.some((m) => parseAdditiveLevel(m.row.maxLevel).kind === 'gmp')) {
       lv.check.status = 'review';
@@ -195,20 +235,25 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   } else {
     const secondary = matchAll(lists.secondary);
     secondaryBest = secondary.reduce<ListMatch | null>((b, m) => (!b || m.strength > b.strength ? m : b), null);
-    const otherFormat = !lists.secondary.length && lists.dosageFormat === false ? matchAll(ADDITIVE_LISTS.filter((l) => l.id === 'FORMAT')) : [];
+    const otherFormat = !lists.secondary.length && lists.dosageFormat === false && lists.productClass !== 'GENERAL' ? matchAll(ADDITIVE_LISTS.filter((l) => l.id === 'FORMAT')) : [];
     if (secondary.length) {
       checks.push({
         rule: 'additive-list',
         status: 'review',
-        message: `Not in ${lists.primary.length ? lists.primary.map((l) => l.id).join(' / ') + ' lists' : 'a list chosen for this product'}; listed in ${secondary.map((m) => citeRow(m.list, m.row)).join('; ')}. Confirm it applies to this product.`,
+        message: `Not in ${lists.primary.length ? lists.primary.map(listLabel).join(' or ') : 'a list chosen for this product'}; listed in ${secondary.map((m) => citeRow(m.list, m.row)).join('; ')}. Confirm it applies to this product.`,
       });
     } else if (otherFormat.length) {
       checks.push({ rule: 'additive-list', status: 'review', message: `Listed only for tablets, capsules and syrups (${citeRow(otherFormat[0].list, otherFormat[0].row)}); not in the category list or the GMP Table for this format. It needs prior approval (reg. 4(4)(d)) unless another provision permits it.` });
     } else {
+      const ins = insInText(text) ?? reference?.insNo ?? insFromName(text);
+      const elsewhere = lists.productClass === 'GENERAL' && ins ? categoriesPermitting(ins) : [];
+      const hint = elsewhere.length
+        ? ` Appendix A permits it in ${elsewhere.length} other categor${elsewhere.length === 1 ? 'y' : 'ies'}, e.g. ${elsewhere.slice(0, 6).join(', ')}: check the category number.`
+        : '';
       checks.push({
         rule: 'additive-list',
         status: 'review',
-        message: `Not in ${lists.primary.length ? lists.primary.map((l) => l.id).join(' / ') + ' lists' : 'a list chosen for this product'}${lists.secondary.length ? ` or ${lists.secondary.map((l) => l.id).join(' / ')}` : ''}. Check the name; if it is right, the additive needs prior approval (reg. 4(4)(d)).`,
+        message: `Not in ${lists.primary.length ? lists.primary.map(listLabel).join(' or ') : 'a list chosen for this product'}${lists.secondary.length ? ` or ${lists.secondary.map(listLabel).join(', ')}` : ''}. Check the name; if it is right, ${lists.productClass === 'GENERAL' ? 'it is not permitted in this food category unless a product standard or another provision of FSS (FPS&FA) permits it' : 'the additive needs prior approval (reg. 4(4)(d))'}.${hint}`,
       });
     }
   }
@@ -219,7 +264,7 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   const written = insInText(text);
   if (best?.row.insNo) {
     insNo = best.row.insNo;
-    insSource = best.list.id === 'GMP-TABLE' ? GMP_TABLE_INS_SOURCE : ANNEXURE_INS_SOURCE;
+    insSource = rowInsSource(best.list.id);
   } else if (best?.member) {
     insNo = best.member.insNo;
     insSource = best.list.id === 'FORMAT' ? FSSAI_INS_SOURCE : GROUP_INS_SOURCE;
@@ -232,7 +277,7 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   } else if (secondaryBest?.row.insNo || secondaryBest?.member) {
     // Not permitted for this product by these lists, but the list that names it gives its INS number.
     insNo = secondaryBest.row.insNo ?? secondaryBest.member!.insNo;
-    insSource = secondaryBest.row.insNo ? (secondaryBest.list.id === 'GMP-TABLE' ? GMP_TABLE_INS_SOURCE : ANNEXURE_INS_SOURCE) : GROUP_INS_SOURCE;
+    insSource = secondaryBest.row.insNo ? rowInsSource(secondaryBest.list.id) : GROUP_INS_SOURCE;
   } else if (!reference) {
     const byName = insFromName(text);
     if (byName) {

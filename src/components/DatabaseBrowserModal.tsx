@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { X, Search, Database, FileSpreadsheet, Plus, Filter, AlertTriangle } from 'lucide-react';
-import { ADDITIVE_LISTS, ADDITIVE_SOURCES, REGULATION_DB, RegulationDatabase, ScheduleCode } from '../compliance';
+import { ADDITIVE_LISTS, ADDITIVE_SOURCES, AdditiveList, REGULATION_DB, RegulationDatabase, ScheduleCode } from '../compliance';
+import { CategoryRow, FOOD_CATEGORIES, categoryProvisions } from '../compliance/foodCategories';
 import { normalize } from '../compliance/text';
 import { downloadRegulationExcel } from '../utils/excelGenerator';
 
@@ -42,6 +43,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [view, setView] = useState<ScheduleCode | 'All' | AdditiveView>('All');
+  const [categoryNo, setCategoryNo] = useState('14.1.4');
   const db = customDb ?? REGULATION_DB;
 
   const filtered = useMemo(() => {
@@ -57,7 +59,9 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
     });
   }, [db, view, searchTerm]);
 
-  const additiveList = view.startsWith('Add:') ? ADDITIVE_LISTS.find((l) => `Add:${l.id}` === view) ?? null : null;
+  const category = view === 'Add:FCAT' ? categoryProvisions(categoryNo) : null;
+  const additiveList: AdditiveList | null =
+    view === 'Add:FCAT' ? ((category?.list as AdditiveList | undefined) ?? null) : view.startsWith('Add:') ? ADDITIVE_LISTS.find((l) => `Add:${l.id}` === view) ?? null : null;
   const additiveRows = useMemo(() => {
     if (!additiveList) return [];
     const term = normalize(searchTerm);
@@ -126,11 +130,39 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
               {ADDITIVE_LISTS.map((l) => (
                 <option key={l.id} value={`Add:${l.id}`}>{ADDITIVE_LIST_LABELS[l.id] ?? l.title}</option>
               ))}
+              <option value="Add:FCAT">Additives: by food category, Tables 1-15 (Appendix A, 2025)</option>
             </select>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {view === 'Add:FCAT' && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <label htmlFor="fcat-input" className="font-semibold text-slate-700">Food category no.</label>
+              <input
+                id="fcat-input"
+                data-testid="fcat-input"
+                list="fcat-options"
+                value={categoryNo}
+                onChange={(e) => setCategoryNo(e.target.value)}
+                className="w-28 font-mono px-2 py-1.5 border border-slate-300 rounded-md bg-white"
+              />
+              <datalist id="fcat-options">
+                {FOOD_CATEGORIES.map((c) => (
+                  <option key={c.no} value={c.no}>{`${c.no} - ${c.name}`}</option>
+                ))}
+              </datalist>
+              {category ? (
+                <span className="text-slate-600">
+                  {category.no} {category.name}
+                  {category.noAdditivesPermitted ? ' · No additives permitted' : ''}
+                  {category.referral ? ` · ${category.referral}` : ''}
+                </span>
+              ) : (
+                <span className="text-amber-700">Not a food category number of Appendix A.</span>
+              )}
+            </div>
+          )}
           {additiveList ? (
             <>
               <div className="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg p-3 text-xs space-y-1">
@@ -161,6 +193,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 font-semibold">
                     <th className="py-2 px-3 w-14">S.No.</th>
+                    {additiveList.id === 'FCAT' && <th className="py-2 px-3">Category (page)</th>}
                     <th className="py-2 px-3">Additive</th>
                     <th className="py-2 px-3">INS No.</th>
                     {(additiveList.id === 'FORMAT' || additiveList.id === 'RULE-127') && <th className="py-2 px-3">{additiveList.id === 'RULE-127' ? 'Class' : 'Function'}</th>}
@@ -172,8 +205,13 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                   {additiveRows.map((r) => (
                     <tr key={r.sNo} className="align-top">
                       <td className="py-2 px-3 text-slate-500">{r.sNo}</td>
+                      {additiveList.id === 'FCAT' && (
+                        <td className="py-2 px-3 font-mono text-slate-600">
+                          {(r as CategoryRow).category} ({(r as CategoryRow).page})
+                        </td>
+                      )}
                       <td className="py-2 px-3 font-semibold text-slate-900">{r.name}</td>
-                      <td className="py-2 px-3 font-mono">{r.insNo ?? '—'}</td>
+                      <td className="py-2 px-3 font-mono">{(additiveList.id === 'FCAT' ? (r as CategoryRow).insText : r.insNo) || '—'}</td>
                       {(additiveList.id === 'FORMAT' || additiveList.id === 'RULE-127') && <td className="py-2 px-3 text-slate-700">{r.functionalUse ?? '—'}</td>}
                       <td className="py-2 px-3 text-slate-700">{r.maxLevel}</td>
                       <td className="py-2 px-3 text-slate-600">{r.note ?? ''}</td>
