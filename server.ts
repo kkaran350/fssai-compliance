@@ -10,6 +10,14 @@ import {
   servingsPerDayFromText,
 } from "./src/compliance";
 import { buildStatementMarkdown, reportToStatementRows } from "./src/compliance/statement";
+import { checkSoi } from "./src/compliance/soiCheck";
+import {
+  blocksFromDocx,
+  blocksFromText,
+  declaredSoiFromBlocks,
+  sanitizeDeclaredSoi,
+  type DeclaredSoi,
+} from "./src/compliance/soiDocument";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -170,6 +178,122 @@ app.post("/api/validate-soi", (req, res) => {
   } catch (error: any) {
     console.error("Error in /api/validate-soi:", error);
     return res.status(500).json({ error: error.message || "Failed to validate Statement of Ingredients" });
+  }
+});
+
+// API 3: Check a manufacturer's SOI
+//
+// Reads the document (Word .docx directly; pasted table text directly; PDF or image transcribed by
+// Gemini, which only copies what is written), then the deterministic engine compares every declared
+// citation, INS number, limit and %RDA with the regulation. Send `declared` (from an earlier
+// response, after editing) to re-check without reading the document again.
+const SOI_TRANSCRIBE_PROMPT = `Transcribe this FSSAI "Statement of Ingredients and Additives" exactly as written. Do not correct, complete or interpret anything: copy each value character for character, including mistakes and old regulation numbers. Leave a field empty when the document has nothing for it.
+
+product: the product details at the top (name, food category number, category name or type of food, target group, physiological condition, format, serving size, servings per day).
+ingredients: every row of the ingredient / nutrient table.
+additives: every row of the additive table.
+For each row: name (with any botanical or chemical source in brackets), quantity per serving, citation (the FSSR / schedule / standard number column), insNo, limit (permissible limit or RDA value column), rdaPercent (% RDA column).
+notes: anything you could not read.`;
+
+const declaredRowSchema = {
+  type: Type.OBJECT,
+  properties: {
+    name: { type: Type.STRING },
+    quantity: { type: Type.STRING },
+    citation: { type: Type.STRING },
+    insNo: { type: Type.STRING },
+    limit: { type: Type.STRING },
+    rdaPercent: { type: Type.STRING },
+  },
+  required: ["name"],
+};
+
+async function transcribeSoi(base64: string, mimeType: string): Promise<DeclaredSoi> {
+  const ai = getGenAIClient();
+  if (!ai) {
+    throw Object.assign(new Error("Reading PDFs and scans needs GEMINI_API_KEY on the server. Upload the Word (.docx) file, or paste the tables, instead."), { status: 400 });
+  }
+  const response = await ai.models.generateContent({
+    model: "gemini-3.6-flash",
+    contents: { parts: [{ inlineData: { data: base64, mimeType } }, { text: SOI_TRANSCRIBE_PROMPT }] },
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          product: {
+            type: Type.OBJECT,
+            properties: {
+              productName: { type: Type.STRING },
+              categoryNo: { type: Type.STRING },
+              categoryName: { type: Type.STRING },
+              targetGroup: { type: Type.STRING },
+              physiologicalCondition: { type: Type.STRING },
+              productFormat: { type: Type.STRING },
+              servingSize: { type: Type.STRING },
+              servingsPerDay: { type: Type.STRING },
+            },
+          },
+          ingredients: { type: Type.ARRAY, items: declaredRowSchema },
+          additives: { type: Type.ARRAY, items: declaredRowSchema },
+          notes: { type: Type.ARRAY, items: { type: Type.STRING } },
+        },
+        required: ["product", "ingredients", "additives"],
+      },
+    },
+  });
+  const soi = sanitizeDeclaredSoi(JSON.parse(response.text || "{}"));
+  soi.notes.unshift("Transcribed from a PDF or image by an AI model. Compare the rows with the document before relying on the result.");
+  return soi;
+}
+
+app.post("/api/check-soi", async (req, res) => {
+  try {
+    const { fileBase64, fileName, mimeType, text, declared, regulationDb } = req.body ?? {};
+
+    let db = REGULATION_DB;
+    if (regulationDb !== undefined && regulationDb !== null) {
+      if (!Array.isArray(regulationDb.entries) || regulationDb.entries.length === 0) {
+        return res.status(400).json({ error: "The uploaded regulation database is empty or invalid." });
+      }
+      db = prepareDatabase(regulationDb);
+    }
+
+    let soi: DeclaredSoi;
+    let source: "docx" | "text" | "ai" | "edited";
+    const name = String(fileName ?? "").toLowerCase();
+    const mime = String(mimeType ?? "").toLowerCase();
+    if (declared) {
+      soi = sanitizeDeclaredSoi(declared);
+      source = "edited";
+    } else if (typeof fileBase64 === "string" && fileBase64) {
+      const base64 = fileBase64.replace(/^data:[^;]+;base64,/, "");
+      if (name.endsWith(".docx") || mime.includes("wordprocessingml")) {
+        soi = declaredSoiFromBlocks(blocksFromDocx(new Uint8Array(Buffer.from(base64, "base64"))));
+        source = "docx";
+      } else if (name.endsWith(".doc") || mime === "application/msword") {
+        return res.status(400).json({ error: "Old Word .doc files cannot be read. Open the file in Word and save it as .docx, then upload that." });
+      } else if (mime === "application/pdf" || name.endsWith(".pdf") || mime.startsWith("image/")) {
+        soi = await transcribeSoi(base64, mime || (name.endsWith(".pdf") ? "application/pdf" : "image/png"));
+        source = "ai";
+      } else {
+        return res.status(400).json({ error: "Upload a Word (.docx), PDF or image file, or paste the tables as text." });
+      }
+    } else if (typeof text === "string" && text.trim()) {
+      soi = declaredSoiFromBlocks(blocksFromText(text));
+      source = "text";
+    } else {
+      return res.status(400).json({ error: "Send a file (fileBase64 and fileName), pasted text, or a declared SOI." });
+    }
+
+    if (!soi.ingredients.length && !soi.additives.length) {
+      return res.status(422).json({ error: soi.notes[0] ?? "No ingredient or additive rows were found.", data: { declared: soi } });
+    }
+    const { engineReport, ...report } = checkSoi(soi, db);
+    return res.json({ success: true, data: { source, declared: soi, report, unitWeight: engineReport.additiveRules.unitWeight, additiveBasis: engineReport.additiveRules.basis } });
+  } catch (error: any) {
+    console.error("Error in /api/check-soi:", error);
+    return res.status(error.status || 500).json({ error: error.message || "Failed to check the Statement of Ingredients" });
   }
 });
 

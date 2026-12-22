@@ -135,6 +135,27 @@ npm run dev        # http://localhost:3000 ; GEMINI_API_KEY in .env.local is onl
 npm test           # compliance engine tests
 ```
 
+## Check an existing SOI
+
+The "Check an existing SOI" tab reads a manufacturer's Statement of Ingredients and compares every row with the regulation:
+
+- **Citation:** schedule, part and serial number. A wrong serial gets a note saying what that serial actually is, e.g. "S.No. xviii is L-Carnitine tartrate; Glycine is (viii)". Also caught: old FPS&FA numbers, a wrong additive list for the format, and rows in the wrong table.
+- **INS:** missing, wrong (with what that INS number really is), incomplete (322 for 322(i)), or a range written as an INS.
+- **Limit:** compared with the regulation's range, the additive list's level, or the ICMR-NIN 2020 RDA. A limit the regulation does not set is flagged.
+- **% RDA:** recomputed for the declared target group.
+- **Product details:** missing category, target group or format; a pack size written as the serving size.
+
+Status per row: **Fix** (the declaration is wrong), **Check** (a person decides, e.g. which additive list governs a powder), **Correct**.
+
+| Input | How it is read |
+|-------|----------------|
+| Word .docx | Directly from the document XML (`src/compliance/soiDocument.ts`); no AI |
+| Pasted text | Tables copied from Word or Excel keep their tab-separated columns; no AI |
+| PDF, scan, photo | Transcribed by Gemini (`/api/check-soi`, needs `GEMINI_API_KEY`); the model only copies text, and the check itself is rule-based |
+| Old .doc | Refused: save as .docx |
+
+The product details can be corrected and re-checked. The result downloads as an .xlsx report, and **Generate a corrected SOI** loads the product and rows into the generator. Comparison logic: `src/compliance/soiCheck.ts`; tests: `src/compliance/__tests__/soiCheck.test.ts`.
+
 ## Validation against real SOIs
 
 Seven real SOIs were checked line by line: see [docs/soi-validation.md](docs/soi-validation.md). It found 8 engine bugs, all fixed with tests, and about 20 errors in the manufacturers' own SOIs.

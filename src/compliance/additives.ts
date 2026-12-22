@@ -137,7 +137,7 @@ export function groupMembers(rowName: string, list?: AdditiveList, row?: Additiv
  * substance.
  */
 const ROW_SYNONYMS: Record<string, string[]> = {
-  'acesulfame potassium': ['acesulfame k', 'ace k'],
+  'acesulfame potassium': ['acesulfame k', 'ace k', 'acesulfame'],
   'polyvinyl pyrrolidone': ['povidone', 'pvp', 'polyvinylpyrrolidone'],
   'polyethylene glycol': ['peg', 'macrogol'],
   'poly ethylene glycol peg': ['polyethylene glycol', 'peg', 'macrogol'],
@@ -226,6 +226,9 @@ const INS_SYNONYMS: Record<string, string[]> = {
   '440': ['pectin'],
   '1200': ['polydextrose'],
   '171': ['tio2'],
+  '214': ['ethylparaben', 'ethyl paraben'],
+  '218': ['methylparaben', 'methyl paraben', 'methyl hydroxybenzoate'],
+  '216': ['propylparaben', 'propyl paraben', 'propyl hydroxybenzoate'],
   '432': ['polysorbate 20', 'tween 20'],
   '433': ['polysorbate 80', 'tween 80'],
   '434': ['polysorbate 40', 'tween 40'],

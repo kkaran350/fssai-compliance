@@ -6,6 +6,7 @@ import { IngredientsInputSection } from './components/IngredientsInputSection';
 import { StatementPreviewSection } from './components/StatementPreviewSection';
 import { RegulatoryComplianceSummary } from './components/RegulatoryComplianceSummary';
 import { DatabaseBrowserModal } from './components/DatabaseBrowserModal';
+import { SoiCheckSection } from './components/SoiCheckSection';
 import { PRESET_FORMULATIONS } from './data/presets';
 import {
   CompanyLetterhead,
@@ -57,6 +58,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [mode, setMode] = useState<'generate' | 'check'>('generate');
   const [isDatabaseModalOpen, setIsDatabaseModalOpen] = useState(false);
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
 
@@ -144,6 +146,15 @@ export default function App() {
     }
   };
 
+  // From "Check an SOI": load the checked product and its rows into the generator.
+  const handleOpenInGenerator = (product: ProductDetails, formulation: string) => {
+    setProductDetails(product);
+    setRawIngredientsText(formulation);
+    setStatementData(null);
+    setMode('generate');
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+  };
+
   const handleInsertIngredientFromDB = (text: string) => {
     setRawIngredientsText((prev) => `${prev}\n${text}`);
   };
@@ -215,6 +226,30 @@ export default function App() {
           </div>
         )}
 
+        {/* Mode switch */}
+        <div className="flex gap-2" role="tablist">
+          {([
+            ['generate', 'Generate an SOI', Sparkles],
+            ['check', 'Check an existing SOI', FileText],
+          ] as const).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={mode === key}
+              onClick={() => setMode(key)}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold border flex items-center gap-2 transition ${
+                mode === key ? 'bg-slate-900 text-white border-slate-900 shadow' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {mode === 'check' && <SoiCheckSection customDb={customDb} onOpenInGenerator={handleOpenInGenerator} />}
+
+        {mode === 'generate' && (<>
         {/* Step 1: Company Letterhead */}
         <CompanyLetterheadSection
           companyInfo={companyInfo}
@@ -250,6 +285,7 @@ export default function App() {
             <RegulatoryComplianceSummary statementData={statementData} />
           </div>
         )}
+        </>)}
       </main>
 
       {/* Preset Formulations Selector Modal */}

@@ -68,6 +68,4 @@ chondroitin; titanium dioxide, tartrazine, soy lecithin (322), glycerin (422).
 - **BHA/BHT in capsules**: the typed version of SOI E cites the HS list (400 mg/kg); the engine uses
   the capsule list (0.5% of unit weight). Both lists exist, and which one governs a capsule
   product is a policy choice for the team (see README, list choice).
-- **The engine does not read an SOI document** yet. It checks a formulation and writes the SOI. A
-  "check this SOI" mode, which compares each declared citation with the engine's, would have
-  flagged every row in the second table automatically.
+- **SOI check mode** (built after this validation) now flags every row in the second table automatically from the Word files. PDFs and scans go through AI transcription, which needs the Gemini key and has not been tested against these samples here.
