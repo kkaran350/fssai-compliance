@@ -1,3 +1,4 @@
+import { findStandard, standardChecks, suggestStandards } from './productStandards';
 import { applicableAdditiveLists } from './additives';
 import { assessAdditive, unitWeight } from './additiveEngine';
 import { matchItem, CONFIDENT_SCORE } from './matcher';
@@ -324,8 +325,29 @@ export function evaluateFormulation(
   } else if (additiveLists.productClass === 'GENERAL') {
     productChecks.push({ rule: 'additive-schedule', status: 'pass', message: additiveLists.basis });
     for (const r of additiveLists.remarks ?? []) productChecks.push({ rule: 'additive-schedule', status: 'review', message: `Appendix A remark for this category: ${r}` });
+    const typed = (product.productStandard ?? '').trim();
+    const standard = typed ? findStandard(typed) : null;
+    if (standard) {
+      const found = standardChecks(standard, additives);
+      productChecks.push(...found.productChecks);
+      for (const [i, check] of found.additiveChecks) {
+        additives[i].checks.push(check);
+        additives[i].status = worst([additives[i].status, check.status]);
+      }
+    } else if (typed) {
+      productChecks.push({ rule: 'product-standard', status: 'review', message: `"${typed}" is not a product standard number of FSS (FPS&FA) Regulations, 2011, Chapter 2 (e.g. 2.3.27 for tomato ketchup).` });
+    } else {
+      const suggested = suggestStandards(product.productName);
+      productChecks.push({
+        rule: 'product-standard',
+        status: 'review',
+        message: suggested.length
+          ? `No product standard set. From the product name, it may be ${suggested.map((s) => `${s.no} ${s.title}`).join('; or ')}. Set the standard to check it.`
+          : 'No product standard set. If the product has a standard in FSS (FPS&FA) Regulations, 2011, Chapter 2, set it to check it; otherwise it is a non-specified food.',
+      });
+    }
     if (ingredients.length) {
-      productChecks.push({ rule: 'nutra-scope', status: 'review', message: 'The ingredient rows were checked against the Schedules of the FSS (Nutra) Regulations, 2022, which apply to categories 13.3–13.6 only. For this category check the ingredients against its product standard in FSS (FPS&FA) Regulations, 2011.' });
+      productChecks.push({ rule: 'nutra-scope', status: 'review', message: 'The ingredient rows were checked against the Schedules of the FSS (Nutra) Regulations, 2022, which apply to categories 13.3–13.6 only. For this category the ingredients must meet its product standard in FSS (FPS&FA) Regulations, 2011.' });
     }
   } else if (additiveLists.dosageFormat === null && additives.length) {
     productChecks.push({ rule: 'additive-schedule', status: 'review', message: 'Product format not set, so it is unclear whether the tablet/capsule/syrup additive list applies.' });

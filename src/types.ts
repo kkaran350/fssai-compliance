@@ -27,6 +27,8 @@ export interface ProductDetails {
   servingSize: string;
   /** Servings per day; per-serving quantities are multiplied by this for limit checks. */
   servingsPerDay?: number;
+  /** Product standard of FSS (FPS&FA) Regulations, Chapter 2, e.g. "2.3.27" (general foods). */
+  productStandard?: string;
 }
 
 export interface IngredientValidationItem {

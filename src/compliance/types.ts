@@ -208,6 +208,11 @@ export interface ProductContext {
   servingSize: string;
   /** Number of servings per day; the per-serving quantities are multiplied by this. */
   servingsPerDay: number;
+  /**
+   * Product standard of FSS (FPS&FA) Regulations, 2011, Chapter 2, e.g. "2.3.27"; for categories other
+   * than 13.x. When empty, one is suggested from the product name.
+   */
+  productStandard?: string;
 }
 
 export interface ComplianceReport {

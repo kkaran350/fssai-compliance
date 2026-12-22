@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { X, Search, Database, FileSpreadsheet, Plus, Filter, AlertTriangle } from 'lucide-react';
 import { ADDITIVE_LISTS, ADDITIVE_SOURCES, AdditiveList, REGULATION_DB, RegulationDatabase, ScheduleCode } from '../compliance';
 import { CategoryRow, FOOD_CATEGORIES, categoryProvisions } from '../compliance/foodCategories';
+import { PRODUCT_STANDARDS, citeStandard } from '../compliance/productStandards';
 import { normalize } from '../compliance/text';
 import { downloadRegulationExcel } from '../utils/excelGenerator';
 
@@ -42,7 +43,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
   onInsertIngredient,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [view, setView] = useState<ScheduleCode | 'All' | AdditiveView>('All');
+  const [view, setView] = useState<ScheduleCode | 'All' | AdditiveView | 'Standards'>('All');
   const [categoryNo, setCategoryNo] = useState('14.1.4');
   const db = customDb ?? REGULATION_DB;
 
@@ -69,6 +70,14 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
       (r) => !term || normalize(r.name).includes(term) || (r.insNo ?? '').includes(searchTerm.trim().toLowerCase()) || normalize(r.functionalUse ?? '').includes(term),
     );
   }, [additiveList, searchTerm]);
+
+  const standards = useMemo(() => {
+    if (view !== 'Standards') return [];
+    const term = normalize(searchTerm);
+    return PRODUCT_STANDARDS.filter(
+      (s) => !term || s.no.startsWith(searchTerm.trim()) || normalize(s.title).includes(term) || s.names.some((n) => normalize(n).includes(term)),
+    );
+  }, [view, searchTerm]);
 
   if (!isOpen) return null;
 
@@ -131,6 +140,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                 <option key={l.id} value={`Add:${l.id}`}>{ADDITIVE_LIST_LABELS[l.id] ?? l.title}</option>
               ))}
               <option value="Add:FCAT">Additives: by food category, Tables 1-15 (Appendix A, 2025)</option>
+              <option value="Standards">Product standards: FSS (FPS&amp;FA) Regulations, Chapter 2</option>
             </select>
           </div>
         </div>
@@ -163,7 +173,45 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
               )}
             </div>
           )}
-          {additiveList ? (
+          {view === 'Standards' ? (
+            <>
+              <div className="text-xs text-slate-500 font-medium px-1">
+                {standards.length} of {PRODUCT_STANDARDS.length} standards. Chapter 2.11 is from the 2016 consolidated text (its compendium link is broken).
+              </div>
+              <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden" data-testid="standards-table">
+                <thead>
+                  <tr className="bg-slate-100 text-slate-800 font-semibold">
+                    <th className="py-2 px-3 w-24">No.</th>
+                    <th className="py-2 px-3">Standard</th>
+                    <th className="py-2 px-3">Additive clauses</th>
+                    <th className="py-2 px-3">Compositional requirements</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {standards.map((s) => (
+                    <tr key={s.no} className="align-top">
+                      <td className="py-2 px-3 font-mono text-slate-600">{s.no}</td>
+                      <td className="py-2 px-3">
+                        <div className="font-semibold text-slate-900">{s.title}</div>
+                        {s.names.length > 0 && <div className="text-[10px] text-slate-500">{s.names.slice(0, 8).join(' · ')}</div>}
+                        <div className="text-[10px] text-slate-400">{citeStandard(s)}</div>
+                      </td>
+                      <td className="py-2 px-3 text-slate-700">
+                        {s.restrictions.length === 0 && <span className="text-slate-400">None found</span>}
+                        {s.restrictions.filter((r, i) => s.restrictions.findIndex((x) => x.kind === r.kind) === i).map((r) => (
+                          <div key={r.kind} className="mb-1">
+                            <span className={r.kind === 'additives' ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold'}>{r.kind}</span>
+                            {r.allows?.length ? <span className="text-slate-500"> (allows {r.allows.join(', ')})</span> : null}: <span className="text-slate-600">{r.quote}</span>
+                          </div>
+                        ))}
+                      </td>
+                      <td className="py-2 px-3 text-slate-600 whitespace-pre-line">{s.requirements.slice(0, 8).join('\n') || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          ) : additiveList ? (
             <>
               <div className="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg p-3 text-xs space-y-1">
                 <div className="font-semibold text-slate-900">{additiveList.title}</div>

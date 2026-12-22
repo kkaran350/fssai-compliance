@@ -58,6 +58,22 @@ For each formulation line the engine:
      permit it, in case the category number is wrong. For these products the ingredient rows are still
      matched against the Nutra schedules, which only govern 13.3–13.6, so a product-level note says
      to check them against the product's standard instead.
+   - **Product standard** (FSS (FPS&FA) Regulations, Chapter 2; `productStandards.ts`): for a general
+     category, set the standard number (e.g. 2.3.27 tomato ketchup; meat and fish products are numbered
+     inside their sub-regulation, e.g. 2.6.1(14) fish pickles). The report cites it, and:
+     - an additive the standard bars fails: a colour where it says "shall not contain any added colour"
+       or "shall be free from added colouring matter" (51 clauses, mostly spices), a preservative where
+       it says "shall not contain any preservative" (5). The clause's exception is kept ("It may contain
+       caramel but shall not contain any other added colour", 2.3.28). Colours are INS 100–199,
+       preservatives and artificial sweeteners are fixed INS lists. In a standard that covers several
+       products (frozen vegetables, nuts and raisins, food grains, malted foods), the clause may apply
+       to only one of them, so the additive is sent for review instead;
+     - the standard's compositional requirements ("Total soluble solids ... Not less than 25.0
+       percent") are listed for review: they need an analysis or a specification. Lines from tables lose
+       their column headings, so read them with the standard;
+     - with no standard set, up to three are suggested from the product name (titles, and products named
+       inside a standard, such as "Biscuit" in 2.4.15 Bakery products). A product with no standard is a
+       non-specified food.
 5. **Reports** pass / needs review / fail with the reason for every row. The score is the share of
    rows that pass every check.
 
@@ -77,6 +93,8 @@ words, an equally good second match, unverified reference data).
 | `src/compliance/data/ins-list.json` | FSSAI INS list (555 additives). Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/appendix-a.json` | GMP Table (184 rows) and its Annex (90 excluded categories), Annexure-1 groups (23), Rule 127 colours (28). Do not edit by hand | `npm run build:additives` |
 | `src/compliance/data/food-additive-tables.json` | Appendix A, Ver. 3: the food category system (270 categories), Tables 1–15 (3,444 provisions), "no additives" categories, remarks, and the Notes (330). Do not edit by hand | `npm run build:food-tables` |
+| `data/fssai/fps-compendium/*.pdf` | FSS (FPS&FA) Regulations, Chapter 1 and Chapter 2 (food product standards), FSSAI compendium, versions of 2023–2025 (2.11 missing, see below) | Downloaded from fssai.gov.in |
+| `src/compliance/data/product-standards.json` | Chapter 2: 270 standards with title, page, compositional requirement lines, additive clauses and the opening text. Do not edit by hand | `npm run build:standards` |
 | `src/compliance/additives.ts` | List choice, matching, synonyms, group membership, INS for common excipients | Regulatory team |
 
 After changing the workbook, rebuild and commit the generated JSON:
@@ -104,6 +122,12 @@ layout breaks: rows drawn without a border between them, levels and rows split b
 ("POLYSORBA TES"), misspelt group names ("PHOPHATES"), amendment markers ("52[700 mg/kg]"; "[Omitted]" rows are dropped). It reports
 rows and words it could not place (none in Ver. 3). Every provision's level, INS number and name was checked against the text of its
 page; run it again when FSSAI publishes a new version, and review the diff (one provision per line).
+
+The product standards are read from the compendium's chapter PDFs by `scripts/extract-product-standards.py` (needs `pdftotext`). It
+splits each chapter at its sub-regulation headings (2.3.27, joining headings that wrap onto a second line and skipping "[Omitted]"
+ones), and the meat and fish chapters at their numbered products. FSSAI's link for chapter 2.11 (Other food products and
+ingredients: baking powder, catechu, gelatin, silver leaf, pan masala, cocoa and carob powders) returns 404, so 2.11 comes from the
+older consolidated text (`fss-fpsfa-regulations-2011.pdf`, 2016) and the report says so; replace it when FSSAI fixes the link.
 
 `annexure3.txt`, `ins-list.txt`, `gmp-table.txt` and `annex1-groups.txt` are the `pdftotext -layout` text of the relevant pages. After
 changing them, run `npm run build:additives`; it checks the row counts and numbering. The "Download parsed database" button exports
@@ -145,6 +169,9 @@ every entry with the original text next to the machine reading, for checking.
 - **Policies to confirm** (`engine.ts`): an amount below the permitted minimum is "Needs review"
   (`BELOW_MIN_STATUS`); for mixed targets such as "Adults (Men & Women)" the %RDA must be within
   range for both men and women.
+- **Product standards**: the colour and preservative clauses were read by pattern from the text (all 56 are listed in the
+  database browser under "Product standards" with their wording); check that none is missed for your products. Chapter 2.11 is
+  from the 2016 text.
 - **Purity criteria** are not in the workbook; the SOI shows a placeholder to fill in.
 
 ## Run locally

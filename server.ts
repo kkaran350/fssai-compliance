@@ -154,6 +154,7 @@ app.post("/api/validate-soi", (req, res) => {
         productFormat: String(productDetails.productFormat ?? ""),
         servingSize: String(productDetails.servingSize ?? ""),
         servingsPerDay,
+        productStandard: String(productDetails.productStandard ?? ""),
       },
       db,
     );
