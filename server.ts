@@ -213,7 +213,9 @@ async function transcribeSoi(base64: string, mimeType: string): Promise<Declared
   if (!ai) {
     throw Object.assign(new Error("Reading PDFs and scans needs GEMINI_API_KEY on the server. Upload the Word (.docx) file, or paste the tables, instead."), { status: 400 });
   }
-  const response = await ai.models.generateContent({
+  let response;
+  try {
+    response = await ai.models.generateContent({
     model: "gemini-3.6-flash",
     contents: { parts: [{ inlineData: { data: base64, mimeType } }, { text: SOI_TRANSCRIBE_PROMPT }] },
     config: {
@@ -242,6 +244,19 @@ async function transcribeSoi(base64: string, mimeType: string): Promise<Declared
       },
     },
   });
+  } catch (e: any) {
+    // The SDK's message is the API's raw JSON; say what it means.
+    const raw = String(e?.message ?? "");
+    console.error("Gemini transcription failed:", raw.slice(0, 500));
+    const reason = /API_KEY_INVALID|API key not valid/i.test(raw)
+      ? "the Gemini API key was rejected"
+      : /RESOURCE_EXHAUSTED|quota|429/i.test(raw)
+        ? "the Gemini quota is used up; try again later"
+        : /not found|NOT_FOUND|404/i.test(raw)
+          ? "the Gemini model is not available to this key"
+          : "the Gemini request failed";
+    throw Object.assign(new Error(`Could not read the PDF or image: ${reason}. Upload the Word (.docx) file, or paste the tables, instead.`), { status: 502 });
+  }
   const soi = sanitizeDeclaredSoi(JSON.parse(response.text || "{}"));
   soi.notes.unshift("Transcribed from a PDF or image by an AI model. Compare the rows with the document before relying on the result.");
   return soi;
