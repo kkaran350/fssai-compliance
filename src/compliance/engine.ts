@@ -22,6 +22,7 @@ import {
   ProductContext,
   Quantity,
   RegulationDatabase,
+  RegulationEntry,
 } from './types';
 import { convertMass, fmt, formatQuantity, isMass } from './units';
 
@@ -174,6 +175,51 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
   }
 
   // 3. Limits
+  let alsoConditions: string[] = [];
+  // The same botanical can be listed twice: "Momordica charantia" in Schedule II (extract 0.5–1 g) and
+  // in Schedule III-B S.No. 117 ("fruit / seed extract", no quantity). When the best entry's range
+  // rejects the amount and an almost equally good match in another schedule accepts it, the product
+  // can rely on that entry: cite it, and say where the other listing is.
+  if (match && dailyAmount && match.score >= CONFIDENT_SCORE && !match.entry.limits.some((l) => l.kind === 'rda')) {
+    const verdict = (e: RegulationEntry): CheckStatus | 'none' => {
+      if (e.limits.some((l) => l.kind === 'rda' || l.kind === 'text')) return 'review';
+      const ranges = e.limits.filter((l): l is Extract<Limit, { kind: 'range' }> => l.kind === 'range');
+      if (!ranges.length) return 'none';
+      const { range, problem } = pickRange(item, ranges);
+      return range && !problem ? compareToRange(dailyAmount, range).status : 'review';
+    };
+    const own = verdict(match.entry);
+    if (own === 'fail' || own === 'review') {
+      const better = alternatives.find(
+        (a) =>
+          a.score >= CONFIDENT_SCORE &&
+          a.score >= match!.score - 0.03 &&
+          // Two listings of the same plant or extract: same name matched, both botanical schedules.
+          /^(II|III-A|III-B)$/.test(a.entry.schedule) &&
+          /^(II|III-A|III-B)$/.test(match!.entry.schedule) &&
+          a.entry.schedule !== match!.entry.schedule &&
+          normalize(a.matchedAlias) === normalize(match!.matchedAlias) &&
+          !a.entry.asterisk &&
+          ['pass', 'none'].includes(verdict(a.entry)),
+      );
+      if (better) {
+        const before = match;
+        match = better;
+        // Keep the other listing's advisories ("Not recommended for females planning to conceive").
+        alsoConditions = before.entry.conditions;
+        const listed = checks.findIndex((c) => c.rule === 'permitted-list');
+        checks[listed] = { rule: 'permitted-list', status: 'pass', message: `Listed: ${better.entry.citation}.` };
+        const amb = checks.findIndex((c) => c.rule === 'ambiguous-match');
+        if (amb >= 0) checks.splice(amb, 1);
+        checks.push({
+          rule: 'range',
+          status: 'pass',
+          message: `Also listed in ${before.entry.citation}, whose range this amount does not meet; ${better.entry.citation} permits it. Cite ${better.entry.citation} on the SOI.`,
+        });
+      }
+    }
+  }
+
   if (match && dailyAmount) {
     const entry = match.entry;
     const rdaLimit = entry.limits.find((l): l is Extract<Limit, { kind: 'rda' }> => l.kind === 'rda');
@@ -235,7 +281,7 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
     }
   }
 
-  if (match) checks.push(...conditionChecks(match.entry.conditions, product));
+  if (match) checks.push(...conditionChecks([...new Set([...match.entry.conditions, ...alsoConditions])], product));
 
   // A probable match ("Meso-Zeaxanthin" against "Zeaxanthin") is not yet the listed ingredient: its
   // limits show what would apply, but a breach cannot fail the line until someone confirms the match.

@@ -68,4 +68,19 @@ describe('findings from the 20-formulation test batch', () => {
     expect(r.additives[0].displayName).not.toMatch(/flavour/i);
     expect(r.additives[0].insNo).toBe('296');
   });
+
+  it('cites the schedule that permits the amount when a botanical is listed twice', () => {
+    const ctx = { productName: 'x', categoryNo: '13.6', targetGroup: 'Adults', productFormat: 'Capsule', servingSize: '1', servingsPerDay: 1 } as never;
+    // Momordica charantia: Schedule II extract 0.5–1 g; Schedule III-B S.No. 117 fruit/seed extract, no quantity.
+    const karela = evaluateFormulation(parseFormulation('Active Ingredients:\n- Bitter Melon Fruit Extract (Momordica charantia) - 150 mg'), ctx).ingredients[0];
+    expect(karela.match?.entry.id).toBe('III-B:117');
+    expect(karela.checks.some((c) => c.status === 'fail' || /below the permitted minimum/.test(c.message))).toBe(false);
+    // The Schedule II advisory still applies to the label.
+    expect(karela.checks.some((c) => /females planning to conceive/.test(c.message))).toBe(true);
+    expect(karela.checks.some((c) => /Also listed in Schedule II, S\. No\. 255/.test(c.message))).toBe(true);
+    // Gymnema: Schedule II extract 0.5–1 g and Schedule III-A 500–1,500 mg; 200 mg meets neither.
+    const gym = evaluateFormulation(parseFormulation('Active Ingredients:\n- Gymnema sylvestre Leaf Extract - 200 mg'), ctx).ingredients[0];
+    expect(gym.status).toBe('review');
+    expect(gym.checks.some((c) => /below the permitted minimum/.test(c.message))).toBe(true);
+  });
 });
