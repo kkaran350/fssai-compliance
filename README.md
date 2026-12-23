@@ -273,7 +273,15 @@ container uses about 65 MB of memory when idle.
 
 ### 2. One-time Google Cloud setup
 
-Needs a Google Cloud project with billing enabled. The quickest way is one script, in Google Cloud Shell
+**Render (free, no card):** `render.yaml` sets up a free web service in Singapore from this repository (Render dashboard,
+New > Blueprint). Render asks for `APP_PASSWORD` (the team password) and `GEMINI_API_KEY`; the server refuses to start
+without a password. The browser asks for the password once (any user name); 10 wrong tries from one address lock it out
+for 15 minutes. Each push to `main` redeploys. The free service sleeps after about 15 minutes without visits, and the
+next visit takes about a minute to wake it. Tested locally as Render runs it (port 10000, the same image): the
+password gate, the health check `/healthz`, and a scanned SOI read through Gemini (about 140 MB of memory used, within the
+free plan's 512 MB).
+
+**Google Cloud Run** needs a Google Cloud project with billing enabled. The quickest way is one script, in Google Cloud Shell
 (https://shell.cloud.google.com, already signed in):
 
 ```bash

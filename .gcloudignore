@@ -11,3 +11,4 @@ dist
 docs
 data/fssai/**/*.pdf
 coverage
+render.yaml

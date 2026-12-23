@@ -11,7 +11,7 @@ describe('Gemini retries', () => {
     expect(classifyGeminiError(badKey)).toBe('key');
     expect(classifyGeminiError(new Error('RESOURCE_EXHAUSTED: quota'))).toBe('quota');
     expect(classifyGeminiError(new Error('models/x is not found for API version v1beta'))).toBe('model');
-    expect(classifyGeminiError(new TypeError('fetch failed'))).toBe('busy');
+    expect(classifyGeminiError(new TypeError('fetch failed'))).toBe('network');
     expect(geminiFailureReason(busy)).toMatch(/overloaded/);
   });
 

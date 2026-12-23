@@ -3,6 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import { geminiFailureReason, withGeminiRetry } from "./src/utils/geminiRetry";
+import { passwordGate } from "./src/utils/passwordGate";
 import {
   evaluateFormulation,
   parseFormulation,
@@ -27,6 +28,14 @@ const app = express();
 // Cloud Run sets PORT (8080 by default); 3000 locally.
 const PORT = Number(process.env.PORT) || 3000;
 
+// Behind Render's or Cloud Run's load balancer: take the client address from X-Forwarded-For (one hop).
+app.set("trust proxy", 1);
+if (process.env.REQUIRE_PASSWORD === "1" && !process.env.APP_PASSWORD) {
+  console.error("REQUIRE_PASSWORD is set but APP_PASSWORD is empty: refusing to start without a password.");
+  process.exit(1);
+}
+app.get("/healthz", (_req, res) => res.send("ok"));
+app.use(passwordGate(process.env.APP_PASSWORD));
 app.use(express.json({ limit: "25mb" }));
 
 // Helper to initialize Gemini Client safely

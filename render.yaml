@@ -1,0 +1,19 @@
+# Render blueprint: New > Blueprint in the Render dashboard, pick this repository.
+# Render asks for the two secrets when the blueprint is created; they are stored on Render, not in this file.
+services:
+  - type: web
+    name: fssai-compliance
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: APP_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # The server refuses to start without APP_PASSWORD, so the app is never public by mistake.
+      - key: REQUIRE_PASSWORD
+        value: "1"
