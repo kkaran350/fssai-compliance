@@ -46,17 +46,32 @@ gcloud secrets add-iam-policy-binding "$SECRET" --member="serviceAccount:$RUNTIM
 
 echo "== 3/5 and 4/5 Building (runs the tests) and deploying: about 5 minutes"
 gcloud run deploy "$SERVICE" --source . --region "$REGION" --memory 512Mi --max-instances 3 \
-  --set-secrets "GEMINI_API_KEY=$SECRET:latest" --no-allow-unauthenticated --iap --quiet
+  --set-secrets "GEMINI_API_KEY=$SECRET:latest" --no-allow-unauthenticated --quiet
 
 echo "== 5/5 Google sign-in: allowing $USERS"
+# Kept apart from the deploy: if sign-in cannot be set up (it can differ for projects without an organization),
+# the app is still deployed, and stays closed to everyone until access is sorted out.
+iap_ok=true
 gcloud beta services identity create --service=iap.googleapis.com --project="$PROJECT" >/dev/null 2>&1 || true
-gcloud run services add-iam-policy-binding "$SERVICE" --region "$REGION" \
-  --member="serviceAccount:service-${NUM}@gcp-sa-iap.iam.gserviceaccount.com" --role=roles/run.invoker >/dev/null
-for u in ${USERS//,/ }; do
-  gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service="$SERVICE" --region="$REGION" \
-    --member="user:$u" --role=roles/iap.httpsResourceAccessor >/dev/null
-  echo "  allowed: $u"
-done
+gcloud run services update "$SERVICE" --region "$REGION" --iap --quiet || iap_ok=false
+if $iap_ok; then
+  gcloud run services add-iam-policy-binding "$SERVICE" --region "$REGION" \
+    --member="serviceAccount:service-${NUM}@gcp-sa-iap.iam.gserviceaccount.com" --role=roles/run.invoker >/dev/null || iap_ok=false
+fi
+if $iap_ok; then
+  for u in ${USERS//,/ }; do
+    gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service="$SERVICE" --region="$REGION" \
+      --member="user:$u" --role=roles/iap.httpsResourceAccessor >/dev/null || iap_ok=false
+    $iap_ok && echo "  allowed: $u"
+  done
+fi
+if ! $iap_ok; then
+  echo
+  echo "!! The app is deployed but Google sign-in could not be set up, so it is closed to everyone for now."
+  echo "!! Copy the error above to Claude. Meanwhile you can open it yourself through a local tunnel in Cloud Shell:"
+  echo "!!   gcloud run services proxy $SERVICE --region $REGION --port 8080   (then Web Preview, port 8080)"
+  exit 1
+fi
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 echo
