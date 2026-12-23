@@ -144,7 +144,11 @@ function levelCheck(m: ListMatch, item: FormulationItem, unit: UnitWeight | null
 }
 
 export function assessAdditive(item: FormulationItem, lists: ApplicableLists, unit: UnitWeight | null): AdditiveAssessment {
-  const text = [item.name, ...item.qualifiers].join(' ');
+  // "Malic Acid (Flavor Enhancer)": a bracket that only states the function must not steer the match
+  // (here, to "flavouring substances"). Colour brackets stay: "Beetroot Powder (Color)" is a colour.
+  const ROLE_ONLY = /^(acidity regulator|flavou?r enhancer|sweetener|humectant|glazing agent|emulsifier|antioxidant|carrier|anti-?caking agent|instantizing agent|stabili[sz]er|thickener|preservative|binder|filler|diluent|disintegrant|lubricant|glidant|coating agent)$/i;
+  const nameOnly = item.name.replace(/\(([^()]*)\)/g, (all, inner: string) => (ROLE_ONLY.test(inner.trim()) ? ' ' : all)).replace(/\s+/g, ' ').trim();
+  const text = [nameOnly, ...item.qualifiers.filter((q) => !ROLE_ONLY.test(q.trim()) && !item.name.includes(q))].join(' ');
   const checks: CheckResult[] = [];
   const reference = findAdditive(text);
 

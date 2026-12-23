@@ -42,6 +42,9 @@ function addAlias(set: Set<string>, value: string | null | undefined) {
   // Variant without a leading "l " / "d " / "dl " stereo prefix ("L-Arginine" -> "arginine").
   const stripped = n.replace(/^(l|d|dl)\s+/, '');
   if (stripped !== n && stripped.length >= 4) set.add(stripped);
+  // "Sodium-L-ascorbate" is written "sodium ascorbate": drop an inner L- marker (not D-, which changes the form).
+  const inner = n.replace(/\s+l\s+/g, ' ');
+  if (inner !== n && inner.split(' ').length >= 2) set.add(inner);
 }
 
 /** "Withania somnifera (L.) Dunal. (Root, Extract)" -> ["withania somnifera"], plus any "Now known as" name. */
@@ -172,7 +175,19 @@ export function buildRegulationEntries(wb: XLSX.WorkBook): RegulationEntry[] {
           // "Boswellia serrata – gum resin extract" -> "boswellia serrata"; "Alpha-lipoic acid" -> itself
           const beforeDash = botanicalName.split(/\s+[–-]\s+/)[0].replace(/\(.*?\)/g, ' ');
           addAlias(aliases, beforeDash);
-          for (const c of splitNames(beforeDash)) addAlias(aliases, c);
+          // "Aloe barbadensis / A. vera": write the abbreviated genus out ("aloe vera"); a bare "a vera" or
+          // "a officinalis" would match any "... vera" or "... officinalis" plant. Lone plant parts are skipped.
+          const genus = beforeDash.trim().match(/^([A-Z][a-z]+)\s/)?.[1];
+          for (const c of splitNames(beforeDash)) {
+            const t = c.trim();
+            if (/^(crystals?|seeds?|leaf|leaves|roots?|bark|flowers?|fruits?)$/i.test(t)) continue;
+            const abbreviated = t.match(/^([A-Z])\.?\s+(.*)$/);
+            if (abbreviated) {
+              if (genus && genus[0] === abbreviated[1]) addAlias(aliases, `${genus} ${abbreviated[2]}`);
+              continue;
+            }
+            addAlias(aliases, c);
+          }
           // Schedule III members listed in brackets: "Omega-3 fatty acids (docosahexaenoic acid - eicosapentaenoic acid ...)"
           if (schedule === 'III-A' || schedule === 'III-B') {
             for (const p of outerBrackets(botanicalName)) for (const n of listedNames(p)) addAlias(aliases, n);

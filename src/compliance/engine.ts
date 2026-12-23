@@ -120,10 +120,10 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
   } else if (nutrientOnly) {
     // A form is named when the line says more than the nutrient: "Zinc Carnosine", "Elemental Iron (as ...)".
     const nutrientWords = new Set(normalize(nutrientOnly.nutrient).split(' '));
-    const extraWords = normalize(item.name)
+    const extraWords = normalize([item.name, ...item.qualifiers].join(' '))
       .split(' ')
-      .filter((w) => w && !nutrientWords.has(w) && !/^(elemental|total|as|from|of|vitamin)$/.test(w));
-    const formNamed = item.qualifiers.length > 0 || extraWords.length > 0;
+      .filter((w) => w && !nutrientWords.has(w) && !/^(elemental|total|as|from|of|vitamin|[abcdek]|b\d+|d\d|k\d)$/.test(w));
+    const formNamed = extraWords.length > 0;
     const forms = nutrientOnly.permittedForms.map((f) => f.form ?? f.name).join('; ');
     // Note 1 to Schedule I: other suitable esters, derivatives and salts of vitamins, and salts and chelates of
     // minerals, may be used if the FBO notifies the Food Authority in writing. So an unlisted form is not
@@ -236,6 +236,17 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
   }
 
   if (match) checks.push(...conditionChecks(match.entry.conditions, product));
+
+  // A probable match ("Meso-Zeaxanthin" against "Zeaxanthin") is not yet the listed ingredient: its
+  // limits show what would apply, but a breach cannot fail the line until someone confirms the match.
+  if (match && match.score < CONFIDENT_SCORE) {
+    for (const c of checks) {
+      if (c.status === 'fail' && (c.rule === 'range' || c.rule === 'rda-range' || c.rule === 'rda-group')) {
+        c.status = 'review';
+        c.message += ' (Applies only if this is the same ingredient.)';
+      }
+    }
+  }
 
   const status = worst(checks.map((c) => c.status));
   return {

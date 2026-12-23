@@ -87,5 +87,53 @@
   ],
   "IV-Probiotics:10": [
     "lactobacillus sporogenes"
+  ],
+  "I:70": [
+    "copper carbonate"
+  ],
+  "I:71": [
+    "copper citrate"
+  ],
+  "I:72": [
+    "copper gluconate"
+  ],
+  "I:73": [
+    "copper sulphate"
+  ],
+  "I:34": [
+    "mk 7",
+    "menaquinone 7"
+  ],
+  "I:90": [
+    "iron bisglycinate"
+  ],
+  "I:111": [
+    "manganese bisglycinate",
+    "manganese glycinate",
+    "manganese amino acid chelate"
+  ],
+  "I:114": [
+    "molybdenum glycinate",
+    "molybdenum bisglycinate",
+    "molybdenum amino acid chelate"
+  ],
+  "III-B:129": [
+    "omega 3 fatty acids",
+    "dha",
+    "epa"
+  ],
+  "III-A:40": [
+    "green tea extract",
+    "green tea leaf extract",
+    "black tea extract"
+  ],
+  "III-A:41": [
+    "egcg",
+    "epigallocatechin gallate",
+    "green tea catechins"
+  ],
+  "II:52": [
+    "bamboo shoot",
+    "bamboo"
   ]
 }

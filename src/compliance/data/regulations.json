@@ -1,6 +1,6 @@
 {
  "source": "NUtra Regulation Data base.xlsx (sha256 4ff173417b6c)",
- "builtAt": "2026-12-23T15:53:49.391Z",
+ "builtAt": "2026-12-23T16:25:46.367Z",
  "entries": [
   {
    "id": "I:1",
@@ -355,7 +355,8 @@
    "aliases": [
     "l ascorbic acid",
     "ascorbic acid",
-    "vitamin c l ascorbic acid"
+    "vitamin c l ascorbic acid",
+    "vitamin c ascorbic acid"
    ],
    "limitText": "15% to 100% of RDA (as per ICMR)",
    "limits": [
@@ -383,7 +384,9 @@
    "form": "Sodium-L-ascorbate",
    "aliases": [
     "sodium l ascorbate",
-    "vitamin c sodium l ascorbate"
+    "sodium ascorbate",
+    "vitamin c sodium l ascorbate",
+    "vitamin c sodium ascorbate"
    ],
    "limitText": "15% to 100% of RDA (as per ICMR)",
    "limits": [
@@ -411,7 +414,9 @@
    "form": "Calcium-L-ascorbate",
    "aliases": [
     "calcium l ascorbate",
-    "vitamin c calcium l ascorbate"
+    "calcium ascorbate",
+    "vitamin c calcium l ascorbate",
+    "vitamin c calcium ascorbate"
    ],
    "limitText": "15% to 100% of RDA (as per ICMR)",
    "limits": [
@@ -439,7 +444,9 @@
    "form": "Potassium-L-ascorbate",
    "aliases": [
     "potassium l ascorbate",
-    "vitamin c potassium l ascorbate"
+    "potassium ascorbate",
+    "vitamin c potassium l ascorbate",
+    "vitamin c potassium ascorbate"
    ],
    "limitText": "15% to 100% of RDA (as per ICMR)",
    "limits": [
@@ -467,7 +474,9 @@
    "form": "6-palmitoyl-L-ascorbic acid",
    "aliases": [
     "6 palmitoyl l ascorbic acid",
-    "vitamin c6 palmitoyl l ascorbic acid"
+    "6 palmitoyl ascorbic acid",
+    "vitamin c6 palmitoyl l ascorbic acid",
+    "vitamin c6 palmitoyl ascorbic acid"
    ],
    "limitText": "15% to 100% of RDA (as per ICMR)",
    "limits": [
@@ -1043,7 +1052,9 @@
    "form": "n-pteroyl-l-glutamic acid",
    "aliases": [
     "n pteroyl l glutamic acid",
-    "folic acid n pteroyl l glutamic acid"
+    "n pteroyl glutamic acid",
+    "folic acid n pteroyl l glutamic acid",
+    "folic acid n pteroyl glutamic acid"
    ],
    "limitText": "15% to 100% of RDA (as per ICMR)",
    "limits": [
@@ -4202,7 +4213,8 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "calcium l glutamate"
+    "calcium l glutamate",
+    "calcium glutamate"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -4533,7 +4545,8 @@
    "form": null,
    "aliases": [
     "l arginine l aspartate",
-    "arginine l aspartate"
+    "arginine l aspartate",
+    "l arginine aspartate"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -5131,7 +5144,8 @@
    "form": null,
    "aliases": [
     "l lysine l aspartate",
-    "lysine l aspartate"
+    "lysine l aspartate",
+    "l lysine aspartate"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -5157,7 +5171,8 @@
    "form": null,
    "aliases": [
     "l lysine l glutamate dihydrate",
-    "lysine l glutamate dihydrate"
+    "lysine l glutamate dihydrate",
+    "l lysine glutamate dihydrate"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -5390,7 +5405,8 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "magnesium l aspartate"
+    "magnesium l aspartate",
+    "magnesium aspartate"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -5442,7 +5458,8 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "n acetyl l cysteine"
+    "n acetyl l cysteine",
+    "n acetyl cysteine"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -5467,7 +5484,8 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "n acetyl l methionine"
+    "n acetyl l methionine",
+    "n acetyl methionine"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -5492,7 +5510,8 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "potassium l glutamate"
+    "potassium l glutamate",
+    "potassium glutamate"
    ],
    "limitText": "As per formulation",
    "limits": [
@@ -5786,7 +5805,7 @@
     "talis bhed",
     "abies spectabilis",
     "abies spectabilis a pindrow royle abies webbiana lindl",
-    "a pindrow royle",
+    "abies pindrow royle",
     "abies webbiana lindl"
    ],
    "limitText": "2-3 g (as powder)",
@@ -5822,7 +5841,7 @@
     "asculus indica",
     "asculus indica colebr a hippocastanum",
     "asculus indica colebr",
-    "a hippocastanum"
+    "asculus hippocastanum"
    ],
    "limitText": "3 5 g (as powder)\r\n300 - 500 mg (as Extract )",
    "limits": [
@@ -5899,7 +5918,7 @@
     "abutilon indicum",
     "abutilon indicum sweet ssp indicum a fruiticosum",
     "abutilon indicum sweet ssp indicum",
-    "a fruiticosum"
+    "abutilon fruiticosum"
    ],
    "limitText": "3 4 g (as powder)",
    "limits": [
@@ -6009,7 +6028,7 @@
     "acacia leucophloea",
     "acacia leucophloea willd a farnesiana",
     "acacia leucophloea willd",
-    "a farnesiana"
+    "acacia farnesiana"
    ],
    "limitText": "3-5 g (Bark/Leaf)\r\n2-3 g (Seed/Gum)",
    "limits": [
@@ -6053,7 +6072,7 @@
     "achillea millefolium",
     "achillea millefolium linn a lanulosa nutt",
     "achillea millefolium linn",
-    "a lanulosa nutt"
+    "achillea lanulosa nutt"
    ],
    "limitText": "2-3 g (as powder)",
    "limits": [
@@ -6087,7 +6106,7 @@
     "chirchida",
     "achyranthes aspera",
     "achyranthes aspera a bidentala",
-    "a bidentala"
+    "achyranthes bidentala"
    ],
    "limitText": "5-8 g (as powder)",
    "limits": [
@@ -6155,7 +6174,7 @@
     "adusa",
     "adhatoda zeylanica",
     "adhatoda zeylanica a vasaka",
-    "a vasaka"
+    "adhatoda vasaka"
    ],
    "limitText": "5-10 g",
    "limits": [
@@ -6272,7 +6291,7 @@
     "alangium salvifolium",
     "alangium salvifolium wang ssp salvifolium a lamarckii",
     "alangium salvifolium wang ssp salvifolium",
-    "a lamarckii"
+    "alangium lamarckii"
    ],
    "limitText": "2-6 g (as powder)",
    "limits": [
@@ -6307,8 +6326,8 @@
     "albizia lebbeck",
     "albizia lebbeck benth a procera a odoratissima",
     "albizia lebbeck benth",
-    "a procera",
-    "a odoratissima"
+    "albizia procera",
+    "albizia odoratissima"
    ],
    "limitText": "3-6 g (as powder - Flower/Stem bark/Leaf)\r\n1-3 g (as powder - Seed)",
    "limits": [
@@ -6544,9 +6563,9 @@
     "aloe barbadensis",
     "aloe barbadensis mill a ferox a vera a indica",
     "aloe barbadensis mill",
-    "a ferox",
-    "a vera",
-    "a indica"
+    "aloe ferox",
+    "aloe vera",
+    "aloe indica"
    ],
    "limitText": "5-10 g (as pulp - Leaf)\r\n0.5 1 g (Dried Pulp - Elua-mussabar/kanyasar)",
    "limits": [
@@ -6656,8 +6675,9 @@
     "marsa",
     "amaranthus gangeticus",
     "amaranthus gangeticus l a blitum l",
+    "amaranthus gangeticus a blitum l",
     "amaranthus gangeticus l",
-    "a blitum l"
+    "amaranthus blitum l"
    ],
    "limitText": "10-20 g (as fresh)",
    "limits": [
@@ -6692,8 +6712,9 @@
     "jal chaulai",
     "amaranthus spinosus",
     "amaranthus spinosus l a paniculatus l",
+    "amaranthus spinosus a paniculatus l",
     "amaranthus spinosus l",
-    "a paniculatus l"
+    "amaranthus paniculatus l"
    ],
    "limitText": "20-30 g (as fresh)",
    "limits": [
@@ -6728,7 +6749,7 @@
     "amomum subulatum",
     "amomum subulatum roxb a aromaticum roxb",
     "amomum subulatum roxb",
-    "a aromaticum roxb"
+    "amomum aromaticum roxb"
    ],
    "limitText": "1-3 g (as powder - Fruit)\r\n1-2 g (as powder - Seed)",
    "limits": [
@@ -7001,9 +7022,10 @@
     "chora",
     "angelica glauca",
     "angelica glauca edgew a archangelica l a himalaica krishna badhwar",
+    "angelica glauca edgew a archangelica a himalaica krishna badhwar",
     "angelica glauca edgew",
-    "a archangelica l",
-    "a himalaica krishna badhwar"
+    "angelica archangelica l",
+    "angelica himalaica krishna badhwar"
    ],
    "limitText": "2-4 g (as powder)",
    "limits": [
@@ -7036,10 +7058,11 @@
     "shareefa",
     "annona squamosa",
     "annona squamosa l a reticulata a muricata a cherimola",
+    "annona squamosa a reticulata a muricata a cherimola",
     "annona squamosa l",
-    "a reticulata",
-    "a muricata",
-    "a cherimola"
+    "annona reticulata",
+    "annona muricata",
+    "annona cherimola"
    ],
    "limitText": "20-30 g (Fruit pulp)\r\n3-5 g (as powder - Leaf) (Not recommended for children below 16 years)",
    "limits": [
@@ -7086,7 +7109,7 @@
     "apium leptophyllum",
     "apium leptophyllum muell a graveolens linn",
     "apium leptophyllum muell",
-    "a graveolens linn"
+    "apium graveolens linn"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -7122,6 +7145,7 @@
     "sing dana",
     "arachis hypogaea",
     "arachis hypogaea l seed oil",
+    "arachis hypogaea seed oil",
     "arachis hypogaea l"
    ],
    "limitText": "20-30 g (Seeds)\r\n5-10 ml (Seed oil)",
@@ -7166,7 +7190,7 @@
     "argyreia speciosa",
     "argyreia speciosa sweet a nervosa",
     "argyreia speciosa sweet",
-    "a nervosa"
+    "argyreia nervosa"
    ],
    "limitText": "3-5 g (Root)\r\n1-2 g (Seed)",
    "limits": [
@@ -7209,7 +7233,7 @@
     "armoracia lapathifolia",
     "armoracia lapathifolia gilib a rusticana gaertn",
     "armoracia lapathifolia gilib",
-    "a rusticana gaertn"
+    "armoracia rusticana gaertn"
    ],
    "limitText": "2 -5 g",
    "limits": [
@@ -7246,10 +7270,10 @@
     "artemisia absinthium linn a vulgaris a officinalis linn a maritima a dracunculus a annua",
     "artemisia absinthium linn",
     "a vulgaris",
-    "a officinalis linn",
-    "a maritima",
-    "a dracunculus",
-    "a annua"
+    "artemisia officinalis linn",
+    "artemisia maritima",
+    "artemisia dracunculus",
+    "artemisia annua"
    ],
    "limitText": "1-2 g",
    "limits": [
@@ -7365,7 +7389,7 @@
     "ratanjot",
     "arnebia nobilis",
     "arnebia nobilis a benthamii",
-    "a benthamii"
+    "arnebia benthamii"
    ],
    "limitText": "2-4 g",
    "limits": [
@@ -7708,7 +7732,7 @@
     "bambusa arundinacea",
     "bambusa arundinacea willd b bambos linn seed crystals",
     "bambusa arundinacea willd",
-    "b bambos linn",
+    "bambusa bambos linn",
     "crystals"
    ],
    "limitText": "20-30 g (as fresh - Tender shoots)\r\n20-30 g (as powder - Seed)\r\n0.5-2 g (as powder - Crystals - Bansalochan)",
@@ -7832,11 +7856,12 @@
     "kachnar",
     "bauhinia variegata",
     "bauhinia variegata l b purpureal b tomentosa linn b racemosa b malabarica roxb",
+    "bauhinia variegata b purpureal b tomentosa linn b racemosa b malabarica roxb",
     "bauhinia variegata l",
-    "b purpureal",
-    "b tomentosa linn",
-    "b racemosa",
-    "b malabarica roxb"
+    "bauhinia purpureal",
+    "bauhinia tomentosa linn",
+    "bauhinia racemosa",
+    "bauhinia malabarica roxb"
    ],
    "limitText": "1-3 g (Bark)\r\n10-20 ml (as juice - Flower / Buds - Kurvindar/Kovindar)\r\n0.5 1 g (Extract)",
    "limits": [
@@ -7932,9 +7957,9 @@
     "berberis aristata",
     "berberis aristata dc b asiatica b lycium b vulgaris",
     "berberis aristata dc",
-    "b asiatica",
-    "b lycium",
-    "b vulgaris"
+    "berberis asiatica",
+    "berberis lycium",
+    "berberis vulgaris"
    ],
    "limitText": "5-10 g (Fruit / Leaf / Root / Stem)\r\n0.5-1 g (Root extract/ Stem extract - Rasaunt)",
    "limits": [
@@ -8056,7 +8081,7 @@
     "blepharis edulis",
     "blepharis edulis pers b linariaefolis",
     "blepharis edulis pers",
-    "b linariaefolis"
+    "blepharis linariaefolis"
    ],
    "limitText": "5-10 g (for decoction - Root)\r\n3-6 g (Seed)",
    "limits": [
@@ -8099,8 +8124,10 @@
     "itsit",
     "boerhavia diffusa",
     "boerhavia diffusa l hook f b verticillata",
+    "boerhavia diffusa hook f b verticillata",
     "boerhavia diffusa l hook f",
-    "b verticillata"
+    "boerhavia diffusa hook f",
+    "boerhavia verticillata"
    ],
    "limitText": "20-30 g (for decoction - Aerial part)\r\n1-3 g (as powder - Aerial part)\r\n10-15 g (for decoction - Root - Bishkhapra)\r\n1-3 g (as powder - Root)",
    "limits": [
@@ -8163,7 +8190,7 @@
     "bombax malabarica",
     "bombax malabarica salmalia malabarica b ceiba l",
     "salmalia malabarica",
-    "b ceiba l"
+    "bombax ceiba l"
    ],
    "limitText": "5-10 g (Bark)\r\n10-20 ml (as juice - Flower)\r\n2-5 g (as powder - Flower)\r\n1-3 g (as powder - Gum/Root)",
    "limits": [
@@ -8309,7 +8336,8 @@
     "sarshap",
     "sarson",
     "brassica campestris",
-    "brassica campestris l clapham"
+    "brassica campestris l clapham",
+    "brassica campestris clapham"
    ],
    "limitText": "10-20 g (as paste - Seed)\r\n10-20 ml (Seed oil)\r\n10-30 g (as fresh - Leaf)",
    "limits": [
@@ -8363,7 +8391,7 @@
     "brassica juncea",
     "brassica juncea czern b nigra linn",
     "brassica juncea czern",
-    "b nigra linn"
+    "brassica nigra linn"
    ],
    "limitText": "1-2 g (Seed)\r\n10-20 g (as fresh - Leaf)",
    "limits": [
@@ -8482,7 +8510,7 @@
     "butea monosperma",
     "butea monosperma taub b frondosa",
     "butea monosperma taub",
-    "b frondosa"
+    "butea frondosa"
    ],
    "limitText": "1 3 g (Seed)\r\n0.5-1.5 g (Gum)\r\n5-10 g (for decoction - Root/Bark)",
    "limits": [
@@ -8759,7 +8787,7 @@
     "capparis decidua",
     "capparis decidua edgew c aphylla edgew",
     "capparis decidua edgew",
-    "c aphylla edgew"
+    "capparis aphylla edgew"
    ],
    "limitText": "10-20 g",
    "limits": [
@@ -8794,7 +8822,7 @@
     "capparis seppiara",
     "capparis seppiara linn c spinosa linn",
     "capparis seppiara linn",
-    "c spinosa linn"
+    "capparis spinosa linn"
    ],
    "limitText": "5 10 g (as powder / for decoction)",
    "limits": [
@@ -8827,7 +8855,8 @@
     "hari mirch",
     "lal mirch",
     "capsicum annum",
-    "capsicum annum l var annum"
+    "capsicum annum l var annum",
+    "capsicum annum var annum"
    ],
    "limitText": "1-5 g (Unripe fruit) (Not recommended for children below 5 years)\r\n0.5-1 g (as powder - Ripe fruit) (Not recommended for children below 5 years)",
    "limits": [
@@ -8957,8 +8986,9 @@
     "karounda",
     "carissa carandas",
     "carissa carandas l c spinarum l",
+    "carissa carandas c spinarum l",
     "carissa carandas l",
-    "c spinarum l"
+    "carissa spinarum l"
    ],
    "limitText": "10 20 g (Fruit)\r\n10-20 g (for decoction - Bark - Garnaa)",
    "limits": [
@@ -9152,8 +9182,9 @@
     "chakwad",
     "cassia tora",
     "cassia tora l c alata l",
+    "cassia tora c alata l",
     "cassia tora l",
-    "c alata l"
+    "cassia alata l"
    ],
    "limitText": "10-20 g/ml (Leaf/Juice)\r\n3-5 g (as powder - Seed)",
    "limits": [
@@ -9239,8 +9270,8 @@
     "senna",
     "cassia angustifolia",
     "cassia angustifolia c acutifolia c senna l",
-    "c acutifolia",
-    "c senna l"
+    "cassia acutifolia",
+    "cassia senna l"
    ],
    "limitText": "0.5 – 2 g (as powder - Seed/Leaf)\r\n125 – 250 mg (Extract)",
    "limits": [
@@ -9325,7 +9356,8 @@
     "surwali",
     "safed murga",
     "celosia argentea",
-    "celosia argentea l var argentea"
+    "celosia argentea l var argentea",
+    "celosia argentea var argentea"
    ],
    "limitText": "3-6 g",
    "limits": [
@@ -9578,8 +9610,8 @@
     "musali",
     "chlorophytum borivillianum",
     "chlorophytum borivillianum c arundinaceum c tuberosum",
-    "c arundinaceum",
-    "c tuberosum"
+    "chlorophytum arundinaceum",
+    "chlorophytum tuberosum"
    ],
    "limitText": "3 – 6 g (as powder)",
    "limits": [
@@ -9722,7 +9754,7 @@
     "cinnamomum tamala nees eberm c wightii",
     "cinnamomum tamala nees",
     "eberm",
-    "c wightii"
+    "cinnamomum wightii"
    ],
    "limitText": "2-3 g",
    "limits": [
@@ -9757,8 +9789,8 @@
     "cinnamomum zeylanicum",
     "cinnamomum zeylanicum blume c cassia c aromaticum",
     "cinnamomum zeylanicum blume",
-    "c cassia",
-    "c aromaticum"
+    "cinnamomum cassia",
+    "cinnamomum aromaticum"
    ],
    "limitText": "1-2 g (Not recommended during pregnancy)",
    "limits": [
@@ -9793,7 +9825,8 @@
     "patha",
     "padhi",
     "cissampelos pareria",
-    "cissampelos pareria l var hirsuta forman"
+    "cissampelos pareria l var hirsuta forman",
+    "cissampelos pareria var hirsuta forman"
    ],
    "limitText": "3 – 6 g (as powder)",
    "limits": [
@@ -9997,8 +10030,8 @@
     "citrus aurantifolia",
     "citrus aurantifolia swingle c medica c acida roxb",
     "citrus aurantifolia swingle",
-    "c medica",
-    "c acida roxb"
+    "citrus medica",
+    "citrus acida roxb"
    ],
    "limitText": "3-5 ml (as juice)",
    "limits": [
@@ -10108,7 +10141,8 @@
     "turanuj",
     "bijoura",
     "citrus medica",
-    "citrus medica l var medica"
+    "citrus medica l var medica",
+    "citrus medica var medica"
    ],
    "limitText": "5-10 ml (as juice)",
    "limits": [
@@ -10356,8 +10390,8 @@
     "coccinia grandis",
     "coccinia grandis voigt c indica c cardifolia",
     "coccinia grandis voigt",
-    "c indica",
-    "c cardifolia"
+    "coccinia indica",
+    "coccinia cardifolia"
    ],
    "limitText": "5-10 g (Leaf) (Not recommended for children below 5 years)\r\n3-6 g (as powder - Stem)\r\n3-6 g (as powder - Whole plant)\r\n5-10 ml (as juice - Whole plant)\r\n20-50 g (as fresh - Fruit)",
    "limits": [
@@ -10565,7 +10599,7 @@
     "coffee",
     "coffea arabica",
     "coffea arabica c robusta",
-    "c robusta"
+    "coffea robusta"
    ],
    "limitText": "3-5 g (Not recommended for children below 5 years)",
    "limits": [
@@ -10602,8 +10636,8 @@
     "parn yavani",
     "coleus forskohlii",
     "coleus forskohlii c aromaticus c barbatus",
-    "c aromaticus",
-    "c barbatus"
+    "coleus aromaticus",
+    "coleus barbatus"
    ],
    "limitText": "3-5 g (as powder) (Not recommended for children below 5 years)",
    "limits": [
@@ -10912,7 +10946,7 @@
     "coptis teeta",
     "coptis teeta wall c chinensis syn",
     "coptis teeta wall",
-    "c chinensis syn"
+    "coptis chinensis syn"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -10949,9 +10983,10 @@
     "chench",
     "corchorus acutangulus",
     "corchorus acutangulus lam c capasularis l c olitorius l",
+    "corchorus acutangulus lam c capasularis c olitorius l",
     "corchorus acutangulus lam",
-    "c capasularis l",
-    "c olitorius l"
+    "corchorus capasularis l",
+    "corchorus olitorius l"
    ],
    "limitText": "10-20 ml (as juice)",
    "limits": [
@@ -11094,7 +11129,7 @@
     "kemuk",
     "costus speciosus",
     "costus speciosus c koeniga",
-    "c koeniga"
+    "costus koeniga"
    ],
    "limitText": "2-4 g (as powder) (Not recommended for children below 5 years)",
    "limits": [
@@ -11131,7 +11166,7 @@
     "crataeva nurvala",
     "crataeva nurvala buch ham c megna dc",
     "crataeva nurvala buch ham",
-    "c megna dc"
+    "crataeva megna dc"
    ],
    "limitText": "10-20 g (for decoction)",
    "limits": [
@@ -11198,9 +11233,12 @@
     "kharbooja",
     "cucumis melo",
     "cucumis melo l c melo l var momordica duthie and fuller c melo l var utilissimus duthie and fuller",
+    "cucumis melo c melo var momordica duthie and fuller c melo var utilissimus duthie and fuller",
     "cucumis melo l",
-    "c melo l var momordica duthie and fuller",
-    "c melo l var utilissimus duthie and fuller"
+    "cucumis melo l var momordica duthie and fuller",
+    "cucumis melo var momordica duthie and fuller",
+    "cucumis melo l var utilissimus duthie and fuller",
+    "cucumis melo var utilissimus duthie and fuller"
    ],
    "limitText": "50-100 g (Fruit)\r\n1-3 g (as powder - Seed)",
    "limits": [
@@ -11633,9 +11671,9 @@
     "cymbopogon citratus",
     "cymbopogon citratus stapf c coloratusstapf c jwarankusa schult c martini wats",
     "cymbopogon citratus stapf",
-    "c coloratusstapf",
-    "c jwarankusa schult",
-    "c martini wats"
+    "cymbopogon coloratusstapf",
+    "cymbopogon jwarankusa schult",
+    "cymbopogon martini wats"
    ],
    "limitText": "1-3 g (as infusion)",
    "limits": [
@@ -11703,8 +11741,9 @@
     "bhadramushtaka",
     "cyperus rotundus",
     "cyperus rotundus l c seariosus r br",
+    "cyperus rotundus c seariosus r br",
     "cyperus rotundus l",
-    "c seariosus r br"
+    "cyperus seariosus r br"
    ],
    "limitText": "2-5 g",
    "limits": [
@@ -11790,8 +11829,7 @@
     "sarvan",
     "desmodium gangeticum",
     "desmodium gangeticum d latifolium",
-    "d latifolium",
-    "latifolium"
+    "desmodium latifolium"
    ],
    "limitText": "5-10 g (for decoction)\r\n2-5 g (as powder)",
    "limits": [
@@ -11876,9 +11914,9 @@
     "shingali",
     "dioscorea alata",
     "dioscorea alata l d deltoidea",
+    "dioscorea alata d deltoidea",
     "dioscorea alata l",
-    "d deltoidea",
-    "deltoidea"
+    "dioscorea deltoidea"
    ],
    "limitText": "10-20 g (Tuber / Aerial bulbs)\r\n0.5-1 g (Extract)",
    "limits": [
@@ -11974,8 +12012,7 @@
     "dioscorea esculenta",
     "dioscorea esculenta burkill d pentaphyla l",
     "dioscorea esculenta burkill",
-    "d pentaphyla l",
-    "pentaphyla l"
+    "dioscorea pentaphyla l"
    ],
    "limitText": "5-10 g",
    "limits": [
@@ -12134,7 +12171,8 @@
     "kulathi gontha",
     "dolichos biflorus",
     "vigna unguiculata",
-    "dolichos biflorus l walp"
+    "dolichos biflorus l walp",
+    "dolichos biflorus walp"
    ],
    "limitText": "20-30 g",
    "limits": [
@@ -12169,7 +12207,8 @@
     "semphali",
     "dolichos lablab",
     "lablab purpureus",
-    "dolichos lablab l sweet"
+    "dolichos lablab l sweet",
+    "dolichos lablab sweet"
    ],
    "limitText": "20-40 g (as seed - Seed)\r\n30-40 g (as fresh - Tender Pod)",
    "limits": [
@@ -12247,8 +12286,9 @@
     "bhangra",
     "eclipta prostata",
     "eclipta prostata l e alba",
+    "eclipta prostata e alba",
     "eclipta prostata l",
-    "e alba"
+    "eclipta alba"
    ],
    "limitText": "3-6 g (as powder)",
    "limits": [
@@ -12350,7 +12390,7 @@
     "elsholtzia cristata",
     "elsholtzia cristata willd e ciliate",
     "elsholtzia cristata willd",
-    "e ciliate"
+    "elsholtzia ciliate"
    ],
    "limitText": "5-10 ml (as juice - Leaf)\r\n2-3 g (Seed)",
    "limits": [
@@ -12492,7 +12532,7 @@
     "embelica tsjeriam",
     "embelica tsjeriam cotton a dc e robusta",
     "embelica tsjeriam cotton a dc",
-    "e robusta"
+    "embelica robusta"
    ],
    "limitText": "5-10 g (as powder)",
    "limits": [
@@ -12603,7 +12643,7 @@
     "euphorbia hidra",
     "euphorbia hidra linn e thymifolis linn",
     "euphorbia hidra linn",
-    "e thymifolis linn"
+    "euphorbia thymifolis linn"
    ],
    "limitText": "3-5 g (as powder)",
    "limits": [
@@ -12638,9 +12678,9 @@
     "sehund",
     "euphorbia neriifolia",
     "euphorbia neriifolia e pilosa e royalana e dracunculoides after boiling leaf latex",
-    "e pilosa",
-    "e royalana",
-    "e dracunculoides after boiling",
+    "euphorbia pilosa",
+    "euphorbia royalana",
+    "euphorbia dracunculoides after boiling",
     "latex"
    ],
    "limitText": "10-20 g (as fresh - Stem)\r\n3-5 g (as fresh - Leaf) (Not recommended for children below 5 years and pregnant women)\r\n20 – 30 mg (Latex)",
@@ -12737,8 +12777,8 @@
     "fagopyrum esculentum",
     "fagopyrum esculentum moench f tataricum gaertn f essence",
     "fagopyrum esculentum moench",
-    "f tataricum gaertn",
-    "f essence"
+    "fagopyrum tataricum gaertn",
+    "fagopyrum essence"
    ],
    "limitText": "30 -50 g",
    "limits": [
@@ -12773,9 +12813,10 @@
     "heeng",
     "ferula asafoetida",
     "ferula asafoetida l syn f foetida regal f narthex boiss",
+    "ferula asafoetida syn f foetida regal f narthex boiss",
     "ferula asafoetida l",
     "syn f foetida regal",
-    "f narthex boiss"
+    "ferula narthex boiss"
    ],
    "limitText": "60- 125 mg (as powder)",
    "limits": [
@@ -12863,8 +12904,9 @@
     "indian fig",
     "ficus carica",
     "ficus carica l f palmata",
+    "ficus carica f palmata",
     "ficus carica l",
-    "f palmata"
+    "ficus palmata"
    ],
    "limitText": "20-30 g (Fruit)\r\n3 – 5 g (as powder - Leaf / Bark)",
    "limits": [
@@ -12948,7 +12990,8 @@
     "kathgulara",
     "kakodumba",
     "ficus hispida",
-    "ficus hispida l f"
+    "ficus hispida l f",
+    "ficus hispida f"
    ],
    "limitText": "10-20 g (Fruit)\r\n3 – 5 g (as powder - Bark)\r\n20-40 ml (as juice - Tender leaf)",
    "limits": [
@@ -13001,7 +13044,7 @@
     "ficus locar",
     "ficus locar buch ham f infectoria",
     "ficus locar buch ham",
-    "f infectoria"
+    "ficus infectoria"
    ],
    "limitText": "5-10 g",
    "limits": [
@@ -13080,8 +13123,10 @@
     "surva vruksha",
     "flacourtia ramontchi",
     "flacourtia ramontchi l herit merr f jangomas raeusch",
+    "flacourtia ramontchi herit merr f jangomas raeusch",
     "flacourtia ramontchi l herit merr",
-    "f jangomas raeusch"
+    "flacourtia ramontchi herit merr",
+    "flacourtia jangomas raeusch"
    ],
    "limitText": "5-10 g",
    "limits": [
@@ -13159,7 +13204,7 @@
     "fumaria vaillantii",
     "fumaria vaillantii hook f and thoms var indica haussk pugsley f parviflora",
     "fumaria vaillantii hook f and thoms var indica haussk pugsley",
-    "f parviflora"
+    "fumaria parviflora"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -13194,7 +13239,7 @@
     "garcinia indica",
     "garcinia indica choisy g cambogia",
     "garcinia indica choisy",
-    "g cambogia"
+    "garcinia cambogia"
    ],
    "limitText": "10-20 ml (as juice - Mature fruit)\r\n5-10 g (as powder)\r\n3-5 g/ml (Butter/ Oil)\r\n1 – 2 g (Extract)",
    "limits": [
@@ -13620,7 +13665,7 @@
     "cotton",
     "gossypium herbaceum",
     "gossypium herbaceum g arboreum l",
-    "g arboreum l"
+    "gossypium arboreum l"
    ],
    "limitText": "10-20 g (Seed)\r\n3 – 6 g (as powder - Root)",
    "limits": [
@@ -13739,8 +13784,8 @@
     "grewia tiliaefolia",
     "grewia tiliaefolia vahl g sclerophylla g optiva",
     "grewia tiliaefolia vahl",
-    "g sclerophylla",
-    "g optiva"
+    "grewia sclerophylla",
+    "grewia optiva"
    ],
    "limitText": "20-30 g (Fruit)\r\n3 – 5 g powder (Bark)",
    "limits": [
@@ -13837,7 +13882,7 @@
     "cleome gynandra",
     "gynandropsis gynandra briq g pentaphyla dc",
     "gynandropsis gynandra briq",
-    "g pentaphyla dc"
+    "gynandropsis pentaphyla dc"
    ],
    "limitText": "1-3 g (as powder - Seed)\r\n10-20 ml (as juice - Whole plant)",
    "limits": [
@@ -13880,8 +13925,8 @@
     "ridhi",
     "habenaria intermedia",
     "habenaria intermedia h acuminata thw h edgeworthi",
-    "h acuminata thw",
-    "h edgeworthi"
+    "habenaria acuminata thw",
+    "habenaria edgeworthi"
    ],
    "limitText": "3-5 g",
    "limits": [
@@ -13916,7 +13961,7 @@
     "hedychium spicatum",
     "hedychium spicatum ham ex smith h album",
     "hedychium spicatum ham ex smith",
-    "h album"
+    "hedychium album"
    ],
    "limitText": "3-5 g",
    "limits": [
@@ -14138,8 +14183,9 @@
     "sea buck thorn",
     "hippophae rhamnoides",
     "hippophae rhamnoides l h salicifolia",
+    "hippophae rhamnoides h salicifolia",
     "hippophae rhamnoides l",
-    "h salicifolia"
+    "hippophae salicifolia"
    ],
    "limitText": "10-20 g (Fruit / Leaf)\r\n0.5-2 g (Extract - Amalvets)",
    "limits": [
@@ -14182,6 +14228,7 @@
     "jau",
     "hordeum vulgare",
     "hordeum vulgare l ash",
+    "hordeum vulgare ash",
     "hordeum vulgare l",
     "ash"
    ],
@@ -14227,8 +14274,8 @@
     "tal makhana",
     "hygrophila spinose",
     "hygrophila spinose h auriculata syn h schull",
-    "h auriculata syn",
-    "h schull"
+    "hygrophila auriculata syn",
+    "hygrophila schull"
    ],
    "limitText": "3 – 6 g (Seed)\r\n1 – 3 g (as ash - Whole plant)",
    "limits": [
@@ -14377,7 +14424,7 @@
     "inula racemosa",
     "inula racemosa hook i roylanna non dc",
     "inula racemosa hook",
-    "i roylanna non dc"
+    "inula roylanna non dc"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -14412,7 +14459,7 @@
     "ipomoea aquatica",
     "ipomoea aquatica forssk i raptans por",
     "ipomoea aquatica forssk",
-    "i raptans por"
+    "ipomoea raptans por"
    ],
    "limitText": "20-30 g",
    "limits": [
@@ -14563,7 +14610,7 @@
     "juglans regia",
     "juglans regia linn j cineraria l",
     "juglans regia linn",
-    "j cineraria l"
+    "juglans cineraria l"
    ],
    "limitText": "10-20 g (Fruit/Endosperm)\r\n3-5 g (Leaf/Bark)",
    "limits": [
@@ -14640,7 +14687,7 @@
     "jusmin auriculata",
     "jusmin auriculata vahl j humile linn",
     "jusmin auriculata vahl",
-    "j humile linn"
+    "jusmin humile linn"
    ],
    "limitText": "3-5 g",
    "limits": [
@@ -14676,7 +14723,7 @@
     "jusmn officinale",
     "jusmn officinale linn j grandiflorum",
     "jusmn officinale linn",
-    "j grandiflorum"
+    "jusmn grandiflorum"
    ],
    "limitText": "3-5 g",
    "limits": [
@@ -14825,8 +14872,8 @@
     "jarul",
     "lagerstroemia indica",
     "lagerstroemia indica l parviflora",
-    "l parviflora",
-    "parviflora"
+    "lagerstroemia indica parviflora",
+    "lagerstroemia parviflora"
    ],
    "limitText": "6 - 12 g (as powder - Leaf)\r\n1-2 g (Extract - Frash/ Faransh)",
    "limits": [
@@ -14999,9 +15046,9 @@
     "guma",
     "leucas cephalotus",
     "leucas cephalotus spreng l aspera",
+    "leucas cephalotus spreng aspera",
     "leucas cephalotus spreng",
-    "l aspera",
-    "aspera"
+    "leucas aspera"
    ],
    "limitText": "20-30 g (as fresh)\r\n3-5 g (as powder)",
    "limits": [
@@ -15217,9 +15264,9 @@
     "rajkoshataki",
     "luffa cylindrica",
     "luffa cylindrica m roem l echinata",
+    "luffa cylindrica m roem echinata",
     "luffa cylindrica m roem",
-    "l echinata",
-    "echinata"
+    "luffa echinata"
    ],
    "limitText": "20-40 g (as fresh - Fruit)\r\n1-3 g (as powder - Seed)",
    "limits": [
@@ -15297,7 +15344,7 @@
     "madhuca indica",
     "madhuca indica gmel macbride var m longifolia macbride var latifolia",
     "madhuca indica gmel macbride var",
-    "m longifolia macbride var latifolia"
+    "madhuca longifolia macbride var latifolia"
    ],
    "limitText": "10-15 g (as flower - Flower)\r\n10-15 g (Fruit)\r\n2-5 ml (Seed oil - Koyna ka tail)",
    "limits": [
@@ -15350,8 +15397,9 @@
     "gulkhair",
     "malva sylvestris",
     "malva sylvestris l m rotundifolia",
+    "malva sylvestris m rotundifolia",
     "malva sylvestris l",
-    "m rotundifolia"
+    "malva rotundifolia"
    ],
    "limitText": "5-7 g (as powder - Fruit)\r\n3-6 g (as powder - Leaf)",
    "limits": [
@@ -15580,10 +15628,11 @@
     "pudina",
     "mentha spicata",
     "mentha spicata l m arvensis l m aquatica linn m suaveolans",
+    "mentha spicata m arvensis m aquatica linn m suaveolans",
     "mentha spicata l",
-    "m arvensis l",
-    "m aquatica linn",
-    "m suaveolans"
+    "mentha arvensis l",
+    "mentha aquatica linn",
+    "mentha suaveolans"
    ],
    "limitText": "3-5 g",
    "limits": [
@@ -15617,6 +15666,7 @@
     "sat pudina",
     "mentha piperata",
     "mentha piperata l mentha spp",
+    "mentha piperata mentha spp",
     "mentha piperata l",
     "mentha spp"
    ],
@@ -16014,7 +16064,7 @@
     "moringa oleifera",
     "moringa oleifera lam m concanensis nimmo",
     "moringa oleifera lam",
-    "m concanensis nimmo"
+    "moringa concanensis nimmo"
    ],
    "limitText": "10-20 g (as fresh or paste - Leaf)\r\n2-5 g (as powder - Leaf)\r\n2-6 g (as fresh - Seed)\r\n40-80 g (as fresh - Pod)\r\n2-5 g (as powder - Pod)\r\n10-20 g (as fresh - Flower)\r\n0.5-1 g (Extract of Bark/ Leaf/Fruit)",
    "limits": [
@@ -16102,9 +16152,10 @@
     "toot",
     "morus alba",
     "morus alba l m indica m nigra",
+    "morus alba m indica m nigra",
     "morus alba l",
-    "m indica",
-    "m nigra"
+    "morus indica",
+    "morus nigra"
    ],
    "limitText": "20-30 g (Fruit)\r\n3-5 g (Tender leaf / Bark / Flower)",
    "limits": [
@@ -16146,7 +16197,7 @@
     "guchhi",
     "morchella esculenta",
     "morchella esculenta m elata",
-    "m elata"
+    "morchella elata"
    ],
    "limitText": "10-20 g",
    "limits": [
@@ -16183,7 +16234,7 @@
     "mucuna pruriens",
     "mucuna pruriens dc m prurita honk",
     "mucuna pruriens dc",
-    "m prurita honk"
+    "mucuna prurita honk"
    ],
    "limitText": "10-20 g (for decoction after processing - Root)\r\n20-30 g (as fresh after processing - Pod)\r\n3-6 g (Seed)\r\n0.5-1 g (Extract)",
    "limits": [
@@ -16246,7 +16297,7 @@
     "murraya koenigii",
     "murraya koenigii spreng m exotica linn",
     "murraya koenigii spreng",
-    "m exotica linn"
+    "murraya exotica linn"
    ],
    "limitText": "5-10 g",
    "limits": [
@@ -16352,7 +16403,7 @@
     "myrica esculenta",
     "myrica esculenta buch ham m nagi hook",
     "myrica esculenta buch ham",
-    "m nagi hook"
+    "myrica nagi hook"
    ],
    "limitText": "5-10 g (Fruit)\r\n2-3 g (Bark)",
    "limits": [
@@ -16484,7 +16535,7 @@
     "nardostachys jatamansi",
     "nardostachys jatamansi dc n grandiflora",
     "nardostachys jatamansi dc",
-    "n grandiflora"
+    "nardostachys grandiflora"
    ],
    "limitText": "2-5 g (Stem/Aerial parts)\r\n0.25-0.50 g (Extract)",
    "limits": [
@@ -16528,7 +16579,7 @@
     "piriya haalim",
     "nasturtium officinale",
     "nasturtium officinale n aquaticum",
-    "n aquaticum"
+    "nasturtium aquaticum"
    ],
    "limitText": "10-20 g",
    "limits": [
@@ -16627,8 +16678,8 @@
     "nymphaea alba",
     "nymphaea alba linn n rubra n stellate",
     "nymphaea alba linn",
-    "n rubra",
-    "n stellate"
+    "nymphaea rubra",
+    "nymphaea stellate"
    ],
    "limitText": "10-20 g (Rhizome/ Seed)\r\n3-6 g (Flower)",
    "limits": [
@@ -16783,8 +16834,9 @@
     "niajboo",
     "ocimum basilicum",
     "ocimum basilicum l o pilosum wild",
+    "ocimum basilicum o pilosum wild",
     "ocimum basilicum l",
-    "o pilosum wild"
+    "ocimum pilosum wild"
    ],
    "limitText": "3-6 ml (as juice - Leaf)\r\n1-3 g (as powder)\r\n125-250 mg (Seed)\r\n0.25-0.50 g (Extract)",
    "limits": [
@@ -17021,7 +17073,7 @@
     "ratanjot",
     "onosma hispidum",
     "onosma hispidum o echioides linn",
-    "o echioides linn"
+    "onosma echioides linn"
    ],
    "limitText": "3-5 g",
    "limits": [
@@ -17090,7 +17142,7 @@
     "keetjaadi",
     "ophiocordyceps sinensis",
     "ophiocordyceps sinensis o indica d don",
-    "o indica d don"
+    "ophiocordyceps indica d don"
    ],
    "limitText": "20-60 mg",
    "limits": [
@@ -17124,7 +17176,7 @@
     "chhiter thohar",
     "opuntia vulgaris",
     "opuntia vulgaris o dillenii",
-    "o dillenii"
+    "opuntia dillenii"
    ],
    "limitText": "10-20 g (as fresh)",
    "limits": [
@@ -17159,7 +17211,8 @@
     "salam mishu",
     "orchis latifolia",
     "dactylorhiza hategeria",
-    "orchis latifolia l soo"
+    "orchis latifolia l soo",
+    "orchis latifolia soo"
    ],
    "limitText": "3-5 g (as powder)",
    "limits": [
@@ -17193,6 +17246,7 @@
     "marnaa",
     "origanum majorana",
     "origanum majorana l majorana hostensis",
+    "origanum majorana majorana hostensis",
     "origanum majorana l",
     "majorana hostensis"
    ],
@@ -17380,8 +17434,8 @@
     "panax pseudo",
     "panax pseudo ginseng wall p quinquefolium linn p schinseg knees",
     "panax pseudo ginseng wall",
-    "p quinquefolium linn",
-    "p schinseg knees"
+    "panax quinquefolium linn",
+    "panax schinseg knees"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -17416,8 +17470,10 @@
     "kewada",
     "pandanus odoratissimus",
     "pandanus odoratissimus l f p facicularis linn",
+    "pandanus odoratissimus f p facicularis linn",
     "pandanus odoratissimus l f",
-    "p facicularis linn"
+    "pandanus odoratissimus f",
+    "pandanus facicularis linn"
    ],
    "limitText": "2-5 drops (Oil)\r\n2-5 g (Flower)",
    "limits": [
@@ -17643,7 +17699,8 @@
    "aliases": [
     "bajra",
     "pennisetum typhoideum",
-    "pennisetum typhoideum l c rich k schum"
+    "pennisetum typhoideum l c rich k schum",
+    "pennisetum typhoideum c rich k schum"
    ],
    "limitText": "20-40 g",
    "limits": [
@@ -17826,7 +17883,8 @@
     "urad kale",
     "phaseolus mungo",
     "vigna mungo",
-    "phaseolus mungo l hepper"
+    "phaseolus mungo l hepper",
+    "phaseolus mungo hepper"
    ],
    "limitText": "20-50 g (as pulse)",
    "limits": [
@@ -17861,8 +17919,9 @@
     "moong",
     "phaseolus radiatus",
     "phaseolus radiatus l p trilobus sensu",
+    "phaseolus radiatus p trilobus sensu",
     "phaseolus radiatus l",
-    "p trilobus sensu"
+    "phaseolus trilobus sensu"
    ],
    "limitText": "50-100 g (as pulse)",
    "limits": [
@@ -17897,8 +17956,9 @@
     "kidney bean",
     "phaseolus vulgaris",
     "phaseolus vulgaris l p namus linn",
+    "phaseolus vulgaris p namus linn",
     "phaseolus vulgaris l",
-    "p namus linn"
+    "phaseolus namus linn"
    ],
    "limitText": "10-20 g (as pulse)",
    "limits": [
@@ -17967,7 +18027,7 @@
     "phoenix sylvestris",
     "phoenix sylvestris roxb p acaulis",
     "phoenix sylvestris roxb",
-    "p acaulis"
+    "phoenix acaulis"
    ],
    "limitText": "20-30 g (Fruit)\r\n30-50 ml (as fresh juice - Nira (Sap) - Khajoor)",
    "limits": [
@@ -18011,8 +18071,8 @@
     "bhui amla",
     "phyllanthus amarus",
     "phyllanthus amarus p urinaria p fraternus webster",
-    "p urinaria",
-    "p fraternus webster"
+    "phyllanthus urinaria",
+    "phyllanthus fraternus webster"
    ],
    "limitText": "5-10 g (Plant)\r\n0.5-1 g (Extract - Tamlaki)",
    "limits": [
@@ -18157,7 +18217,7 @@
     "picorhiza kurroa",
     "picorhiza kurroa royle ex benth p scrophularii flora",
     "picorhiza kurroa royle ex benth",
-    "p scrophularii flora"
+    "picorhiza scrophularii flora"
    ],
    "limitText": "1-3 g (as powder - Root)\r\n125-250 mg (Extract)",
    "limits": [
@@ -18242,7 +18302,7 @@
     "saral",
     "pinus excelsa",
     "pinus excelsa p wallichiana",
-    "p wallichiana"
+    "pinus wallichiana"
    ],
    "limitText": "5-10 g (Fruit)\r\n1-2 ml (Oil)\r\n2 – 3 g (Bark) (Not recommended for children below 5 years)",
    "limits": [
@@ -18349,7 +18409,7 @@
     "cheel",
     "pinus roxburghii",
     "pinus roxburghii p longifolia roxb",
-    "p longifolia roxb"
+    "pinus longifolia roxb"
    ],
    "limitText": "10-20 g (Fruit / Oleoresin)\r\n1-2 g (Oleoresin)\r\n1-2 ml (Oil) (Not recommended for children below 5 years)",
    "limits": [
@@ -18441,7 +18501,7 @@
     "piper chaba",
     "piper chaba hunter p officinarum",
     "piper chaba hunter",
-    "p officinarum"
+    "piper officinarum"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -18474,7 +18534,8 @@
     "kankola",
     "kabab chini",
     "piper cubeba",
-    "piper cubeba l f"
+    "piper cubeba l f",
+    "piper cubeba f"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -18509,8 +18570,9 @@
     "magha",
     "piper longum",
     "piper longum l p retrofractum linn",
+    "piper longum p retrofractum linn",
     "piper longum l",
-    "p retrofractum linn"
+    "piper retrofractum linn"
    ],
    "limitText": "0.5-2 g (as powder) (Not recommended for prolonged use)",
    "limits": [
@@ -18712,8 +18774,8 @@
     "plantago ovata",
     "plantago ovata forssk p major linn p lanceolata linn",
     "plantago ovata forssk",
-    "p major linn",
-    "p lanceolata linn"
+    "plantago major linn",
+    "plantago lanceolata linn"
    ],
    "limitText": "5-10 g (Seed)\r\n5 – 10 g (Husk)",
    "limits": [
@@ -18758,7 +18820,7 @@
     "plumbago zeylanica",
     "plumbago zeylanica linn p indica",
     "plumbago zeylanica linn",
-    "p indica"
+    "plumbago indica"
    ],
    "limitText": "1-2 g (as powder) after purification (Not recommended for children below 5 years and pregnant women)",
    "limits": [
@@ -18831,7 +18893,7 @@
     "pongania pinnorta",
     "pongania pinnorta pierre p glabra syn",
     "pongania pinnorta pierre",
-    "p glabra syn"
+    "pongania glabra syn"
    ],
    "limitText": "1-3 g (as powder - Seed)\r\n3-5 g (Leaf/ Stem/ Bark)\r\n1-2ml (Oil)",
    "limits": [
@@ -18947,8 +19009,9 @@
     "nonia sag",
     "portulaca oleracea",
     "portulaca oleracea l p quadrifida l",
+    "portulaca oleracea p quadrifida l",
     "portulaca oleracea l",
-    "p quadrifida l"
+    "portulaca quadrifida l"
    ],
    "limitText": "20-30 g (as fresh)",
    "limits": [
@@ -18981,8 +19044,8 @@
     "agnimanth",
     "premna integrifolia",
     "premna integrifolia p latifolia p tomentosa",
-    "p latifolia",
-    "p tomentosa"
+    "premna latifolia",
+    "premna tomentosa"
    ],
    "limitText": "5-10 g (as powder)",
    "limits": [
@@ -19018,7 +19081,7 @@
     "prosopis spicegera linn p cineriaria druce p stephanianna",
     "prosopis spicegera linn",
     "p cineriaria druce",
-    "p stephanianna"
+    "prosopis stephanianna"
    ],
    "limitText": "20-30 g (as fresh - Pods)\r\n3-6 g (as powder - Leaf / Bark /Flower)",
    "limits": [
@@ -19158,7 +19221,7 @@
     "prunus cerasoides",
     "prunus cerasoides d dons p puddum roxb",
     "prunus cerasoides d dons",
-    "p puddum roxb"
+    "prunus puddum roxb"
    ],
    "limitText": "1-3 g (as powder - Wood)\r\n1 -2 g (Flower)",
    "limits": [
@@ -19203,7 +19266,7 @@
     "prunus domestika",
     "prunus domestika linn p communis huds",
     "prunus domestika linn",
-    "p communis huds"
+    "prunus communis huds"
    ],
    "limitText": "5-10 g (as dried fruit - Fruit)\r\n2-3 ml (Seed Oil)\r\n200 mg , Max (Stem extract) (not recommended for usage beyond 30 days.)",
    "limits": [
@@ -19260,7 +19323,7 @@
     "prunus persica",
     "prunus persica batsch p vulgaris nutt",
     "prunus persica batsch",
-    "p vulgaris nutt"
+    "prunus vulgaris nutt"
    ],
    "limitText": "10-20 g",
    "limits": [
@@ -19785,8 +19848,8 @@
     "rhododendron arboreum",
     "rhododendron arboreum sm r campanulatum r lepidotum wall",
     "rhododendron arboreum sm",
-    "r campanulatum",
-    "r lepidotum wall"
+    "rhododendron campanulatum",
+    "rhododendron lepidotum wall"
    ],
    "limitText": "10-20 g (Flower)\r\n1-2 g (Extract - Burans)",
    "limits": [
@@ -19830,7 +19893,7 @@
     "rheum emodi",
     "rheum emodi wall ex meissn r officinale",
     "rheum emodi wall ex meissn",
-    "r officinale"
+    "rheum officinale"
    ],
    "limitText": "0.5-1 g (Leaf)\r\n1 – 2 g (Root / Stem)",
    "limits": [
@@ -19874,7 +19937,7 @@
     "rhus parviflora",
     "rhus parviflora roxb ex dc r coriaria linn",
     "rhus parviflora roxb ex dc",
-    "r coriaria linn"
+    "rhus coriaria linn"
    ],
    "limitText": "30-75 g",
    "limits": [
@@ -19961,9 +20024,10 @@
     "taaruni",
     "rosa alba",
     "rosa alba l r centifolia l r damascena mill",
+    "rosa alba r centifolia r damascena mill",
     "rosa alba l",
-    "r centifolia l",
-    "r damascena mill"
+    "rosa centifolia l",
+    "rosa damascena mill"
    ],
    "limitText": "10-20 g (Flower)\r\n2 – 5 drops (Oil (distilled))",
    "limits": [
@@ -20072,10 +20136,11 @@
     "chukra",
     "rumex vesicarius",
     "rumex vesicarius l r nepalensis r maritimus r acetosella",
+    "rumex vesicarius r nepalensis r maritimus r acetosella",
     "rumex vesicarius l",
-    "r nepalensis",
-    "r maritimus",
-    "r acetosella"
+    "rumex nepalensis",
+    "rumex maritimus",
+    "rumex acetosella"
    ],
    "limitText": "10-20 g (Not recommended for children below 5 years)",
    "limits": [
@@ -20111,7 +20176,7 @@
     "kaasha",
     "saccharum munja roxb s spontaneum linn",
     "saccharum munja roxb",
-    "s spontaneum linn"
+    "saccharum spontaneum linn"
    ],
    "limitText": "10-20 g (for decoction)\r\n6-10 g (as powder)",
    "limits": [
@@ -20153,7 +20218,8 @@
     "iiksashu",
     "ganna",
     "saccharum officinarum",
-    "saccharum officinarum l stem"
+    "saccharum officinarum l stem",
+    "saccharum officinarum stem"
    ],
    "limitText": "100-200 ml (as juice - Stem - Juice)\r\n5-15 g (for decoction - Root) (Not recommended for diabetics)\r\n15-30 g (Sugar - Chini / Shakkar) (Not recommended for diabetics)\r\n15-30 g (Jaggery - Gud) (Not recommended for diabetics)",
    "limits": [
@@ -20218,11 +20284,12 @@
     "anakoranti ke mula",
     "salacia chinensis",
     "salacia chinensis l salacia oblonga wall ex wight and arn salacia reticulata wight s roxburghii s macrosperma",
+    "salacia chinensis salacia oblonga wall ex wight and arn salacia reticulata wight s roxburghii s macrosperma",
     "salacia chinensis l",
     "salacia oblonga wall ex wight and arn",
     "salacia reticulata wight",
-    "s roxburghii",
-    "s macrosperma"
+    "salacia roxburghii",
+    "salacia macrosperma"
    ],
    "limitText": "5-10 g (for decoction - Root /Stem)\r\n0.5-1 g (Extract of root or stem - Saptrangi)",
    "limits": [
@@ -20267,10 +20334,10 @@
     "salix alba",
     "salix albalinn s babylonica s capra s frag lis s tetraspermi",
     "salix albalinn",
-    "s babylonica",
-    "s capra",
-    "s frag lis",
-    "s tetraspermi"
+    "salix babylonica",
+    "salix capra",
+    "salix frag lis",
+    "salix tetraspermi"
    ],
    "limitText": "10-20 g (for decoction)\r\n3-6 g (as powder)",
    "limits": [
@@ -20313,7 +20380,7 @@
     "bada pelu",
     "salvadora persica",
     "salvadora persica s oleoides",
-    "s oleoides"
+    "salvadora oleoides"
    ],
    "limitText": "5-10 g",
    "limits": [
@@ -20348,8 +20415,8 @@
     "salvia aegiptica",
     "salvia aegiptica linn s moorcrafliana s officinalis",
     "salvia aegiptica linn",
-    "s moorcrafliana",
-    "s officinalis"
+    "salvia moorcrafliana",
+    "salvia officinalis"
    ],
    "limitText": "1-2 g (Seed)\r\n3-5 g (as leaf powder - Plant)",
    "limits": [
@@ -20433,7 +20500,7 @@
     "saraca asoca",
     "saraca asoca roxb s indica",
     "saraca asoca roxb",
-    "s indica"
+    "saraca indica"
    ],
    "limitText": "5-10 g (Not recommended for children below 5 years)",
    "limits": [
@@ -20469,7 +20536,7 @@
     "kuth",
     "saussurea lappa",
     "saussurea lappa s costus",
-    "s costus"
+    "saussurea costus"
    ],
    "limitText": "3-5 g (Root/Rhizome) (Not recommended for children below 5 years)\r\n5-10 drops (Oil)",
    "limits": [
@@ -20549,7 +20616,7 @@
     "scirpus kysoor",
     "scirpus kysoor roxb palla s tuberosus desf",
     "scirpus kysoor roxb palla",
-    "s tuberosus desf"
+    "scirpus tuberosus desf"
    ],
    "limitText": "20-50 g (as fresh)",
    "limits": [
@@ -20583,8 +20650,8 @@
     "bhuutakoshi",
     "selinum tenuifolium",
     "selinum tenuifolium s vaginatum s monnieri linn",
-    "s vaginatum",
-    "s monnieri linn"
+    "selinum vaginatum",
+    "selinum monnieri linn"
    ],
    "limitText": "1-3 g",
    "limits": [
@@ -20703,7 +20770,7 @@
     "sesbania grandiflora",
     "sesbania grandiflora poir s susben linn",
     "sesbania grandiflora poir",
-    "s susben linn"
+    "sesbania susben linn"
    ],
    "limitText": "10-20 g (as fresh - Flower)\r\n10-20 g (Leaf)",
    "limits": [
@@ -20833,11 +20900,12 @@
     "bariyara",
     "sida cordifolia",
     "sida cordifolia l s rhombifolis linn s acuta s spinose s veronica folia",
+    "sida cordifolia s rhombifolis linn s acuta s spinose s veronica folia",
     "sida cordifolia l",
-    "s rhombifolis linn",
-    "s acuta",
-    "s spinose",
-    "s veronica folia"
+    "sida rhombifolis linn",
+    "sida acuta",
+    "sida spinose",
+    "sida veronica folia"
    ],
    "limitText": "10-20 g (for decoction - Whole plant)\r\n1-2 g (Extract)\r\n1-2 g (Seed - Bariyara)",
    "limits": [
@@ -20889,7 +20957,7 @@
     "sisimbrium rio",
     "sisimbrium riolinn s losetii linn",
     "sisimbrium riolinn",
-    "s losetii linn"
+    "sisimbrium losetii linn"
    ],
    "limitText": "1-3 g (Seed)\r\n3-6 g (as powder - Plant)",
    "limits": [
@@ -20933,8 +21001,8 @@
     "smilax china",
     "smilax chinalinn s glabra roxb s lanceifolia roxb",
     "smilax chinalinn",
-    "s glabra roxb",
-    "s lanceifolia roxb"
+    "smilax glabra roxb",
+    "smilax lanceifolia roxb"
    ],
    "limitText": "60-125 mg (as powder)",
    "limits": [
@@ -20968,9 +21036,9 @@
     "kantkari shavet",
     "solanum indicum",
     "solanum indicum s surattense s torvum s trilobetum linn",
-    "s surattense",
-    "s torvum",
-    "s trilobetum linn"
+    "solanum surattense",
+    "solanum torvum",
+    "solanum trilobetum linn"
    ],
    "limitText": "5-10 g (for decoction - Whole plant/ Root / Fruit)\r\n0.5-1 g (Extract - Kateli)",
    "limits": [
@@ -21266,8 +21334,8 @@
     "chiraita",
     "swertia chirayita",
     "swertia chirayita s ciliata s angustifolia",
-    "s ciliata",
-    "s angustifolia"
+    "swertia ciliata",
+    "swertia angustifolia"
    ],
    "limitText": "3-5 g (Whole plant)\r\n0.5-1 g (Extract - Chiraita)",
    "limits": [
@@ -21311,7 +21379,7 @@
     "symplocos racemose",
     "symplocos racemose roxb s paniculata thunb",
     "symplocos racemose roxb",
-    "s paniculata thunb"
+    "symplocos paniculata thunb"
    ],
    "limitText": "3-5 g",
    "limits": [
@@ -21344,7 +21412,8 @@
     "lavanga",
     "laung",
     "syzygium aromaticum",
-    "syzygium aromaticum merr and l perry"
+    "syzygium aromaticum merr and l perry",
+    "syzygium aromaticum merr and perry"
    ],
    "limitText": "0.5-1 g",
    "limits": [
@@ -21454,8 +21523,9 @@
     "tamarind",
     "tamarindus indica",
     "tamarindus indica l t officinalis hk",
+    "tamarindus indica t officinalis hk",
     "tamarindus indica l",
-    "t officinalis hk"
+    "tamarindus officinalis hk"
    ],
    "limitText": "2-5 g (Fruit pulp) (Not recommended during skin ailments)\r\n5-10 g (Seed)",
    "limits": [
@@ -21891,7 +21961,7 @@
     "van paalak",
     "tetragonia expansa",
     "tetragonia expansa t tetragonoides pall",
-    "t tetragonoides pall"
+    "tetragonia tetragonoides pall"
    ],
    "limitText": "20-50 g (as fresh)\r\n5-10 g (as powder)",
    "limits": [
@@ -22010,8 +22080,9 @@
     "ban ajwain",
     "thymus serpyllum",
     "thymus serpyllum auct non l t vulgaris",
+    "thymus serpyllum auct non t vulgaris",
     "thymus serpyllum auct non l",
-    "t vulgaris"
+    "thymus vulgaris"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -22045,7 +22116,7 @@
     "tilia cordata",
     "tilia cordata linn t vulgaris",
     "tilia cordata linn",
-    "t vulgaris"
+    "tilia vulgaris"
    ],
    "limitText": "2-5 g (as powder)",
    "limits": [
@@ -22458,7 +22529,7 @@
     "tinospora cardifolia",
     "tinospora cardifolia miers syn t glabra t crispa linn",
     "tinospora cardifolia miers syn t glabra",
-    "t crispa linn"
+    "tinospora crispa linn"
    ],
    "limitText": "5-10 g (as powder - Roots/Stem)\r\n10-20 ml (for decoction)\r\n0.5-1 g Max (as sattva)\r\n0.5-1 g (Extract)",
    "limits": [
@@ -22520,7 +22591,7 @@
     "trichosanthes bracteata",
     "trichosanthes bracteata lam t palmata roxb",
     "trichosanthes bracteata lam",
-    "t palmata roxb"
+    "trichosanthes palmata roxb"
    ],
    "limitText": "0.5-1 g (as powder) (Not recommended for children below 5 years and pregnant women)",
    "limits": [
@@ -22556,7 +22627,7 @@
     "bicchubuti",
     "urtica parviflora",
     "urtica parviflora u dioica",
-    "u dioica"
+    "urtica dioica"
    ],
    "limitText": "10-20 g (for decoction)",
    "limits": [
@@ -22589,8 +22660,8 @@
     "prishnaparni pithvin",
     "uraria picta",
     "uraria picta u crinita desv u pililifera linn",
-    "u crinita desv",
-    "u pililifera linn"
+    "uraria crinita desv",
+    "uraria pililifera linn"
    ],
    "limitText": "5-10 g (for decoction)\r\n3-5 g (as powder)",
    "limits": [
@@ -22672,7 +22743,7 @@
     "valeriana jatamansi",
     "valeriana jatamansi jones v wallichii",
     "valeriana jatamansi jones",
-    "v wallichii"
+    "valeriana wallichii"
    ],
    "limitText": "1-3 g (as powder)",
    "limits": [
@@ -22705,7 +22776,7 @@
     "pamukha",
     "veronika officinalis",
     "veronika officinalis v teres wall",
-    "v teres wall"
+    "veronika teres wall"
    ],
    "limitText": "0.25 – 1 g",
    "limits": [
@@ -22805,8 +22876,8 @@
     "vanksha",
     "viola odorata",
     "viola odorata v pilosa v sylvestris",
-    "v pilosa",
-    "v sylvestris"
+    "viola pilosa",
+    "viola sylvestris"
    ],
    "limitText": "3-5 g (Whole plant)\r\n1-2 g (Flower)",
    "limits": [
@@ -22893,7 +22964,7 @@
     "sambhaalu",
     "vitex negundo",
     "vitex negundo v trifolia",
-    "v trifolia"
+    "vitex trifolia"
    ],
    "limitText": "1-3 g",
    "limits": [
@@ -22970,7 +23041,7 @@
     "wedelia calendulacea",
     "wedelia calendulacea less mer w biflora dc",
     "wedelia calendulacea less mer",
-    "w biflora dc"
+    "wedelia biflora dc"
    ],
    "limitText": "5-10 g (for decoction)\r\n1-3 g (as powder)",
    "limits": [
@@ -23123,7 +23194,7 @@
     "inderyava",
     "wrightia tinctoria",
     "wrightia tinctoria w tomentosa",
-    "w tomentosa"
+    "wrightia tomentosa"
    ],
    "limitText": "3- 5 g (Bark/Leaf)\r\n1-3 g (Seed)",
    "limits": [
@@ -23338,8 +23409,8 @@
     "zizyphus nummularia",
     "zizyphus nummularia w and a z oenoplia z xylopyra willd",
     "zizyphus nummularia w and a",
-    "z oenoplia",
-    "z xylopyra willd"
+    "zizyphus oenoplia",
+    "zizyphus xylopyra willd"
    ],
    "limitText": "15-30 g (as fresh fruit - Pericarp)\r\n3-6 g (as powder - Leaf)",
    "limits": [
@@ -25075,7 +25146,7 @@
     "daru haridra",
     "berberis vulgaris",
     "berberis vulgaris b aristata b asiatica",
-    "b aristata",
+    "berberis aristata",
     "b asiatica"
    ],
    "limitText": null,
@@ -25601,6 +25672,7 @@
    "form": null,
    "aliases": [
     "citrulline l citrulline dl malate",
+    "citrulline citrulline dl malate",
     "citrulline",
     "l citrulline dl malate",
     "citrulline dl malate"
@@ -26410,7 +26482,7 @@
     "kaphi",
     "coffea arabica",
     "coffea arabica c robusta green coffee seed extract standardized including decaffeinated coffee bean powder extract",
-    "c robusta green coffee seed extract standardized",
+    "coffea robusta green coffee seed extract standardized",
     "including decaffeinated coffee bean powder"
    ],
    "limitText": null,
@@ -27254,7 +27326,7 @@
     "bayberry",
     "myrica cerifera",
     "myrica cerifera m nagi",
-    "m nagi"
+    "myrica nagi"
    ],
    "limitText": null,
    "limits": [],
@@ -27948,7 +28020,7 @@
     "kaddu beej tail",
     "cucurbita pepo",
     "cucurbita pepo c maxima pumpkin seed oil meal",
-    "c maxima pumpkin seed oil",
+    "cucurbita maxima pumpkin seed oil",
     "meal"
    ],
    "limitText": null,
@@ -28080,7 +28152,7 @@
     "rhododendron",
     "rhododendron arboreum",
     "rhododendron arboreum r campanulata",
-    "r campanulata"
+    "rhododendron campanulata"
    ],
    "limitText": null,
    "limits": [],
@@ -28313,7 +28385,7 @@
     "tomato",
     "solanum lycopersicum",
     "solanum lycopersicum s esculentum",
-    "s esculentum"
+    "solanum esculentum"
    ],
    "limitText": null,
    "limits": [],

@@ -102,7 +102,33 @@ function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEn
   } else if (item.materialBasis === 'extract' && /extract|isolate/i.test(entry.botanicalName ?? entry.name)) {
     best += 0.02;
   }
+  // Matches a person must confirm (a probable match, never a confident one):
+  // - "Bromelain (from Pineapple Stem)": the name was found only in a "from ..." source bracket, so the
+  //   line names something made from that source, not the source itself;
+  // - "Meso-Zeaxanthin", "CDP-Choline": the name is the tail of a different, hyphenated compound.
+  if (matchedAlias && !containsPhrase(mainName, matchedAlias)) {
+    const inSourceOnly = item.qualifiers.some((q) => /^from\s/i.test(q.trim()) && containsPhrase(q, matchedAlias)) &&
+      !item.qualifiers.some((q) => !/^from\s/i.test(q.trim()) && containsPhrase(q, matchedAlias));
+    if (inSourceOnly) best = Math.min(best, CONFIDENT_SCORE - 0.05);
+  }
+  if (matchedAlias && hyphenPrefixed([item.name, ...item.qualifiers].join(' '), matchedAlias)) {
+    best = Math.min(best, CONFIDENT_SCORE - 0.05);
+  }
   return { entry, score: Math.min(best, 1.05), matchedAlias };
+}
+
+/** Prefixes that do not change what a compound is: stereo / isomer markers and "N-" in N-acetyl names. */
+const NEUTRAL_PREFIX = /^(l|d|dl|trans|cis|all|alpha|beta|gamma|delta|n|co|s|r|rs)$/i;
+
+/** True when the alias's first word follows "Something-" in the written text: "Meso-Zeaxanthin" vs "zeaxanthin". */
+function hyphenPrefixed(raw: string, alias: string): boolean {
+  const first = alias.split(' ')[0];
+  if (!first || first.length < 3) return false;
+  const re = new RegExp(`(?:^|[^A-Za-z0-9])([A-Za-z0-9]+)-${first.replace(/[^a-z0-9]/gi, '')}(?![a-z])`, 'i');
+  const m = raw.match(re);
+  if (!m || NEUTRAL_PREFIX.test(m[1])) return false;
+  // The alias itself may include the prefix ("beta alanine"): then it is the same name.
+  return !containsPhrase(alias, `${m[1]} ${first}`);
 }
 
 export function matchItem(item: FormulationItem, db: RegulationDatabase = REGULATION_DB): MatchResult {
