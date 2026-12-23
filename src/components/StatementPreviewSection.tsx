@@ -186,29 +186,29 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
   return (
     <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden print:shadow-none print:border-none">
       {/* Header Bar */}
-      <div className="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 print:hidden">
+      <div className="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4 print:hidden">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-emerald-500 text-slate-950 rounded-lg">
+          <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
             <FileText className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-semibold text-slate-900">
                 Generated Statement of Ingredients (SOI)
               </h2>
               {unverifiedCount > 0 ? (
-                <span className="bg-amber-500/20 text-amber-300 text-xs px-2 py-0.5 rounded font-medium border border-amber-500/30 flex items-center space-x-1">
+                <span className="bg-amber-50 text-amber-800 text-xs px-2 py-0.5 rounded font-medium border border-amber-200 flex items-center space-x-1">
                   <AlertTriangle className="w-3 h-3" />
                   <span>{unverifiedCount} Manual Review Needed</span>
                 </span>
               ) : (
-                <span className="bg-emerald-500/20 text-emerald-300 text-xs px-2 py-0.5 rounded font-medium border border-emerald-500/30 flex items-center space-x-1">
+                <span className="bg-green-50 text-green-800 text-xs px-2 py-0.5 rounded font-medium border border-green-200 flex items-center space-x-1">
                   <ShieldCheck className="w-3 h-3" />
                   <span>FSSAI Compliant Structure</span>
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Official Markdown document formatted according to FSSAI licensing standards
             </p>
           </div>
@@ -216,13 +216,13 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
 
         {/* Mode Switcher Tabs */}
         <div className="flex items-center space-x-2">
-          <div className="flex bg-slate-800 p-1 rounded-lg text-xs font-medium text-slate-300">
+          <div className="flex bg-slate-100 p-1 rounded-lg text-xs font-medium text-slate-600">
             <button
               onClick={() => setActiveTab('rendered')}
               className={`px-3 py-1.5 rounded-md transition flex items-center space-x-1.5 ${
                 activeTab === 'rendered'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'hover:text-white'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'hover:text-slate-900'
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -233,8 +233,8 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
               onClick={() => setActiveTab('editor')}
               className={`px-3 py-1.5 rounded-md transition flex items-center space-x-1.5 ${
                 activeTab === 'editor'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'hover:text-white'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'hover:text-slate-900'
               }`}
             >
               <Edit3 className="w-3.5 h-3.5" />
@@ -245,8 +245,8 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
               onClick={() => setActiveTab('markdown')}
               className={`px-3 py-1.5 rounded-md transition flex items-center space-x-1.5 ${
                 activeTab === 'markdown'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'hover:text-white'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'hover:text-slate-900'
               }`}
             >
               <Code className="w-3.5 h-3.5" />
@@ -254,18 +254,18 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
             </button>
           </div>
 
-          <div className="flex items-center space-x-2 pl-2 border-l border-slate-700">
+          <div className="flex items-center space-x-2 pl-2 border-l border-slate-200">
             <button
               onClick={handleCopyMarkdown}
-              className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition"
+              className="p-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 rounded-lg transition"
               title="Copy Markdown to Clipboard"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
             </button>
 
             <button
               onClick={handlePrint}
-              className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition"
+              className="p-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 rounded-lg transition"
               title="Print / Save as PDF"
             >
               <Printer className="w-4 h-4" />
@@ -273,7 +273,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
 
             <button
               onClick={handleExportExcel}
-              className="p-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg transition"
+              className="p-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition"
               title="Export as Excel .xlsx Workbook"
             >
               <FileSpreadsheet className="w-4 h-4" />
@@ -292,7 +292,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
               </span>
               <button
                 onClick={handleCopyMarkdown}
-                className="text-xs text-emerald-600 font-medium hover:underline flex items-center space-x-1"
+                className="text-xs text-brand-600 font-medium hover:underline flex items-center space-x-1"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied!' : 'Copy Markdown'}</span>
@@ -302,7 +302,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
               readOnly
               rows={24}
               value={generatedMarkdown}
-              className="w-full text-xs font-mono p-4 bg-slate-950 text-slate-100 rounded-xl leading-relaxed selection:bg-emerald-800"
+              className="w-full text-xs font-mono p-4 bg-slate-950 text-slate-100 rounded-xl leading-relaxed selection:bg-brand-800"
             />
           </div>
         )}
@@ -350,7 +350,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
 
             {/* Document Title */}
             <div className="text-center my-6">
-              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight underline underline-offset-8 decoration-emerald-600">
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight underline underline-offset-8 decoration-brand-600">
                 Statement of Ingredients & Additives
               </h1>
               <p className="text-xs text-slate-500 mt-2">
@@ -575,12 +575,12 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
         {/* Tab 3: Interactive Table Editor */}
         {activeTab === 'editor' && (
           <div className="space-y-8">
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-900 flex items-start space-x-3">
-              <Edit3 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="p-4 bg-brand-50 border border-brand-200 rounded-lg text-xs text-brand-900 flex items-start space-x-3">
+              <Edit3 className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
               <div>
-                <h4 className="font-bold text-emerald-950">Interactive Statement Table Editor</h4>
+                <h4 className="font-bold text-brand-950">Interactive Statement Table Editor</h4>
                 <p className="mt-0.5">
-                  Directly edit, modify, add, or remove items and override any <code className="bg-emerald-200 px-1 py-0.5 rounded">[Requires Manual Verification]</code> values. Changes update the Markdown & document views in real-time.
+                  Directly edit, modify, add, or remove items and override any <code className="bg-brand-200 px-1 py-0.5 rounded">[Requires Manual Verification]</code> values. Changes update the Markdown & document views in real-time.
                 </p>
               </div>
             </div>
@@ -591,7 +591,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
                 <h3 className="font-bold text-sm text-slate-900">1. Active Ingredients</h3>
                 <button
                   onClick={handleAddIngredient}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg flex items-center space-x-1"
+                  className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-lg flex items-center space-x-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Ingredient</span>
@@ -668,7 +668,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
                 <h3 className="font-bold text-sm text-slate-900">2. Food Additives & Excipients</h3>
                 <button
                   onClick={handleAddAdditive}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg flex items-center space-x-1"
+                  className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium rounded-lg flex items-center space-x-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Food Additive</span>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HeaderNavbar } from './components/HeaderNavbar';
+import { AppSidebar, type Mode } from './components/AppSidebar';
 import { CompanyLetterheadSection } from './components/CompanyLetterheadSection';
 import { ProductDetailsSection } from './components/ProductDetailsSection';
 import { IngredientsInputSection } from './components/IngredientsInputSection';
@@ -58,7 +58,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [mode, setMode] = useState<'generate' | 'check'>('generate');
+  const [mode, setMode] = useState<Mode>('generate');
   const [isDatabaseModalOpen, setIsDatabaseModalOpen] = useState(false);
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
 
@@ -160,132 +160,76 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 font-sans antialiased flex flex-col selection:bg-emerald-200">
-      <HeaderNavbar
-        onOpenDatabase={() => setIsDatabaseModalOpen(true)}
-        onOpenSamples={() => setIsPresetModalOpen(true)}
-      />
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased lg:flex selection:bg-brand-100">
+      <AppSidebar mode={mode} onModeChange={setMode} onOpenDatabase={() => setIsDatabaseModalOpen(true)} />
 
-      {/* Main Workflow Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Banner */}
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white rounded-2xl p-6 shadow-xl border border-slate-700/60 relative overflow-hidden">
-          <div className="absolute right-0 top-0 -mt-10 -mr-10 opacity-10 pointer-events-none">
-            <Sparkles className="w-96 h-96 text-emerald-400" />
-          </div>
-
-          <div className="relative z-10 max-w-3xl space-y-3">
-            <div className="flex items-center space-x-2">
-              <span className="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-1 rounded-full font-bold tracking-wide uppercase border border-emerald-500/30 flex items-center space-x-1">
-                <Sparkles className="w-3 h-3 text-emerald-400" />
-                <span>FSSAI License Compliance Engine</span>
-              </span>
+      <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-8">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+                {mode === 'generate' ? 'Generate an SOI' : 'Check an existing SOI'}
+              </h1>
+              <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+                {mode === 'generate'
+                  ? 'Enter the company, the product and its recipe. Every ingredient and additive is checked against the FSS regulations and written into a Statement of Ingredients, with the clause cited for each line.'
+                  : 'Upload a Statement of Ingredients. Every citation, INS number, limit and %RDA in it is compared with the regulations, and each problem comes with the correct reading.'}
+              </p>
             </div>
+            {mode === 'generate' && (
+              <button
+                onClick={() => setIsPresetModalOpen(true)}
+                className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-sm"
+              >
+                <FileText className="w-4 h-4 text-slate-500" />
+                Load a sample
+              </button>
+            )}
+          </header>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              Statement of Ingredients & Additives (SOI) Generator
-            </h1>
-
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Automate your FSSAI license document creation. Input letterhead details, product specifications, and raw formulation lists to check every line against the FSSAI Nutraceutical regulation workbook (<strong>NUtra Regulation Data base.xlsx</strong>). Each result cites the schedule entry it came from, and anything the rules cannot settle is marked for review.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-300">
-              <span className="flex items-center space-x-1 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Schedules I–IV (928 entries)</span>
-              </span>
-
-              <span className="flex items-center space-x-1 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>% RDA with elemental conversion</span>
-              </span>
-
-              <span className="flex items-center space-x-1 bg-slate-800/80 px-2.5 py-1 rounded border border-slate-700">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Rule-based, with citations</span>
-              </span>
+          {errorMessage && (
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-900 px-4 py-3 rounded-lg flex items-start gap-3 text-sm">
+              <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <p className="flex-1">{errorMessage}</p>
+              <button onClick={() => setErrorMessage(null)} className="text-red-500 hover:text-red-800" aria-label="Dismiss">
+                ×
+              </button>
             </div>
-          </div>
+          )}
+
+          {mode === 'check' && <SoiCheckSection customDb={customDb} onOpenInGenerator={handleOpenInGenerator} />}
+
+          {mode === 'generate' && (
+            <>
+              <CompanyLetterheadSection
+                companyInfo={companyInfo}
+                onChange={setCompanyInfo}
+                onAutoParse={handleAutoParseLetterhead}
+                isLoading={isLoading}
+              />
+              <ProductDetailsSection productDetails={productDetails} onChange={setProductDetails} />
+              <IngredientsInputSection
+                rawIngredientsText={rawIngredientsText}
+                onChangeText={setRawIngredientsText}
+                onGenerateStatement={handleGenerateStatement}
+                onCustomDatabaseUploaded={setCustomDb}
+                isLoading={isLoading}
+                onLoadPreset={handleLoadPreset}
+              />
+              {statementData && (
+                <div id="soi-output-section" className="space-y-6 pt-2 scroll-mt-6">
+                  <StatementPreviewSection statementData={statementData} onUpdateStatement={setStatementData} />
+                  <RegulatoryComplianceSummary statementData={statementData} />
+                </div>
+              )}
+            </>
+          )}
+
+          <footer className="pt-6 pb-2 text-xs text-slate-400 border-t border-slate-200">
+            Reference: Food Safety and Standards (Health Supplements, Nutraceuticals, FSDU, FSMP, Prebiotic and Probiotic)
+            Regulations, 2022; FSS (Food Products Standards and Food Additives) Regulations, 2011, as amended.
+          </footer>
         </div>
-
-        {/* Global Error Banner */}
-        {errorMessage && (
-          <div className="bg-red-50 border border-red-200 text-red-900 px-5 py-4 rounded-xl flex items-start space-x-3 text-xs shadow-sm">
-            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <strong className="font-bold">Execution Notice:</strong>
-              <p className="mt-0.5 text-red-800">{errorMessage}</p>
-            </div>
-            <button
-              onClick={() => setErrorMessage(null)}
-              className="text-red-500 hover:text-red-800 font-bold text-sm"
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {/* Mode switch */}
-        <div className="flex gap-2" role="tablist">
-          {([
-            ['generate', 'Generate an SOI', Sparkles],
-            ['check', 'Check an existing SOI', FileText],
-          ] as const).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              role="tab"
-              aria-selected={mode === key}
-              onClick={() => setMode(key)}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold border flex items-center gap-2 transition ${
-                mode === key ? 'bg-slate-900 text-white border-slate-900 shadow' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {mode === 'check' && <SoiCheckSection customDb={customDb} onOpenInGenerator={handleOpenInGenerator} />}
-
-        {mode === 'generate' && (<>
-        {/* Step 1: Company Letterhead */}
-        <CompanyLetterheadSection
-          companyInfo={companyInfo}
-          onChange={setCompanyInfo}
-          onAutoParse={handleAutoParseLetterhead}
-          isLoading={isLoading}
-        />
-
-        {/* Step 2: Product Details */}
-        <ProductDetailsSection
-          productDetails={productDetails}
-          onChange={setProductDetails}
-        />
-
-        {/* Step 3: Raw Ingredients Input */}
-        <IngredientsInputSection
-          rawIngredientsText={rawIngredientsText}
-          onChangeText={setRawIngredientsText}
-          onGenerateStatement={handleGenerateStatement}
-          onCustomDatabaseUploaded={setCustomDb}
-          isLoading={isLoading}
-          onLoadPreset={handleLoadPreset}
-        />
-
-        {/* Output Statement Preview */}
-        {statementData && (
-          <div id="soi-output-section" className="space-y-8 pt-4">
-            <StatementPreviewSection
-              statementData={statementData}
-              onUpdateStatement={setStatementData}
-            />
-
-            <RegulatoryComplianceSummary statementData={statementData} />
-          </div>
-        )}
-        </>)}
       </main>
 
       {/* Preset Formulations Selector Modal */}
@@ -294,7 +238,7 @@ export default function App() {
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4">
             <div className="flex justify-between items-center border-b border-slate-200 pb-3">
               <h3 className="font-bold text-base text-slate-900 flex items-center space-x-2">
-                <FileText className="w-5 h-5 text-emerald-600" />
+                <FileText className="w-5 h-5 text-brand-600" />
                 <span>Load Sample FSSAI Formulations</span>
               </h3>
               <button
@@ -314,13 +258,13 @@ export default function App() {
                 <button
                   key={key}
                   onClick={() => handleLoadPreset(key)}
-                  className="p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition group"
+                  className="p-4 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 text-left transition group"
                 >
                   <div className="flex justify-between items-start">
-                    <h4 className="font-bold text-xs text-slate-900 group-hover:text-emerald-950">
+                    <h4 className="font-bold text-xs text-slate-900 group-hover:text-brand-950">
                       {preset.name}
                     </h4>
-                    <span className="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded group-hover:bg-emerald-100">
+                    <span className="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded group-hover:bg-brand-100">
                       Cat {preset.product.categoryNo}
                     </span>
                   </div>
@@ -340,17 +284,6 @@ export default function App() {
         onInsertIngredient={handleInsertIngredientFromDB}
       />
 
-      {/* Simple Footer */}
-      <footer className="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 py-6 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
-          <p>
-            FSSAI Regulatory Compliance Assistant — Statement of Ingredients (SOI) Document Generator
-          </p>
-          <p className="text-[11px] text-slate-500">
-            Reference Database: Food Safety and Standards (Health Supplements, Nutraceuticals, FSDU, FSMP, Prebiotics & Probiotics) Regulations, 2022 / 2024.
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

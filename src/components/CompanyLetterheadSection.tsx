@@ -51,12 +51,12 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-slate-900 text-white rounded-lg">
+          <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
             <Building2 className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-slate-800">
-              Step 1: Company Letterhead Details
+              1. Company letterhead
             </h2>
             <p className="text-xs text-slate-500">
               Company header details will frame the generated SOI output
@@ -86,7 +86,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
                 : 'hover:text-slate-900'
             }`}
           >
-            <Upload className="w-3.5 h-3.5 text-blue-600" />
+            <Upload className="w-3.5 h-3.5 text-brand-600" />
             <span>Upload Image</span>
           </button>
 
@@ -99,7 +99,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
                 : 'hover:text-slate-900'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 text-emerald-600" />
+            <FileText className="w-3.5 h-3.5 text-brand-600" />
             <span>Paste Letterhead</span>
           </button>
         </div>
@@ -107,19 +107,19 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
 
       <div className="p-6">
         {activeTab === 'ocr' && (
-          <div className="mb-6 p-4 bg-blue-50/70 border border-blue-200 rounded-lg">
+          <div className="mb-6 p-4 bg-brand-50/70 border border-brand-200 rounded-lg">
             <div className="flex items-start space-x-3">
-              <Sparkles className="w-5 h-5 text-blue-600 mt-0.5 shrink-0" />
+              <Sparkles className="w-5 h-5 text-brand-600 mt-0.5 shrink-0" />
               <div className="flex-1">
-                <h3 className="text-sm font-medium text-blue-900">
+                <h3 className="text-sm font-medium text-brand-900">
                   AI Letterhead OCR Extraction
                 </h3>
-                <p className="text-xs text-blue-700 mt-1">
+                <p className="text-xs text-brand-700 mt-1">
                   Upload an image of your official letterhead to automatically extract Company Name, Address, FSSAI License No, Phone, and Email using Gemini 3.6 Flash.
                 </p>
 
                 <div className="mt-4 flex flex-col sm:flex-row items-center gap-4">
-                  <label className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-4 py-2 rounded-lg shadow-sm flex items-center space-x-2 transition">
+                  <label className="cursor-pointer bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium px-4 py-2 rounded-lg shadow-sm flex items-center space-x-2 transition">
                     <Upload className="w-4 h-4" />
                     <span>Select Letterhead Image</span>
                     <input
@@ -156,13 +156,13 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder="e.g. M/s NutraBio Health Sciences Pvt. Ltd., Plot No. 42, Industrial Area, Sector 58, Gurugram - 122001, Haryana, India. Phone: +91 98765 43210. Email: compliance@nutrabio.co.in, FSSAI Lic No: 10021064000123"
-              className="w-full text-xs p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full text-xs p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
             <button
               type="button"
               onClick={handleTextOCRSubmit}
               disabled={isLoading || !rawText.trim()}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg flex items-center space-x-2 transition"
+              className="px-4 py-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg flex items-center space-x-2 transition"
             >
               <Sparkles className="w-4 h-4" />
               <span>{isLoading ? 'Extracting Details...' : 'Extract Letterhead Details with AI'}</span>
@@ -180,7 +180,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.companyName}
               onChange={(e) => handleInputChange('companyName', e.target.value)}
               placeholder="e.g. Apex Healthcare & Nutraceuticals Pvt. Ltd."
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
 
@@ -193,7 +193,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.fssaiLicenseNo || ''}
               onChange={(e) => handleInputChange('fssaiLicenseNo', e.target.value)}
               placeholder="e.g. 10020011000123"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono"
             />
           </div>
 
@@ -206,7 +206,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.gstin || ''}
               onChange={(e) => handleInputChange('gstin', e.target.value)}
               placeholder="e.g. 07AAACA123411Z5"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono"
             />
           </div>
 
@@ -219,7 +219,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.address}
               onChange={(e) => handleInputChange('address', e.target.value)}
               placeholder="e.g. Plot No. 128, Phase-II, GIDC Industrial Estate, Ahmedabad - 380015, Gujarat"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
 
@@ -232,7 +232,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.phone}
               onChange={(e) => handleInputChange('phone', e.target.value)}
               placeholder="e.g. +91 98250 12345"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
 
@@ -245,7 +245,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
               placeholder="e.g. qa@apexnutra.com"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
 
@@ -258,7 +258,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.website || ''}
               onChange={(e) => handleInputChange('website', e.target.value)}
               placeholder="e.g. www.apexnutra.com"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
 
@@ -271,7 +271,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               value={companyInfo.logoDescription || ''}
               onChange={(e) => handleInputChange('logoDescription', e.target.value)}
               placeholder="e.g. Apex Nutra Logo [ISO 22000 Certified]"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
             />
           </div>
         </div>

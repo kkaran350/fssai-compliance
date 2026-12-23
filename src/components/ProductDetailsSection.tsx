@@ -117,12 +117,12 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center space-x-3">
-        <div className="p-2 bg-emerald-600 text-white rounded-lg">
+        <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
           <Package className="w-5 h-5" />
         </div>
         <div>
           <h2 className="text-base font-semibold text-slate-800">
-            Step 2: Product Regulatory Specifications
+            2. Product details
           </h2>
           <p className="text-xs text-slate-500">
             FSSAI food category, target group, physiological condition, and serving format
@@ -133,7 +133,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
       <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Package className="w-3.5 h-3.5 text-emerald-600" />
+            <Package className="w-3.5 h-3.5 text-slate-400" />
             <span>Food Product Name</span>
             <span className="text-red-500">*</span>
           </label>
@@ -142,13 +142,13 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             value={productDetails.productName}
             onChange={(e) => handleChange('productName', e.target.value)}
             placeholder="e.g. NutraShield Daily Gold Multivitamin Capsule"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-medium"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Tag className="w-3.5 h-3.5 text-blue-600" />
+            <Tag className="w-3.5 h-3.5 text-slate-400" />
             <span>Food Category No.</span>
             <span className="text-red-500">*</span>
           </label>
@@ -159,7 +159,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
               value={productDetails.categoryNo}
               onChange={(e) => handleChange('categoryNo', e.target.value)}
               placeholder="e.g. 13.6 or 14.1.4.1"
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono"
             />
             <datalist id="category-options">
               {CATEGORY_OPTIONS.map((opt) => (
@@ -176,7 +176,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Tag className="w-3.5 h-3.5 text-amber-600" />
+            <Tag className="w-3.5 h-3.5 text-slate-400" />
             <span>Product Standard (FPS&amp;FA Ch. 2)</span>
           </label>
           <input
@@ -185,7 +185,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             value={productDetails.productStandard ?? ''}
             onChange={(e) => handleChange('productStandard', e.target.value)}
             placeholder="e.g. 2.3.27 (general foods only)"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono"
             data-testid="standard-input"
           />
           <datalist id="standard-options">
@@ -203,7 +203,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         {!/^13\.[3-6]\b/.test(productDetails.categoryNo.trim()) && (
           <div className="md:col-span-2 lg:col-span-3">
             <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-              <Scale className="w-3.5 h-3.5 text-amber-600" />
+              <Scale className="w-3.5 h-3.5 text-slate-400" />
               <span>Product Specification (one parameter per line)</span>
             </label>
             <textarea
@@ -211,7 +211,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
               onChange={(e) => handleChange('specification', e.target.value)}
               rows={4}
               placeholder={'e.g.\nMoisture: max 12.5 %\nTotal soluble solids (salt free basis): 26 %\nAcidity as acetic acid: 1.1 %\nAcid insoluble ash (dry basis): NMT 0.5 %'}
-              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-mono"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono"
               data-testid="spec-input"
             />
             <span className="text-[10px] text-slate-400 mt-0.5 block" data-testid="spec-hint">
@@ -222,7 +222,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Users className="w-3.5 h-3.5 text-indigo-600" />
+            <Users className="w-3.5 h-3.5 text-slate-400" />
             <span>Target Group</span>
             <span className="text-red-500">*</span>
           </label>
@@ -232,7 +232,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             value={productDetails.targetGroup}
             onChange={(e) => handleChange('targetGroup', e.target.value)}
             placeholder="e.g. Adults (Men & Women)"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
           <datalist id="target-group-options">
             {TARGET_GROUPS.map((tg) => (
@@ -243,7 +243,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Activity className="w-3.5 h-3.5 text-rose-600" />
+            <Activity className="w-3.5 h-3.5 text-slate-400" />
             <span>Target Physiological Condition</span>
             <span className="text-red-500">*</span>
           </label>
@@ -253,7 +253,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             value={productDetails.targetPhysiologicalCondition}
             onChange={(e) => handleChange('targetPhysiologicalCondition', e.target.value)}
             placeholder="e.g. Immunity & Daily Wellness Support"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
           <datalist id="condition-options">
             {PHYSIOLOGICAL_CONDITIONS.map((cond) => (
@@ -264,7 +264,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Layers className="w-3.5 h-3.5 text-amber-600" />
+            <Layers className="w-3.5 h-3.5 text-slate-400" />
             <span>Product Format</span>
             <span className="text-red-500">*</span>
           </label>
@@ -274,7 +274,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             value={productDetails.productFormat}
             onChange={(e) => handleChange('productFormat', e.target.value)}
             placeholder="e.g. Hard Gelatin Capsule (500 mg)"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
           <datalist id="format-options">
             {PRODUCT_FORMATS.map((fmt) => (
@@ -288,7 +288,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Scale className="w-3.5 h-3.5 text-teal-600" />
+            <Scale className="w-3.5 h-3.5 text-slate-400" />
             <span>Recommended Serving Size</span>
             <span className="text-red-500">*</span>
           </label>
@@ -297,13 +297,13 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             value={productDetails.servingSize}
             onChange={(e) => handleChange('servingSize', e.target.value)}
             placeholder="e.g. 1 Capsule daily after meal"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
-            <Scale className="w-3.5 h-3.5 text-teal-600" />
+            <Scale className="w-3.5 h-3.5 text-slate-400" />
             <span>Servings per day</span>
           </label>
           <input
@@ -318,7 +318,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
               })
             }
             placeholder={`From serving size: ${detectedServings ?? 'not stated, 1 assumed'}`}
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
           <p className="text-[10px] text-slate-500 mt-1">
             Ingredient quantities are per serving; limits are checked on the daily total.

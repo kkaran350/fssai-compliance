@@ -1,1 +1,25 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+ * One brand colour for actions, links and navigation. Green, amber and red are kept for results only:
+ * green = correct / allowed, amber = check / review, red = fix / not allowed.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-200: #bfd3fe;
+  --color-brand-300: #93b4fd;
+  --color-brand-400: #6090fa;
+  --color-brand-500: #3b6ef6;
+  --color-brand-600: #2552eb;
+  --color-brand-700: #1d41d8;
+  --color-brand-800: #1e36af;
+  --color-brand-900: #1e328a;
+  --color-brand-950: #172056;
+}
+
+body {
+  font-feature-settings: "cv11", "ss01";
+}

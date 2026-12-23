@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import {
   AlertTriangle,
@@ -34,7 +34,7 @@ interface Props {
 type Status = 'pass' | 'review' | 'fail';
 
 const STATUS_STYLE: Record<Status, { badge: string; text: string; label: string; Icon: typeof CheckCircle2 }> = {
-  pass: { badge: 'bg-emerald-100 text-emerald-800 border-emerald-300', text: 'text-emerald-700', label: 'Correct', Icon: CheckCircle2 },
+  pass: { badge: 'bg-green-100 text-green-800 border-green-300', text: 'text-green-700', label: 'Correct', Icon: CheckCircle2 },
   review: { badge: 'bg-amber-100 text-amber-900 border-amber-300', text: 'text-amber-700', label: 'Check', Icon: AlertTriangle },
   fail: { badge: 'bg-red-100 text-red-800 border-red-300', text: 'text-red-700', label: 'Fix', Icon: XCircle },
 };
@@ -136,6 +136,28 @@ function downloadReport(res: CheckResponse) {
   XLSX.writeFile(wb, `SOI_check_${safe}.xlsx`);
 }
 
+/** The result in one sentence, before any detail. */
+function Verdict({ summary, productIssues }: { summary: Record<Status, number>; productIssues: Status[] }) {
+  const fails = summary.fail + productIssues.filter((s) => s === 'fail').length;
+  const reviews = summary.review + productIssues.filter((s) => s === 'review').length;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const v =
+    fails > 0
+      ? { tone: 'bg-red-50 border-red-200 text-red-900', Icon: XCircle, icon: 'text-red-600', title: 'Not ready to file', text: `${plural(fails, 'problem must', 'problems must')} be fixed${reviews ? `, and ${plural(reviews, 'item needs', 'items need')} checking` : ''}.` }
+      : reviews > 0
+        ? { tone: 'bg-amber-50 border-amber-200 text-amber-900', Icon: AlertTriangle, icon: 'text-amber-600', title: 'Check before filing', text: `No errors found, but ${plural(reviews, 'item needs', 'items need')} a person to confirm.` }
+        : { tone: 'bg-green-50 border-green-200 text-green-900', Icon: CheckCircle2, icon: 'text-green-600', title: 'Ready to file', text: 'Every row agrees with the regulations.' };
+  return (
+    <div className={`flex items-start gap-3 rounded-lg border px-4 py-3 ${v.tone}`} data-testid="soi-verdict">
+      <v.Icon className={`w-5 h-5 mt-0.5 shrink-0 ${v.icon}`} />
+      <div>
+        <div className="font-semibold">{v.title}</div>
+        <div className="text-sm opacity-90">{v.text}</div>
+      </div>
+    </div>
+  );
+}
+
 export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }) => {
   const [file, setFile] = useState<File | null>(null);
   const [pasted, setPasted] = useState('');
@@ -145,6 +167,12 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
   const [result, setResult] = useState<CheckResponse | null>(null);
   const [product, setProduct] = useState<DeclaredProduct | null>(null);
   const [onlyIssues, setOnlyIssues] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const choose = (f: File | null | undefined) => {
+    setFile(f ?? null);
+    setError(null);
+  };
 
   const run = async (body: Record<string, unknown>) => {
     setLoading(true);
@@ -155,10 +183,19 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...body, regulationDb: customDb ?? undefined }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
+      if (!json) {
+        throw new Error(
+          res.status === 401
+            ? 'Your sign-in has expired. Reload the page and enter the password again.'
+            : `The server could not be reached properly (HTTP ${res.status}). If the app was asleep, wait a minute and try again.`,
+        );
+      }
       if (!json.success) throw new Error(json.error || 'The SOI could not be checked.');
       setResult(json.data);
       setProduct(json.data.declared.product);
+      // Results first: start with the rows that need attention, if there are any.
+      setOnlyIssues(json.data.report.summary.fail + json.data.report.summary.review > 0);
     } catch (e: any) {
       setError(e.message || 'Server error.');
     } finally {
@@ -207,59 +244,83 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center space-x-3">
-          <div className="p-2 bg-indigo-600 text-white rounded-lg">
-            <FileSearch className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-slate-800">Check an existing SOI</h2>
-            <p className="text-xs text-slate-500">
-              Upload a Statement of Ingredients. Every citation, INS number, limit and %RDA is compared with the regulation.
-            </p>
-          </div>
-        </div>
-
         <div className="p-6 space-y-4">
-          <div className="flex gap-2 text-xs">
+          <div className="inline-flex p-1 bg-slate-100 rounded-lg text-sm" role="tablist" aria-label="How to give the SOI">
             <button
-              onClick={() => setUsePaste(false)}
-              className={`px-3 py-1.5 rounded-lg border font-medium flex items-center gap-1.5 ${!usePaste ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+              role="tab"
+              aria-selected={!usePaste}
+              onClick={() => {
+                setUsePaste(false);
+                picker.current?.click();
+              }}
+              className={`px-3 py-1.5 rounded-md font-medium flex items-center gap-1.5 transition ${!usePaste ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
-              <FileUp className="w-3.5 h-3.5" /> Upload file
+              <FileUp className="w-4 h-4" /> Upload file
             </button>
             <button
+              role="tab"
+              aria-selected={usePaste}
               onClick={() => setUsePaste(true)}
-              className={`px-3 py-1.5 rounded-lg border font-medium flex items-center gap-1.5 ${usePaste ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+              className={`px-3 py-1.5 rounded-md font-medium flex items-center gap-1.5 transition ${usePaste ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
-              <ClipboardPaste className="w-3.5 h-3.5" /> Paste text
+              <ClipboardPaste className="w-4 h-4" /> Paste text
             </button>
           </div>
+
+          <input
+            ref={picker}
+            type="file"
+            accept=".docx,.pdf,.png,.jpg,.jpeg,.webp,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*"
+            className="hidden"
+            data-testid="soi-file"
+            onChange={(e) => {
+              choose(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
 
           {!usePaste ? (
-            <label className="block border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-6 text-center cursor-pointer transition">
-              <FileUp className="w-8 h-8 mx-auto text-slate-400" />
-              <p className="mt-2 text-sm font-medium text-slate-700">{file ? file.name : 'Choose the SOI file'}</p>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Word (.docx) is read directly. PDF and scanned images are transcribed by AI (needs the Gemini key on the server). Save old .doc files as .docx.
-              </p>
-              <input
-                type="file"
-                accept=".docx,.pdf,.png,.jpg,.jpeg,.webp,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,image/*"
-                className="hidden"
-                data-testid="soi-file"
-                onChange={(e) => {
-                  setFile(e.target.files?.[0] ?? null);
-                  setError(null);
-                }}
-              />
-            </label>
+            <div
+              onClick={() => picker.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                choose(e.dataTransfer.files?.[0]);
+              }}
+              data-testid="soi-dropzone"
+              className={`border-2 border-dashed rounded-xl px-6 py-10 text-center cursor-pointer transition ${
+                dragging ? 'border-brand-500 bg-brand-50' : file ? 'border-brand-300 bg-brand-50/40' : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
+              }`}
+            >
+              <FileUp className={`w-9 h-9 mx-auto ${file ? 'text-brand-600' : 'text-slate-400'}`} />
+              {file ? (
+                <>
+                  <p className="mt-3 text-sm font-semibold text-slate-900 break-all">{file.name}</p>
+                  <p className="mt-1 text-xs text-slate-500">{(file.size / 1024).toFixed(0)} KB · click to choose another file</p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-3 text-sm text-slate-700">
+                    <span className="font-semibold text-brand-700">Choose a file</span> or drag it here
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Word (.docx) is read directly. PDFs and scans are read by AI, which takes up to 2 minutes. Save old .doc files as .docx first.
+                  </p>
+                </>
+              )}
+            </div>
           ) : (
             <textarea
               value={pasted}
               onChange={(e) => setPasted(e.target.value)}
               rows={10}
               placeholder={'Copy the whole SOI from Word (product details and tables) and paste it here.\nTables copied from Word or Excel keep their columns.'}
-              className="w-full text-xs font-mono border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 outline-none"
+              className="w-full text-xs font-mono border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-brand-500 outline-none"
             />
           )}
 
@@ -268,10 +329,10 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
           <button
             onClick={check}
             disabled={loading}
-            className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-lg flex items-center justify-center gap-2"
+            className="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-lg flex items-center justify-center gap-2"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSearch className="w-4 h-4" />}
-            Check SOI
+            {loading ? 'Checking…' : 'Check SOI'}
           </button>
         </div>
       </div>
@@ -280,16 +341,17 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
         <div id="soi-check-result" className="space-y-6">
           {/* Summary */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <Verdict summary={result.report.summary} productIssues={result.report.productFindings.map((f) => f.status)} />
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="font-bold text-slate-900">{result.report.product.productName || 'Untitled product'}</h3>
+                <h3 className="font-semibold text-slate-900">{result.report.product.productName || 'Untitled product'}</h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">{SOURCE_TEXT[result.source]}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => downloadReport(result)} className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 flex items-center gap-1.5">
                   <Download className="w-3.5 h-3.5" /> Download report (.xlsx)
                 </button>
-                <button onClick={openInGenerator} className="text-xs font-medium px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center gap-1.5">
+                <button onClick={openInGenerator} className="text-xs font-medium px-3 py-1.5 rounded-lg border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100 flex items-center gap-1.5">
                   <Wand2 className="w-3.5 h-3.5" /> Generate a corrected SOI
                 </button>
               </div>
@@ -333,13 +395,13 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
                     <input
                       value={product[k]}
                       onChange={(e) => setProduct({ ...product, [k]: e.target.value })}
-                      className="w-full text-xs border border-slate-300 rounded-md px-2 py-1.5 focus:ring-2 focus:ring-indigo-500 outline-none"
+                      className="w-full text-xs border border-slate-300 rounded-md px-2 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none"
                     />
                   </label>
                 ))}
               </div>
               {edited && (
-                <button onClick={recheck} disabled={loading} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-1.5">
+                <button onClick={recheck} disabled={loading} className="mt-3 text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 flex items-center gap-1.5">
                   <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Re-check with these details
                 </button>
               )}

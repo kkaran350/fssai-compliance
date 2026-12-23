@@ -9,7 +9,7 @@ interface RegulatoryComplianceSummaryProps {
 }
 
 const STATUS_STYLE: Record<CheckStatus, { label: string; pill: string; text: string; Icon: React.FC<{ className?: string }> }> = {
-  pass: { label: 'Pass', pill: 'bg-emerald-100 text-emerald-800 border-emerald-300', text: 'text-emerald-700', Icon: CheckCircle2 },
+  pass: { label: 'Pass', pill: 'bg-green-100 text-green-800 border-green-300', text: 'text-green-700', Icon: CheckCircle2 },
   review: { label: 'Needs review', pill: 'bg-amber-100 text-amber-900 border-amber-300', text: 'text-amber-800', Icon: HelpCircle },
   fail: { label: 'Fail', pill: 'bg-red-100 text-red-800 border-red-300', text: 'text-red-700', Icon: XCircle },
 };
@@ -48,7 +48,7 @@ export const RegulatoryComplianceSummary: React.FC<RegulatoryComplianceSummaryPr
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden p-6 space-y-6 print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-slate-900 text-white rounded-lg">
+          <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>

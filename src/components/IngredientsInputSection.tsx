@@ -53,12 +53,12 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-amber-600 text-white rounded-lg">
+          <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
             <ListFilter className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-slate-800">
-              Step 3: Ingredients & Additives Raw Inputs
+              3. Ingredients and additives
             </h2>
             <p className="text-xs text-slate-500">
               Paste your raw formulation list or batch recipe containing active ingredients & excipients
@@ -67,8 +67,8 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
         </div>
 
         <div className="flex items-center space-x-2">
-          <label className="cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+          <label className="cursor-pointer bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-300 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
+            <FileSpreadsheet className="w-4 h-4 text-brand-600" />
             <span className="hidden sm:inline">Use an updated regulation workbook (.xlsx)</span>
             <input
               type="file"
@@ -82,14 +82,14 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
 
       <div className="p-6 space-y-4">
         {excelFileName && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-900">
+          <div className="p-3 bg-brand-50 border border-brand-200 rounded-lg flex items-center justify-between text-xs text-brand-900">
             <div className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
               <span>
                 Checking against uploaded workbook: <strong>{excelFileName}</strong> ({excelItemCount} entries)
               </span>
             </div>
-            <span className="text-[10px] bg-emerald-200/60 px-2 py-0.5 rounded font-mono text-emerald-800">
+            <span className="text-[10px] bg-brand-200/60 px-2 py-0.5 rounded font-mono text-brand-800">
               Active Reference DB
             </span>
           </div>
@@ -110,7 +110,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
             <button
               type="button"
               onClick={() => onLoadPreset('multivitamin')}
-              className="text-emerald-600 hover:underline font-medium"
+              className="text-brand-600 hover:underline font-medium"
             >
               Multivitamin Capsule
             </button>
@@ -118,7 +118,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
             <button
               type="button"
               onClick={() => onLoadPreset('joint')}
-              className="text-emerald-600 hover:underline font-medium"
+              className="text-brand-600 hover:underline font-medium"
             >
               Joint Health Tablet
             </button>
@@ -126,7 +126,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
             <button
               type="button"
               onClick={() => onLoadPreset('ashwagandha')}
-              className="text-emerald-600 hover:underline font-medium"
+              className="text-brand-600 hover:underline font-medium"
             >
               Immunity Effervescent
             </button>
@@ -134,7 +134,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
             <button
               type="button"
               onClick={() => onLoadPreset('probiotic')}
-              className="text-emerald-600 hover:underline font-medium hidden md:inline"
+              className="text-brand-600 hover:underline font-medium hidden md:inline"
             >
               Probiotic Sachet
             </button>
@@ -162,12 +162,12 @@ Additives / Excipients:
 - Magnesium Stearate
 - Hydroxypropyl Methylcellulose (HPMC Capsule Shell)
 - Titanium Dioxide`}
-          className="w-full text-xs font-mono p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50/50 leading-relaxed"
+          className="w-full text-xs font-mono p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/50 leading-relaxed"
         />
 
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs text-slate-500 flex items-center space-x-2">
-            <Zap className="w-4 h-4 text-amber-500 shrink-0" />
+            <Zap className="w-4 h-4 text-slate-400 shrink-0" />
             <span>
               One item per line with its quantity per serving. Each line is checked against every schedule in the regulation workbook.
             </span>
@@ -177,9 +177,9 @@ Additives / Excipients:
             type="button"
             onClick={onGenerateStatement}
             disabled={isLoading || !rawIngredientsText.trim()}
-            className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition transform active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-md hover:shadow-lg flex items-center justify-center space-x-2 transition transform active:scale-95"
           >
-            <Sparkles className="w-4 h-4 text-emerald-200" />
+            <Sparkles className="w-4 h-4 text-brand-200" />
             <span>
               {isLoading
                 ? 'Validating & Generating SOI...'
