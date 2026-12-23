@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
+import { geminiFailureReason, withGeminiRetry } from "./src/utils/geminiRetry";
 import {
   evaluateFormulation,
   parseFormulation,
@@ -37,6 +38,8 @@ function getGenAIClient() {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
+      // A busy model can hang; give up on one attempt after 2 minutes and retry (see geminiRetry.ts).
+      timeout: 120_000,
       headers: {
         "User-Agent": "aistudio-build",
       },
@@ -88,8 +91,8 @@ If any field is not found in the letterhead, fill it with a reasonable default o
     }
     contents.push({ text: prompt });
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+    const { result: response } = await withGeminiRetry((model) => ai.models.generateContent({
+      model,
       contents: { parts: contents },
       config: {
         responseMimeType: "application/json",
@@ -109,7 +112,7 @@ If any field is not found in the letterhead, fill it with a reasonable default o
           required: ["companyName", "address"],
         },
       },
-    });
+    }));
 
     const parsedJson = JSON.parse(response.text || "{}");
     return res.json({ success: true, data: parsedJson });
@@ -217,8 +220,8 @@ async function transcribeSoi(base64: string, mimeType: string): Promise<Declared
   }
   let response;
   try {
-    response = await ai.models.generateContent({
-    model: "gemini-3.6-flash",
+    const done = await withGeminiRetry((model) => ai.models.generateContent({
+    model,
     contents: { parts: [{ inlineData: { data: base64, mimeType } }, { text: SOI_TRANSCRIBE_PROMPT }] },
     config: {
       responseMimeType: "application/json",
@@ -245,19 +248,12 @@ async function transcribeSoi(base64: string, mimeType: string): Promise<Declared
         required: ["product", "ingredients", "additives"],
       },
     },
-  });
+  }));
+    response = done.result;
+    console.log(`SOI transcribed with ${done.model}`);
   } catch (e: any) {
-    // The SDK's message is the API's raw JSON; say what it means.
-    const raw = String(e?.message ?? "");
-    console.error("Gemini transcription failed:", raw.slice(0, 500));
-    const reason = /API_KEY_INVALID|API key not valid/i.test(raw)
-      ? "the Gemini API key was rejected"
-      : /RESOURCE_EXHAUSTED|quota|429/i.test(raw)
-        ? "the Gemini quota is used up; try again later"
-        : /not found|NOT_FOUND|404/i.test(raw)
-          ? "the Gemini model is not available to this key"
-          : "the Gemini request failed";
-    throw Object.assign(new Error(`Could not read the PDF or image: ${reason}. Upload the Word (.docx) file, or paste the tables, instead.`), { status: 502 });
+    console.error("Gemini transcription failed:", String(e?.message ?? "").slice(0, 500));
+    throw Object.assign(new Error(`Could not read the PDF or image: ${geminiFailureReason(e)}. Upload the Word (.docx) file, or paste the tables, instead.`), { status: 502 });
   }
   const soi = sanitizeDeclaredSoi(JSON.parse(response.text || "{}"));
   soi.notes.unshift("Transcribed from a PDF or image by an AI model. Compare the rows with the document before relying on the result.");

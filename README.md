@@ -232,6 +232,11 @@ Status per row: **Fix** (the declaration is wrong), **Check** (a person decides,
 | Word .docx | Directly from the document XML (`src/compliance/soiDocument.ts`); no AI |
 | Pasted text | Tables copied from Word or Excel keep their tab-separated columns; no AI |
 | PDF, scan, photo | Transcribed by Gemini (`/api/check-soi`, needs `GEMINI_API_KEY`); the model only copies text, and the check itself is rule-based |
+
+Gemini calls (`src/utils/geminiRetry.ts`) retry Google's frequent temporary errors ("high demand" 503, 429, timeouts after
+2 minutes, dropped connections) up to 3 times per model with 2 s / 4 s waits, then fall back from `gemini-3.6-flash` to
+`gemini-3.5-flash` and `gemini-2.5-flash`. A rejected key fails at once. Tested on real SOIs: a two-page phone scan (all 18 rows
+transcribed exactly, ~2 min including one retry) and two text PDFs (20–30 s).
 | Old .doc | Refused: save as .docx |
 
 The product details can be corrected and re-checked. The result downloads as an .xlsx report, and **Generate a corrected SOI** loads the product and rows into the generator. Comparison logic: `src/compliance/soiCheck.ts`; tests: `src/compliance/__tests__/soiCheck.test.ts`.
