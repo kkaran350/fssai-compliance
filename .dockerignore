@@ -6,5 +6,5 @@ dist
 *.zip
 *.log
 docs
-data/fssai/*.pdf
+data/fssai/**/*.pdf
 coverage

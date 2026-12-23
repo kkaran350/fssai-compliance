@@ -1,0 +1,13 @@
+# What 'gcloud run deploy --source .' uploads: the same as the Docker build context.
+.gcloudignore
+.gitignore
+node_modules
+dist
+.git
+.env*
+!.env.example
+*.zip
+*.log
+docs
+data/fssai/**/*.pdf
+coverage

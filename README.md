@@ -273,7 +273,20 @@ container uses about 65 MB of memory when idle.
 
 ### 2. One-time Google Cloud setup
 
-Needs a Google Cloud project with billing enabled. In Cloud Shell, or with `gcloud` logged in:
+Needs a Google Cloud project with billing enabled. The quickest way is one script, in Google Cloud Shell
+(https://shell.cloud.google.com, already signed in):
+
+```bash
+git clone https://github.com/kkaran350/fssai-compliance && cd fssai-compliance
+bash scripts/deploy-cloud-run.sh YOUR_PROJECT_ID you@gmail.com,colleague@company.com
+```
+
+It turns on the services, stores the Gemini key in Secret Manager (asked once, hidden), builds with Cloud Build (the build
+runs the tests), deploys to asia-south1 with at most 3 instances, and puts Google sign-in (IAP) in front: only the accounts
+named can open the URL. Run it again to deploy a new version. The image was built and run locally before the first deploy:
+147 tests pass inside the build, and pages, SOI checks and the non-root user work on port 8080.
+
+The same steps by hand:
 
 ```bash
 gcloud config set project YOUR_PROJECT_ID
