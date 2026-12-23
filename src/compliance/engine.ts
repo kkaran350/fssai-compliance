@@ -118,7 +118,12 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
   if (match && nutrientOnly === null && match.score >= CONFIDENT_SCORE) {
     checks.push({ rule: 'permitted-list', status: 'pass', message: `Listed: ${match.entry.citation}.` });
   } else if (nutrientOnly) {
-    const formNamed = item.qualifiers.length > 0 || normalize(item.name).split(' ').length > 3;
+    // A form is named when the line says more than the nutrient: "Zinc Carnosine", "Elemental Iron (as ...)".
+    const nutrientWords = new Set(normalize(nutrientOnly.nutrient).split(' '));
+    const extraWords = normalize(item.name)
+      .split(' ')
+      .filter((w) => w && !nutrientWords.has(w) && !/^(elemental|total|as|from|of|vitamin)$/.test(w));
+    const formNamed = item.qualifiers.length > 0 || extraWords.length > 0;
     const forms = nutrientOnly.permittedForms.map((f) => f.form ?? f.name).join('; ');
     // Note 1 to Schedule I: other suitable esters, derivatives and salts of vitamins, and salts and chelates of
     // minerals, may be used if the FBO notifies the Food Authority in writing. So an unlisted form is not

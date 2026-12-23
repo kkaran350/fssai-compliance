@@ -79,6 +79,27 @@ describe('Schedule I forms not in the list', () => {
   });
 });
 
+describe('probiotic names', () => {
+  it('knows the pre-2020 Lactobacillus names of renamed species', () => {
+    const item = (line: string) => parseFormulation(`- ${line}`)[0];
+    expect(matchItem(item('Lactobacillus rhamnosus - 2 billion CFU')).best?.entry.id).toBe('IV-Probiotics:4');
+    expect(matchItem(item('Lactobacillus plantarum - 1 billion CFU')).best?.entry.id).toBe('IV-Probiotics:2');
+    expect(matchItem(item('Lactobacillus sporogenes - 1 billion CFU')).best?.entry.id).toBe('IV-Probiotics:10');
+    expect(matchItem(item('Lactobacillus acidophilus - 5 billion CFU')).best?.entry.id).toBe('IV-Probiotics:1');
+  });
+});
+
+describe('named but unlisted mineral forms', () => {
+  it('treats "Zinc Carnosine" as a named form (Note 1), not a missing one', () => {
+    const z = one('Zinc Carnosine - 75 mg');
+    const c = z.checks.find((x) => x.rule === 'permitted-list')!;
+    expect(c.status).toBe('review');
+    expect(c.message).toMatch(/Note 1/);
+    const plain = one('Zinc - 10 mg').checks.find((x) => x.rule === 'permitted-list')!;
+    expect(plain.message).toMatch(/State which form/);
+  });
+});
+
 describe('ambiguous matches', () => {
   it('asks a person when two entries match equally', () => {
     const a = one('Vitamin D3 (Cholecalciferol) - 400 IU');

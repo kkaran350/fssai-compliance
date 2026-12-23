@@ -60,5 +60,32 @@
   "III-A:6": [
     "natural caffeine",
     "caffeine anhydrous"
+  ],
+  "IV-Probiotics:2": [
+    "lactobacillus plantarum"
+  ],
+  "IV-Probiotics:3": [
+    "lactobacillus reuteri"
+  ],
+  "IV-Probiotics:4": [
+    "lactobacillus rhamnosus"
+  ],
+  "IV-Probiotics:5": [
+    "lactobacillus salivarius"
+  ],
+  "IV-Probiotics:6": [
+    "lactobacillus casei"
+  ],
+  "IV-Probiotics:7": [
+    "lactobacillus brevis"
+  ],
+  "IV-Probiotics:11": [
+    "lactobacillus fermentum"
+  ],
+  "IV-Probiotics:27": [
+    "lactobacillus paracasei"
+  ],
+  "IV-Probiotics:10": [
+    "lactobacillus sporogenes"
   ]
 }
