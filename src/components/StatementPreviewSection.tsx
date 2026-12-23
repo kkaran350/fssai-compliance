@@ -199,7 +199,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
               {unverifiedCount > 0 ? (
                 <span className="bg-amber-50 text-amber-800 text-xs px-2 py-0.5 rounded font-medium border border-amber-200 flex items-center space-x-1">
                   <AlertTriangle className="w-3 h-3" />
-                  <span>{unverifiedCount} Manual Review Needed</span>
+                  <span>{unverifiedCount} {unverifiedCount === 1 ? 'detail' : 'details'} to fill in or check</span>
                 </span>
               ) : (
                 <span className="bg-green-50 text-green-800 text-xs px-2 py-0.5 rounded font-medium border border-green-200 flex items-center space-x-1">
@@ -209,7 +209,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
               )}
             </div>
             <p className="text-xs text-slate-500">
-              Official Markdown document formatted according to FSSAI licensing standards
+              Your SOI, ready to print or download. Yellow boxes are details only you can fill in, such as the quality standard (IP, BP, USP…) your supplier's ingredient meets: open "Table Editor" to fill them.
             </p>
           </div>
         </div>

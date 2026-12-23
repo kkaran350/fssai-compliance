@@ -12,6 +12,8 @@ import {
   Wand2,
   XCircle,
 } from 'lucide-react';
+import { Term } from './Term';
+import type { GlossaryKey } from '../data/glossary';
 import type { RegulationDatabase } from '../compliance';
 import type { SoiCheckReport, SoiCheckRow } from '../compliance/soiCheck';
 import type { DeclaredProduct, DeclaredSoi } from '../compliance/soiDocument';
@@ -48,6 +50,43 @@ const FIELD_LABEL: Record<string, string> = {
   engine: 'Regulation',
   row: 'Table',
 };
+
+const FIELD_TERM: Record<string, GlossaryKey> = { citation: 'citation', ins: 'ins', limit: 'limit', rda: 'rda' };
+
+/** Plain next steps for the verdict. */
+function NextSteps({ fails, reviews }: { fails: number; reviews: number }) {
+  const steps =
+    fails > 0
+      ? [
+          'Read the rows marked "Fix" below. Each one says what is wrong and what the regulations say instead.',
+          'Correct those lines in your SOI document (or press "Generate a corrected SOI" to start a new one from this product).',
+          reviews > 0 ? 'Then look at the rows marked "Check": a person needs to confirm them, as the rules alone cannot decide.' : null,
+          'Upload the corrected SOI again to make sure everything is right before you file it with FSSAI.',
+        ]
+      : reviews > 0
+        ? [
+            'Read the rows marked "Check". Each one says what needs confirming, e.g. a label warning or a limit that depends on information the SOI does not give.',
+            'Confirm them yourself or with your regulatory adviser. If something must change, correct the SOI and check it again.',
+          ]
+        : ['You can file this SOI. Keep the downloaded report with your application papers in case FSSAI asks how it was checked.'];
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3" data-testid="soi-next-steps">
+      <div className="text-sm font-semibold text-slate-900">What to do next</div>
+      <ol className="mt-1.5 space-y-1 text-sm text-slate-700 list-decimal list-inside">
+        {steps.filter(Boolean).map((t) => (
+          <li key={t as string}>{t}</li>
+        ))}
+      </ol>
+      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+        <span><span className="font-semibold text-red-700">Fix</span> = wrong, must be changed</span>
+        <span>
+          <span className="font-semibold text-amber-700">Check</span> = <Term k="review">a person must confirm</Term>
+        </span>
+        <span><span className="font-semibold text-green-700">Correct</span> = agrees with the regulations</span>
+      </div>
+    </div>
+  );
+}
 
 const PRODUCT_FIELDS: [keyof DeclaredProduct, string][] = [
   ['productName', 'Product name'],
@@ -342,6 +381,10 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
           {/* Summary */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
             <Verdict summary={result.report.summary} productIssues={result.report.productFindings.map((f) => f.status)} />
+            <NextSteps
+              fails={result.report.summary.fail + result.report.productFindings.filter((f) => f.status === 'fail').length}
+              reviews={result.report.summary.review + result.report.productFindings.filter((f) => f.status === 'review').length}
+            />
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="font-semibold text-slate-900">{result.report.product.productName || 'Untitled product'}</h3>
@@ -415,10 +458,10 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
           {/* Rows */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-800">Row by row</h3>
+              <h3 className="text-sm font-semibold text-slate-800">Line by line</h3>
               <label className="text-xs text-slate-600 flex items-center gap-2">
                 <input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} />
-                Only rows with problems
+                Show only lines that need attention
               </label>
             </div>
             <div className="divide-y divide-slate-200" data-testid="soi-check-rows">
@@ -446,7 +489,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
                     {r.findings.map((f, i) => (
                       <li key={i} className="text-xs flex gap-2">
                         <span className={`shrink-0 w-20 font-semibold ${STATUS_STYLE[f.status as Status].text}`}>
-                          {FIELD_LABEL[f.field] ?? f.field}
+                          {FIELD_TERM[f.field] ? <Term k={FIELD_TERM[f.field]}>{FIELD_LABEL[f.field]}</Term> : FIELD_LABEL[f.field] ?? f.field}
                         </span>
                         <span className={f.status === 'pass' ? 'text-slate-600' : 'text-slate-900'}>{f.message}</span>
                       </li>

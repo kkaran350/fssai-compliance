@@ -59,7 +59,7 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
               1. Company letterhead
             </h2>
             <p className="text-xs text-slate-500">
-              Company header details will frame the generated SOI output
+              The company that makes the product, as on your letterhead. It appears at the top of the SOI. You can also upload a photo of the letterhead.
             </p>
           </div>
         </div>

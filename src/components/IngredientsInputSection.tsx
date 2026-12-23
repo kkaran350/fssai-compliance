@@ -61,7 +61,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
               3. Ingredients and additives
             </h2>
             <p className="text-xs text-slate-500">
-              Paste your raw formulation list or batch recipe containing active ingredients & excipients
+              Everything that goes into one serving, with its amount. List additives (colours, preservatives, sweeteners…) too.
             </p>
           </div>
         </div>
@@ -103,10 +103,10 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
 
         <div className="flex items-center justify-between">
           <label className="block text-xs font-semibold text-slate-700">
-            Raw Ingredients & Additives Text List <span className="text-red-500">*</span>
+            Ingredient list, one per line with the amount per serving <span className="text-red-500">*</span>
           </label>
           <div className="flex items-center space-x-2 text-[11px] text-slate-500">
-            <span>Quick Presets:</span>
+            <span>Examples:</span>
             <button
               type="button"
               onClick={() => onLoadPreset('multivitamin')}
@@ -169,7 +169,7 @@ Additives / Excipients:
           <div className="text-xs text-slate-500 flex items-center space-x-2">
             <Zap className="w-4 h-4 text-slate-400 shrink-0" />
             <span>
-              One item per line with its quantity per serving. Each line is checked against every schedule in the regulation workbook.
+              Write one ingredient per line, like "Vitamin C 40 mg" or "Citric acid (INS 330) 50 mg". Each line is checked against the FSSAI lists of allowed ingredients and additives.
             </span>
           </div>
 

@@ -1,5 +1,7 @@
 import React from 'react';
 import { Package, Tag, Users, Activity, Layers, Scale } from 'lucide-react';
+import { withWords } from '../data/categoryWords';
+import { Term } from './Term';
 import { ProductDetails } from '../types';
 import { servingsPerDayFromText } from '../compliance/formulationParser';
 import { FOOD_CATEGORIES, categoryProvisions } from '../compliance/foodCategories';
@@ -21,15 +23,17 @@ const NUTRA_OPTIONS = [
   { value: '13.4', label: '13.4 - Dietetic formulae for slimming and weight reduction (FSMP)' },
 ];
 const CATEGORY_OPTIONS = [
-  ...NUTRA_OPTIONS,
-  ...FOOD_CATEGORIES.filter((c) => !c.no.startsWith('13.')).map((c) => ({ value: c.no, label: `${c.no} - ${c.name}` })),
+  ...NUTRA_OPTIONS.map((o) => ({ ...o, label: withWords(o.value, o.label) })),
+  ...FOOD_CATEGORIES.filter((c) => !c.no.startsWith('13.')).map((c) => ({ value: c.no, label: withWords(c.no, `${c.no} - ${c.name}`) })),
 ];
 
 /** What the typed category number means for the additive checks. */
 function categoryHint(value: string): string {
   const v = value.trim();
-  if (!v) return '13.6 HS / Nutra / Pre-Probiotics · 13.5 FSDU · 13.3, 13.4 FSMP · other numbers: Appendix A food categories';
-  if (/^13\.[3-6]\b/.test(v)) return '13.6 HS / Nutra / Pre-Probiotics · 13.5 FSDU · 13.3, 13.4 FSMP';
+  if (!v) return 'Supplements and nutraceuticals: 13.6. Other foods: type what the product is, e.g. "biscuit", and pick from the list.';
+  if (/^13\.6\b/.test(v)) return '13.6: health supplements, nutraceuticals, prebiotics and probiotics.';
+  if (/^13\.5\b/.test(v)) return '13.5: food for special dietary use (e.g. for diabetics, sports nutrition).';
+  if (/^13\.[34]\b/.test(v)) return '13.3 / 13.4: food for special medical purpose (used under medical supervision).';
   const c = categoryProvisions(v);
   if (!c) return 'Not a food category number of Appendix A, FSS (FPS&FA) Regulations.';
   if (c.no.startsWith('13')) return `${c.no} ${c.name}: not covered by the Nutra additive lists; use 13.3-13.6.`;
@@ -125,7 +129,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             2. Product details
           </h2>
           <p className="text-xs text-slate-500">
-            FSSAI food category, target group, physiological condition, and serving format
+            What the product is, who it is for, and how much makes one serving. These decide which rules apply.
           </p>
         </div>
       </div>
@@ -134,7 +138,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Package className="w-3.5 h-3.5 text-slate-400" />
-            <span>Food Product Name</span>
+            <span>Product name</span>
             <span className="text-red-500">*</span>
           </label>
           <input
@@ -149,7 +153,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Tag className="w-3.5 h-3.5 text-slate-400" />
-            <span>Food Category No.</span>
+            <Term k="category">Food category</Term>
             <span className="text-red-500">*</span>
           </label>
           <div className="relative">
@@ -158,7 +162,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
               list="category-options"
               value={productDetails.categoryNo}
               onChange={(e) => handleChange('categoryNo', e.target.value)}
-              placeholder="e.g. 13.6 or 14.1.4.1"
+              placeholder="Type a number or a word: 13.6, biscuit, capsule…"
               className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono"
             />
             <datalist id="category-options">
@@ -177,14 +181,14 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Tag className="w-3.5 h-3.5 text-slate-400" />
-            <span>Product Standard (FPS&amp;FA Ch. 2)</span>
+            <Term k="standard">Product standard (optional)</Term>
           </label>
           <input
             type="text"
             list="standard-options"
             value={productDetails.productStandard ?? ''}
             onChange={(e) => handleChange('productStandard', e.target.value)}
-            placeholder="e.g. 2.3.27 (general foods only)"
+            placeholder="Only for everyday foods, e.g. 2.3.27 or ketchup"
             className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500 font-mono"
             data-testid="standard-input"
           />
@@ -204,7 +208,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
           <div className="md:col-span-2 lg:col-span-3">
             <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
               <Scale className="w-3.5 h-3.5 text-slate-400" />
-              <span>Product Specification (one parameter per line)</span>
+              <span>Product specification (optional, one value per line)</span>
             </label>
             <textarea
               value={productDetails.specification ?? ''}
@@ -223,7 +227,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Users className="w-3.5 h-3.5 text-slate-400" />
-            <span>Target Group</span>
+            <Term k="target">Who is it for?</Term>
             <span className="text-red-500">*</span>
           </label>
           <input
@@ -244,7 +248,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Activity className="w-3.5 h-3.5 text-slate-400" />
-            <span>Target Physiological Condition</span>
+            <Term k="condition">Health purpose</Term>
             <span className="text-red-500">*</span>
           </label>
           <input
@@ -252,7 +256,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
             list="condition-options"
             value={productDetails.targetPhysiologicalCondition}
             onChange={(e) => handleChange('targetPhysiologicalCondition', e.target.value)}
-            placeholder="e.g. Immunity & Daily Wellness Support"
+            placeholder="e.g. General health, Immunity support (or None)"
             className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
           <datalist id="condition-options">
@@ -265,7 +269,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Layers className="w-3.5 h-3.5 text-slate-400" />
-            <span>Product Format</span>
+            <Term k="format">Product format</Term>
             <span className="text-red-500">*</span>
           </label>
           <input
@@ -289,14 +293,14 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Scale className="w-3.5 h-3.5 text-slate-400" />
-            <span>Recommended Serving Size</span>
+            <Term k="serving">Serving size</Term>
             <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
             value={productDetails.servingSize}
             onChange={(e) => handleChange('servingSize', e.target.value)}
-            placeholder="e.g. 1 Capsule daily after meal"
+            placeholder="e.g. 1 capsule, 2 tablets, 30 g, 1 sachet (10 g)"
             className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
         </div>

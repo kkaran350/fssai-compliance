@@ -1,9 +1,9 @@
 import React from 'react';
-import { Database, Download, FilePlus2, FileSearch, ShieldCheck } from 'lucide-react';
+import { Database, Download, FilePlus2, FileSearch, Home, ShieldCheck } from 'lucide-react';
 import { downloadRegulationExcel } from '../utils/excelGenerator';
 import { REGULATION_DB } from '../compliance';
 
-export type Mode = 'generate' | 'check';
+export type Mode = 'start' | 'generate' | 'check';
 
 interface Props {
   mode: Mode;
@@ -12,8 +12,9 @@ interface Props {
 }
 
 const WORK: { key: Mode; label: string; hint: string; Icon: typeof FileSearch }[] = [
-  { key: 'generate', label: 'Generate an SOI', hint: 'From a recipe', Icon: FilePlus2 },
-  { key: 'check', label: 'Check an existing SOI', hint: 'Word, PDF or scan', Icon: FileSearch },
+  { key: 'start', label: 'Start here', hint: 'What this tool does', Icon: Home },
+  { key: 'generate', label: 'Generate an SOI', hint: 'I have a recipe', Icon: FilePlus2 },
+  { key: 'check', label: 'Check an existing SOI', hint: 'I have an SOI', Icon: FileSearch },
 ];
 
 const item = (active: boolean) =>

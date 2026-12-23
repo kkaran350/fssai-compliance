@@ -52,9 +52,10 @@ export const RegulatoryComplianceSummary: React.FC<RegulatoryComplianceSummaryPr
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-800">Compliance check</h3>
+            <h3 className="text-base font-semibold text-slate-800">Is the recipe allowed?</h3>
             <p className="text-xs text-slate-500">
-              Rule-based check of every line against {report.regulationSource}. Servings per day: {report.product.servingsPerDay}.
+              Every line of your recipe compared with the FSSAI regulations. Red lines must be fixed in the recipe; amber lines need a person to confirm.
+              <span className="block text-slate-400 mt-0.5">Checked against {report.regulationSource}; {report.product.servingsPerDay} serving(s) a day.</span>
             </p>
           </div>
         </div>

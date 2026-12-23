@@ -7,6 +7,7 @@ import { StatementPreviewSection } from './components/StatementPreviewSection';
 import { RegulatoryComplianceSummary } from './components/RegulatoryComplianceSummary';
 import { DatabaseBrowserModal } from './components/DatabaseBrowserModal';
 import { SoiCheckSection } from './components/SoiCheckSection';
+import { StartSection } from './components/StartSection';
 import { PRESET_FORMULATIONS } from './data/presets';
 import {
   CompanyLetterhead,
@@ -58,7 +59,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [mode, setMode] = useState<Mode>('generate');
+  const [mode, setMode] = useState<Mode>('start');
   const [isDatabaseModalOpen, setIsDatabaseModalOpen] = useState(false);
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
 
@@ -165,6 +166,20 @@ export default function App() {
 
       <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-8">
         <div className="max-w-6xl mx-auto space-y-6">
+          {mode === 'start' && (
+            <StartSection
+              onGenerate={() => {
+                setMode('generate');
+                window.scrollTo({ top: 0 });
+              }}
+              onCheck={() => {
+                setMode('check');
+                window.scrollTo({ top: 0 });
+              }}
+            />
+          )}
+
+          {mode !== 'start' && (
           <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
@@ -172,8 +187,8 @@ export default function App() {
               </h1>
               <p className="mt-1 text-sm text-slate-500 max-w-2xl">
                 {mode === 'generate'
-                  ? 'Enter the company, the product and its recipe. Every ingredient and additive is checked against the FSS regulations and written into a Statement of Ingredients, with the clause cited for each line.'
-                  : 'Upload a Statement of Ingredients. Every citation, INS number, limit and %RDA in it is compared with the regulations, and each problem comes with the correct reading.'}
+                  ? 'Fill in the three steps below: who makes the product, what the product is, and what goes into it. Then press "Generate". Not sure what to enter? Press "Load a sample" to see a filled-in example, or point at the ⓘ next to a word.'
+                  : 'Upload your Statement of Ingredients and press "Check SOI". Every line is compared with the FSSAI regulations, and you get a plain answer: what is right, what is wrong, and how to fix it.'}
               </p>
             </div>
             {mode === 'generate' && (
@@ -186,6 +201,7 @@ export default function App() {
               </button>
             )}
           </header>
+          )}
 
           {errorMessage && (
             <div role="alert" className="bg-red-50 border border-red-200 text-red-900 px-4 py-3 rounded-lg flex items-start gap-3 text-sm">
