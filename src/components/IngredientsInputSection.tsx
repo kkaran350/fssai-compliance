@@ -51,8 +51,8 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
 
   return (
     <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 overflow-hidden">
-      <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center space-x-3">
+      <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
           <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
             <ListFilter className="w-5 h-5" />
           </div>
@@ -66,7 +66,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="hidden sm:flex items-center space-x-2">
           <label className="cursor-pointer bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-300 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
             <FileSpreadsheet className="w-4 h-4 text-brand-600" />
             <span className="hidden sm:inline">Use an updated regulation workbook (.xlsx)</span>
@@ -80,7 +80,7 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
         </div>
       </div>
 
-      <div className="p-6 space-y-4">
+      <div className="p-4 sm:p-6 space-y-4">
         {excelFileName && (
           <div className="p-3 bg-brand-50 border border-brand-200 rounded-lg flex items-center justify-between text-xs text-brand-900">
             <div className="flex items-center space-x-2">
@@ -101,11 +101,11 @@ export const IngredientsInputSection: React.FC<IngredientsInputSectionProps> = (
           </div>
         )}
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <label className="block text-xs font-semibold text-slate-700">
             Ingredient list, one per line with the amount per serving <span className="text-red-500">*</span>
           </label>
-          <div className="flex items-center space-x-2 text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500">
             <span>Examples:</span>
             <button
               type="button"

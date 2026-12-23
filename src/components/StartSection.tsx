@@ -14,11 +14,11 @@ const STEPS = [
 ];
 
 const choice =
-  'group text-left bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm hover:border-brand-400 hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-brand-500';
+  'group text-left bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm hover:border-brand-400 hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-brand-500';
 
 export const StartSection: React.FC<Props> = ({ onGenerate, onCheck }) => (
   <div className="space-y-8">
-    <section className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+    <section className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-8 shadow-sm">
       <div className="max-w-3xl space-y-3">
         <div className="inline-flex items-center gap-2 text-xs font-medium text-brand-700 bg-brand-50 border border-brand-100 rounded-full px-3 py-1">
           <ShieldCheck className="w-3.5 h-3.5" /> New to this? Start here.
@@ -96,7 +96,7 @@ export const StartSection: React.FC<Props> = ({ onGenerate, onCheck }) => (
       </p>
     </section>
 
-    <section className="bg-white border border-slate-200/80 rounded-2xl p-6" data-testid="glossary">
+    <section className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6" data-testid="glossary">
       <h2 className="text-sm font-semibold text-slate-900">Words you will see</h2>
       <p className="text-xs text-slate-500 mt-0.5">You can also point at (or tap) the <span className="font-semibold">ⓘ</span> next to these words anywhere in the app.</p>
       <dl className="mt-4 grid md:grid-cols-2 gap-x-8 gap-y-4">

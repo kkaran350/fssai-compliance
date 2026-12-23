@@ -120,7 +120,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
 
   return (
     <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 overflow-hidden">
-      <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center space-x-3">
+      <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start gap-3">
         <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
           <Package className="w-5 h-5" />
         </div>
@@ -134,7 +134,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
         </div>
       </div>
 
-      <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center space-x-1.5">
             <Package className="w-3.5 h-3.5 text-slate-400" />

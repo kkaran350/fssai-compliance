@@ -84,9 +84,9 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-slate-200">
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="bg-white px-4 sm:px-6 py-4 flex items-center justify-between border-b border-slate-200">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
               <Database className="w-5 h-5" />
@@ -191,7 +191,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                   <span>Download limits for checking (.xlsx)</span>
                 </button>
               </div>
-              <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden" data-testid="standards-table">
+              <div className="overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[600px] text-left text-xs" data-testid="standards-table">
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 font-semibold">
                     <th className="py-2 px-3 w-24">No.</th>
@@ -232,7 +232,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </>
           ) : additiveList ? (
             <>
@@ -260,7 +260,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                   </span>
                 </div>
               )}
-              <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[600px] text-left text-xs">
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 font-semibold">
                     <th className="py-2 px-3 w-14">S.No.</th>
@@ -289,7 +289,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </>
           ) : (
             <>
@@ -297,7 +297,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                 Showing {Math.min(filtered.length, MAX_ROWS)} of {filtered.length} matching entries
                 {filtered.length > MAX_ROWS ? '. Refine the search to see the rest.' : ''}
               </div>
-              <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[600px] text-left text-xs">
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 font-semibold">
                     <th className="py-2 px-3">Name</th>
@@ -337,7 +337,7 @@ export const DatabaseBrowserModal: React.FC<DatabaseBrowserModalProps> = ({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </>
           )}
         </div>

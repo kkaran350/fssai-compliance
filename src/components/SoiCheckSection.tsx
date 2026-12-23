@@ -283,7 +283,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 overflow-hidden">
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           <div className="inline-flex p-1 bg-slate-100 rounded-lg text-sm" role="tablist" aria-label="How to give the SOI">
             <button
               role="tab"
@@ -332,7 +332,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
                 choose(e.dataTransfer.files?.[0]);
               }}
               data-testid="soi-dropzone"
-              className={`border-2 border-dashed rounded-xl px-6 py-10 text-center cursor-pointer transition ${
+              className={`border-2 border-dashed rounded-xl px-4 sm:px-6 py-8 sm:py-10 text-center cursor-pointer transition ${
                 dragging ? 'border-brand-500 bg-brand-50' : file ? 'border-brand-300 bg-brand-50/40' : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
               }`}
             >
@@ -457,7 +457,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
 
           {/* Rows */}
           <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 overflow-hidden">
-            <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 flex items-center justify-between">
+            <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap gap-2 items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-800">Line by line</h3>
               <label className="text-xs text-slate-600 flex items-center gap-2">
                 <input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} />
@@ -466,7 +466,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
             </div>
             <div className="divide-y divide-slate-200" data-testid="soi-check-rows">
               {rows.map((r) => (
-                <div key={`${r.declaredTable}-${r.index}-${r.declared.name}`} className="px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div key={`${r.declaredTable}-${r.index}-${r.declared.name}`} className="px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
                   <div className="lg:col-span-4 space-y-1.5">
                     <div className="flex items-center gap-2">
                       <Badge status={r.status} />
@@ -497,7 +497,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
                   </ul>
                 </div>
               ))}
-              {!rows.length && <p className="px-6 py-6 text-xs text-slate-500">No rows with problems.</p>}
+              {!rows.length && <p className="px-4 sm:px-6 py-6 text-xs text-slate-500">No rows with problems.</p>}
             </div>
           </div>
         </div>

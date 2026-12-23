@@ -49,8 +49,8 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
 
   return (
     <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 overflow-hidden">
-      <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center space-x-3">
+      <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
           <div className="p-2 bg-brand-50 text-brand-700 ring-1 ring-brand-100 rounded-lg">
             <Building2 className="w-5 h-5" />
           </div>
@@ -64,48 +64,48 @@ export const CompanyLetterheadSection: React.FC<CompanyLetterheadSectionProps> =
           </div>
         </div>
 
-        <div className="flex bg-slate-200/80 p-1 rounded-lg text-xs font-medium text-slate-600">
+        <div className="w-full sm:w-auto grid grid-cols-3 sm:flex bg-slate-200/80 p-1 rounded-lg text-xs font-medium text-slate-600">
           <button
             type="button"
             onClick={() => setActiveTab('form')}
-            className={`px-3 py-1.5 rounded-md transition ${
+            className={`px-2 sm:px-3 py-1.5 rounded-md transition whitespace-nowrap ${
               activeTab === 'form'
                 ? 'bg-white text-slate-900 shadow-sm'
                 : 'hover:text-slate-900'
             }`}
           >
-            Form Details
+            <span className="sm:hidden">Type it</span><span className="hidden sm:inline">Form Details</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('ocr')}
-            className={`px-3 py-1.5 rounded-md transition flex items-center space-x-1 ${
+            className={`px-2 sm:px-3 py-1.5 rounded-md transition flex items-center justify-center gap-1 whitespace-nowrap ${
               activeTab === 'ocr'
                 ? 'bg-white text-slate-900 shadow-sm'
                 : 'hover:text-slate-900'
             }`}
           >
-            <Upload className="w-3.5 h-3.5 text-brand-600" />
-            <span>Upload Image</span>
+            <Upload className="hidden sm:block w-3.5 h-3.5 text-brand-600" />
+            <span><span className="sm:hidden">Photo</span><span className="hidden sm:inline">Upload Image</span></span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('rawText')}
-            className={`px-3 py-1.5 rounded-md transition flex items-center space-x-1 ${
+            className={`px-2 sm:px-3 py-1.5 rounded-md transition flex items-center justify-center gap-1 whitespace-nowrap ${
               activeTab === 'rawText'
                 ? 'bg-white text-slate-900 shadow-sm'
                 : 'hover:text-slate-900'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 text-brand-600" />
-            <span>Paste Letterhead</span>
+            <FileText className="hidden sm:block w-3.5 h-3.5 text-brand-600" />
+            <span><span className="sm:hidden">Paste text</span><span className="hidden sm:inline">Paste Letterhead</span></span>
           </button>
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         {activeTab === 'ocr' && (
           <div className="mb-6 p-4 bg-brand-50/70 border border-brand-200 rounded-lg">
             <div className="flex items-start space-x-3">

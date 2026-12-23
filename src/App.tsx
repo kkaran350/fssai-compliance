@@ -166,7 +166,7 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 bg-[radial-gradient(60rem_30rem_at_70%_-10%,var(--color-brand-100),transparent)] text-slate-900 font-sans antialiased lg:flex selection:bg-brand-100">
       <AppSidebar mode={mode} onModeChange={setMode} onOpenDatabase={() => setIsDatabaseModalOpen(true)} theme={theme} onToggleTheme={toggleTheme} />
 
-      <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-8">
+      <main className="flex-1 min-w-0 px-3 sm:px-8 lg:px-10 pt-5 sm:pt-8 pb-28 lg:pb-8">
         <div className="max-w-6xl mx-auto space-y-6">
           {mode === 'start' && (
             <StartSection
@@ -184,7 +184,7 @@ export default function App() {
           {mode !== 'start' && (
           <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
                 {mode === 'generate' ? 'Generate an SOI' : 'Check an existing SOI'}
               </h1>
               <p className="mt-1 text-sm text-slate-500 max-w-2xl">
@@ -252,8 +252,8 @@ export default function App() {
 
       {/* Preset Formulations Selector Modal */}
       {isPresetModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
             <div className="flex justify-between items-center border-b border-slate-200 pb-3">
               <h3 className="font-bold text-base text-slate-900 flex items-center space-x-2">
                 <FileText className="w-5 h-5 text-brand-600" />
