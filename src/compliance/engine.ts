@@ -13,6 +13,7 @@ import {
 } from './nutrients';
 import { REGULATION_DB } from './knowledgeBase';
 import { isWater, ordinaryFood } from './foods';
+import { ingredientRules, productRules } from './rules';
 import { normalize } from './text';
 import {
   AdditiveAssessment,
@@ -352,6 +353,8 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
     }
   }
 
+  checks.push(...ingredientRules(item, match, general));
+
   const status = worst(checks.map((c) => c.status));
   return {
     item,
@@ -487,6 +490,7 @@ export function evaluateFormulation(
   if (nutra && targetsChildren(ctx.targetGroup) && ages && ages.lo < 5) {
     productChecks.push({ rule: 'age', status: 'review', message: 'The target group includes children under 5: products for children of 2 to 5 years may be given only under medical advice by a doctor, dietician or nutritionist (FSS (Nutra) Regulations, 2022, reg. 5(10)).' });
   }
+  if (nutra) productChecks.push(...productRules(ctx, ingredients, additiveLists.productClass));
   if (additiveLists.productClass === 'FSMP' && /\b(tablets?|capsules?|pills?|drops|gumm(y|ies)|jelly|chewables?|strips?)\b/i.test(product.productFormat || '')) {
     productChecks.push({ rule: 'format', status: 'fail', message: `FSMP may not be made as tablets, capsules, pills, liquid drops, gummies, jelly, chewables or mouth-dissolving strips (FSS (Nutra) Regulations, 2022, FSMP delivery formats); format is "${product.productFormat}".` });
   }

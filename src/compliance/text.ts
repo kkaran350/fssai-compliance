@@ -16,8 +16,23 @@ export const DESCRIPTOR_WORDS = new Set([
   'billion', 'million', 'bn', 'mg', 'mcg', 'g', 'iu', 'ml', 'kg',
 ]);
 
+/** The matcher compares every line with every Schedule name, so the same strings come back thousands of times. */
+function memo<T>(fn: (s: string) => T, limit = 20000): (s: string) => T {
+  const seen = new Map<string, T>();
+  return (s) => {
+    let v = seen.get(s);
+    if (v === undefined) {
+      if (seen.size >= limit) seen.clear();
+      seen.set(s, (v = fn(s)));
+    }
+    return v;
+  };
+}
+
 /** Lower-case, strip accents and punctuation, unify spelling variants. */
-export function normalize(input: string): string {
+export const normalize = memo(normalizeText);
+
+function normalizeText(input: string): string {
   let s = input
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -65,12 +80,12 @@ export function containsPhrase(haystack: string, needle: string): boolean {
   return h.includes(n);
 }
 
-function trigrams(s: string): Set<string> {
+const trigrams = memo((s: string): Set<string> => {
   const padded = `  ${s} `;
   const out = new Set<string>();
   for (let i = 0; i < padded.length - 2; i++) out.add(padded.slice(i, i + 3));
   return out;
-}
+});
 
 /** Dice coefficient on character trigrams: tolerant of small spelling differences. */
 export function trigramSimilarity(a: string, b: string): number {

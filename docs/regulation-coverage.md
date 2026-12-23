@@ -1,0 +1,95 @@
+# What the app checks, rule by rule
+
+Source: FSS (Health Supplements, Nutraceuticals, FSDU, FSMP, Prebiotic and Probiotic Food) Regulations, 2022, direction
+of 29.03.2022, with the order of 10.05.2022 and the direction of 18.10.2022. Regulations 1–6 and the notes to Schedules
+I–IV were read from start to finish on 23.12.2026. The rows of the Schedules themselves come from the workbook.
+
+- **Checked**: the app decides pass, review or fail.
+- **Flagged**: the app spots it and asks a person to decide.
+- **Person**: the app does not look at this. Someone must check it.
+- **New** marks rules added after this read-through.
+
+## Scope (reg. 2)
+
+| Rule | What it says | Status |
+|---|---|---|
+| 2(1) | For people above 2 years only | Checked, **new** |
+| 2(3), 2(7) | Ordinary foods and plain dried or powdered plants are not supplements | Flagged, **new** (when every active is a plain Schedule II plant) |
+| 2(4) | Must not be a drug | Person |
+| 2(5) | No hormones or steroids | Checked, **new** (common names; melatonin is allowed because Schedule III lists it) |
+| 2(5) | No narcotics, psychotropics, or Schedule E / E(1) poisons | Flagged, **new**, for common plants only. The official lists are not loaded |
+| 2(6), 5(13)(a) | No claim to treat or cure a disease | Flagged, in the product name only |
+
+## General requirements (reg. 5)
+
+| Rule | What it says | Status |
+|---|---|---|
+| 5(1)(a) | Allowed formats | Person (FSMP and probiotic formats are checked, below) |
+| 5(1)(b) | A bar, biscuit or candy must not look like an ordinary one on the label | Person |
+| 5(1)(c) | Nano and modified-release forms need prior approval | Flagged, **new** |
+| 5(2)(a) | Ingredients must be in Schedules I–IV | Checked |
+| 5(2)(a) | An extract must come from the listed plant part | Flagged, **new** (Schedule II, when the line names the part) |
+| 5(2)(a) | An extract's amount follows its extraction ratio | Person |
+| 5(2)(b), (c) | Standard foods, IFCT foods and listed spices may be added | Flagged, for common foods only |
+| 5(2)(d), 5(3) | Unlisted ingredients need approval | Flagged |
+| 5(4)(a), (b), (d) | Only listed additives, within their limits | Checked |
+| 5(4)(c) | Flavours follow FPS&FA reg. 3.3.1 | Flagged |
+| 5(4)(e) | Vitamin C or E salts used as additives count towards the daily maximum | Person |
+| 5(5) | Purity criteria | Schedule III Part A: flagged, **new**, for the 6 entries with a number. Everything else, including psyllium husk: Person |
+| 5(6) | A single purified chemical may not be sold alone | Flagged, **new** |
+| 5(7) | Evidence for the combination | Person |
+| 5(8), 5(9) | Tablet and capsule quality; food-grade extraction solvents | Person |
+| 5(10) | Ages 2–5: only under medical advice | Flagged |
+| 5(11), Table C | Maximum overages | Flagged, **new**, when the line states the overage |
+| 5(12) | Label statements | Person |
+| 5(13)(b), (c) | Other health and nutrition claims | Person |
+| 5(14) | Contaminants, microbiology, packaging, hygiene | Person |
+| 5(15) | Naming of naturally suitable foods; age-appropriate composition | Person |
+
+## Category rules (reg. 6)
+
+| Rule | What it says | Status |
+|---|---|---|
+| 6(1)(b) and order of 10.05.2022 | A health supplement may use only the enzymes and proteins of Schedule III | Flagged, **new** (conflict seen from the product name) |
+| 6(1)(c), 6(2)(c) | Vitamins and minerals: at most 100% of the RDA; at least 15% if a content claim is made | Checked (above fails, below is review) |
+| 6(1)(c), 6(2)(c) | At least 30% of the RDA for a "high in" claim | Person |
+| 6(1)(c)(ii) | No limit in the Schedule: keep scientific data for the dose used | Person (the app passes the line and says there is no limit) |
+| 6(3)(a) | Foods for sportspersons, pregnancy, the elderly, diabetes etc. are category 13.5 | Flagged, **new** |
+| 6(3)(f) | FSDU label statements | Person |
+| 6(3.1.1) | Weight-management foods: energy, protein, fat, vitamins | Flagged, **new** (reminder only; the numbers are not worked out) |
+| 6(3.1.2) | Sports foods: nothing on the WADA list; medical advice | Flagged, **new** (reminder only; the list is not loaded) |
+| 6(4)(d) | FSMP formats not allowed | Checked |
+| 6(4)(b), (f), (g) | FSMP completeness, label, no claims or public advertising | Person |
+| 6(4.1), 6(4.2) | Very-low-energy diets; diagnostic foods | Person |
+| 6(5)(c) | Prebiotics: at most 40 g a day for adults, all added together | Checked, **new** |
+| 6(5)(c) | Probiotics: at least 10^8 CFU a day, all strains together | Flagged, **new** |
+| 6(5)(d) | Probiotic tablets and capsules need prior approval | Flagged |
+| 6(5)(f), Schedule IV Note 1 | Strain numbers on the label; non-GMO | Person |
+
+## Notes to the Schedules
+
+| Note | What it says | Status |
+|---|---|---|
+| I, Note 1 | Other salts and esters: notify the Food Authority | Flagged |
+| I, amino acids | Only the L- form is listed | Flagged, **new** |
+| II, Note 1 | Plain herb powders alone are not permitted | Flagged, **new** |
+| II, Note 2 | Several herbs together: adjust the amounts, with a rationale | Person |
+| II, Note 3 | Contaminant limits | Person |
+| II, Notes 4 and 5 | Children: half the adult range at 5–16 years, a quarter at 2–5 | Checked |
+| III, Note 1 | Enzymes marked * | Flagged |
+| III, Note 2 | Synthetic ingredients need prior approval | Flagged, **new**, when the line says synthetic |
+
+## Newer FSSAI actions not confirmed from an official copy
+
+Found by web search on 23.12.2026. FSSAI's website could not be opened, so none of these is built in as a rule.
+
+- **PABA**: reported as prohibited by an order of 29.06.2018. It is in no Schedule, so the app already sends it to review.
+- **Ashwagandha leaves**: reported as disallowed by an advisory of 16.04.2026, which the Karnataka High Court is reported
+  to have stayed. The app flags leaves because the Schedule lists only the root.
+- **Plant ingredients**: an advisory of 15.10.2026 on naming the plant part and adding warnings to the label (one source).
+- **Labelling and Display amendment, 2026** and **Contaminants amendment, 2026**.
+
+## Not covered by this read-through
+
+The FSS (FPS&FA) Regulations, 2011 for everyday foods. The app checks additives there and some product standards, but
+its text has not been read rule by rule.

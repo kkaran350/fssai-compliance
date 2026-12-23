@@ -90,6 +90,9 @@ For each formulation line the engine:
 "Needs review" means the rules cannot settle the question on their own (e.g. a limit written in
 words, an equally good second match, unverified reference data).
 
+The full list of rules, and which ones still need a person, is in [docs/regulation-coverage.md](docs/regulation-coverage.md).
+The 35 trial recipes are frozen in `src/compliance/__tests__/recipes/`: any change to an old verdict fails `npm test`.
+
 ## Data files
 
 | File | What it is | Maintained by |
