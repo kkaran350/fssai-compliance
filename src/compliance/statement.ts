@@ -8,6 +8,8 @@ import { formatIns } from './additives';
 import { ComplianceReport } from './types';
 
 export const MANUAL = '[Requires Manual Verification]';
+/** Shown for a passed row with no Schedule or additive listing: flour, sugar, water. */
+const ORDINARY_FOOD = 'Not applicable: ordinary food, FSS (FPS&FA) Regulations, 2011';
 export const PURITY_PLACEHOLDER = '[State purity criteria: IP / BP / USP / FCC / supplier specification]';
 
 /** Turn an engine report into the SOI rows. Every regulatory value comes from the report. */
@@ -21,7 +23,7 @@ export function reportToStatementRows(report: ComplianceReport): {
     return {
       id: a.item.id || `ing-${i + 1}`,
       ingredientName: a.match ? a.match.entry.name : a.item.name,
-      schedule: a.match ? a.match.entry.citation : MANUAL,
+      schedule: a.match ? a.match.entry.citation : a.checks.some((c) => c.rule === 'permitted-list' && c.status === 'pass') ? ORDINARY_FOOD : MANUAL,
       quantityUsed: a.declaredQuantity,
       percentageRda: a.rdaPercent.length ? a.rdaPercent.map((r) => `${Math.round(r.percent)}%`).join(' / ') : undefined,
       purityCriteria: PURITY_PLACEHOLDER,
@@ -40,9 +42,9 @@ export function reportToStatementRows(report: ComplianceReport): {
     return {
       id: a.item.id || `add-${i + 1}`,
       additiveName: a.displayName,
-      schedule: a.listing?.citation ?? MANUAL,
+      schedule: a.listing?.citation ?? (a.status === 'pass' ? ORDINARY_FOOD : MANUAL),
       insNo: formatIns(a.insNo) ?? (a.checks.some((c) => c.rule === 'ins' && c.status === 'pass') ? 'Not applicable' : MANUAL),
-      permittedLevel: a.permittedLevel ?? MANUAL,
+      permittedLevel: a.permittedLevel ?? (a.status === 'pass' ? 'Not applicable' : MANUAL),
       isVerified: a.status === 'pass',
       status: a.status,
       notes: notes || undefined,

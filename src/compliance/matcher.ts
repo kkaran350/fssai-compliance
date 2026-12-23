@@ -49,6 +49,8 @@ function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEn
     const asForm = item.qualifiers.find((q) => /^as\s+/i.test(q));
     if (asForm) text = asForm.replace(/^as\s+/i, '');
   }
+  // "Calcium Citrate Malate" is a mixed salt, not calcium citrate: an acid named on the line must be in the entry.
+  if (entry.schedule === 'I' && entry.form && /\bmalate\b/i.test(text) && !/malate|malic/i.test(entry.form)) return null;
   let best = 0;
   let matchedAlias = '';
 

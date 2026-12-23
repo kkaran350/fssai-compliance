@@ -90,6 +90,23 @@ const CHILD_BANDS: [number, number, RdaGroup, RdaGroup][] = [
  * elderly men and women. `unsupported` lists what the tables do not cover (infants, children of
  * unstated age).
  */
+/** Youngest and oldest age (years) the target group names, or null when it gives no age. */
+export function targetAges(targetGroup: string): { lo: number; hi: number } | null {
+  const t = targetGroup.toLowerCase().replace(/[–—]/g, '-');
+  const range = t.match(/(\d{1,2})\s*(?:-|to)\s*(\d{1,3})\s*(?:y|yr|yrs|year|years)\b/);
+  if (range) return { lo: +range[1], hi: +range[2] };
+  const above = t.match(/(?:>|≥|>=|above|over|\bage[sd]?\s+)\s*(\d{1,2})|(\d{1,2})\s*\+/);
+  if (above) return { lo: +(above[1] ?? above[2]), hi: /child|kid|adolescent|teen/.test(t) && !/adult/.test(t) ? 18 : 200 };
+  return null;
+}
+
+/** True when the product is meant for people under 18 (by words or by age). */
+export function targetsChildren(targetGroup: string): boolean {
+  const ages = targetAges(targetGroup);
+  if (ages) return ages.lo < 18;
+  return /child|kid\b|kids|adolescent|teen|toddler/.test(targetGroup.toLowerCase());
+}
+
 export function rdaGroupsForTarget(targetGroup: string): { groups: RdaGroup[]; unsupported: string[] } {
   const t = targetGroup.toLowerCase().replace(/[–—]/g, '-');
   const unsupported: string[] = [];

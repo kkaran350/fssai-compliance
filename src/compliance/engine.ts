@@ -8,8 +8,11 @@ import {
   rdaFor,
   rdaGroupsForTarget,
   toNutrientAmount,
+  targetAges,
+  targetsChildren,
 } from './nutrients';
 import { REGULATION_DB } from './knowledgeBase';
+import { isWater, ordinaryFood } from './foods';
 import { normalize } from './text';
 import {
   AdditiveAssessment,
@@ -58,7 +61,8 @@ function pickRange(item: FormulationItem, ranges: Extract<Limit, { kind: 'range'
     if (same.length === 1) return { range: same[0], problem: null };
     if (same.length > 1) return { range: null, problem: `Several ${item.materialBasis} ranges apply (${same.map(describeLimit).join('; ')}); state the plant part.` };
     const noBasis = ranges.filter((r) => r.basis === null);
-    if (noBasis.length === 1 && ranges.length === 1) return { range: noBasis[0], problem: null };
+    // A powder may use the one range that names no form ("3-5 g (Fruit pericarp)"): it is the dried part itself.
+    if (noBasis.length === 1 && (ranges.length === 1 || item.materialBasis === 'powder')) return { range: noBasis[0], problem: null };
     return {
       range: null,
       problem: `No permitted range for the ${item.materialBasis} form. Ranges in the regulation: ${ranges.map(describeLimit).join('; ')}.`,
@@ -83,16 +87,49 @@ function compareToRange(daily: Quantity, r: Extract<Limit, { kind: 'range' }>): 
   return { rule: 'range', status: 'pass', message: `${shown} is within ${describeLimit(r)}.` };
 }
 
+/**
+ * Schedule II, Notes 4 and 5: the permitted range is ½ of the adult range for children of 5–16 years and
+ * ¼ for 2–5 years. A group that spans both ("4–6 years") must suit its youngest child.
+ */
+function childShare(product: ProductContext): { factor: number; note: string } | null {
+  if (!targetsChildren(product.targetGroup)) return null;
+  const ages = targetAges(product.targetGroup);
+  if (!ages) return { factor: 0.5, note: '½ of the adult range for children 5–16 years, Schedule II Note 4; state the age, as it is ¼ below 5 years' };
+  if (ages.lo < 5) return { factor: 0.25, note: '¼ of the adult range for children 2–5 years, Schedule II Note 5' };
+  if (ages.lo < 16) return { factor: 0.5, note: '½ of the adult range for children 5–16 years, Schedule II Note 4' };
+  return null;
+}
+
+/** Numbers inside a limit the workbook gives as text: "maximum limit of 300mg per day", "200mg in a single dose". */
+function textLimitBreach(raw: string, perServing: Quantity, daily: Quantity): string | null {
+  const day = raw.match(/maximum limit of (\d+(?:\.\d+)?)\s*mg per day/i);
+  const dose = raw.match(/not more than (\d+(?:\.\d+)?)\s*mg in a single dose/i);
+  const mg = (q: Quantity) => convertMass(q.value, q.unit, 'mg');
+  const d = mg(daily);
+  const s = mg(perServing);
+  if (day && d !== null && d > +day[1] + 1e-9) return `${fmt(d)} mg/day is above the permitted maximum of ${day[1]} mg/day.`;
+  if (dose && s !== null && s > +dose[1] + 1e-9) return `${fmt(s)} mg per serving is above the permitted maximum of ${dose[1]} mg in a single dose.`;
+  return null;
+}
+
+/** The entry covers only one form of the plant (an extract, the bran) and the line declares another. */
+function formMismatch(item: FormulationItem, entry: RegulationEntry): string | null {
+  if (!/^III/.test(entry.schedule) || !entry.botanicalName) return null;
+  const listed = entry.botanicalName;
+  if (item.materialBasis === 'powder' && /extract/i.test(listed) && !/powder/i.test(listed)) return `This entry covers an extract only (${listed}), but the line declares a powder. Use the extract, or cite an entry that permits the powder.`;
+  if (/\bbran\b/i.test(listed) && !/\bbran\b/i.test(item.name)) return `This entry covers the bran only (${listed}), but the line does not say bran.`;
+  return null;
+}
+
 function conditionChecks(conditions: string[], product: ProductContext): CheckResult[] {
   const t = product.targetGroup.toLowerCase();
   const out: CheckResult[] = [];
   for (const c of conditions) {
     const lc = c.toLowerCase();
-    const childAge = lc.match(/children below (\d+)/);
+    const childAge = lc.match(/children be(?:l)?ow (\d+)/);
     if (childAge) {
-      const targetAge = t.match(/(?:above|over|>)\s*(\d+)/);
-      const mentionsChildren = /child|kid|adolescent|teen/.test(t);
-      if (mentionsChildren && (!targetAge || parseInt(targetAge[1], 10) < parseInt(childAge[1], 10))) {
+      const ages = targetAges(product.targetGroup);
+      if (targetsChildren(product.targetGroup) && (!ages || ages.lo < parseInt(childAge[1], 10))) {
         out.push({ rule: 'condition', status: 'fail', message: `Regulation: "${c}", but the target group includes younger children.` });
         continue;
       }
@@ -101,7 +138,7 @@ function conditionChecks(conditions: string[], product: ProductContext): CheckRe
       out.push({ rule: 'condition', status: 'fail', message: `Regulation: "${c}", but the target group is pregnant / lactating women.` });
       continue;
     }
-    if (/adults only/.test(lc) && /child|kid|adolescent|teen/.test(t)) {
+    if (/adults only|only for adults/.test(lc) && targetsChildren(product.targetGroup)) {
       out.push({ rule: 'condition', status: 'fail', message: `Regulation: "${c}", but the target group includes children.` });
       continue;
     }
@@ -110,10 +147,12 @@ function conditionChecks(conditions: string[], product: ProductContext): CheckRe
   return out;
 }
 
-function assessIngredient(item: FormulationItem, product: ProductContext, db: RegulationDatabase): IngredientAssessment {
+function assessIngredient(item: FormulationItem, product: ProductContext, db: RegulationDatabase, general: boolean): IngredientAssessment {
   const checks: CheckResult[] = [];
   const { best, alternatives, nutrientOnly } = matchItem(item, db);
-  let match = best;
+  const food = ordinaryFood(item.name);
+  // Outside category 13 the Nutra Schedules do not apply: flour, sugar or fruit pulp need no Schedule entry.
+  let match = general && food ? null : best;
 
   // 1. Is it on a permitted list?
   if (match && nutrientOnly === null && match.score >= CONFIDENT_SCORE) {
@@ -143,11 +182,19 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
       status: 'review',
       message: `Probable match "${match.entry.name}" (${match.entry.citation}); confirm it is the same ingredient.`,
     });
+  } else if (food && general) {
+    checks.push({ rule: 'permitted-list', status: 'pass', message: `Ordinary food (${food}). The Nutra Schedules do not apply to this category; the product standard does.` });
+  } else if (food) {
+    checks.push({
+      rule: 'permitted-list',
+      status: 'review',
+      message: `${item.name} is an ordinary food, not a Schedule ingredient, so it has no Schedule number. It must meet its own standard in FSS (FPS&FA) Regulations, 2011; declare it as part of the food base.`,
+    });
   } else {
     checks.push({
       rule: 'permitted-list',
       status: 'review',
-      message: 'Not found in the regulation workbook. It is not permitted unless it is listed under another name or approved separately.',
+      message: general ? 'Not recognised as an ordinary food. Check that the product standard for this category allows it.' : 'Not found in the regulation workbook. It is not permitted unless it is listed under another name or approved separately.',
     });
   }
 
@@ -160,6 +207,9 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
       message: `Matches "${match.entry.name}" and "${tie.entry.name}" equally; confirm which entry applies (shown: ${match.entry.citation}).`,
     });
   }
+
+  const wrongForm = match && match.score >= CONFIDENT_SCORE ? formMismatch(item, match.entry) : null;
+  if (wrongForm) checks.push({ rule: 'form', status: 'review', message: wrongForm });
 
   if (match?.entry.asterisk) {
     checks.push({ rule: 'footnote', status: 'review', message: 'This entry is marked * in the regulation; check the footnote (may need prior approval or a specified source).' });
@@ -198,6 +248,8 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
           /^(II|III-A|III-B)$/.test(a.entry.schedule) &&
           /^(II|III-A|III-B)$/.test(match!.entry.schedule) &&
           a.entry.schedule !== match!.entry.schedule &&
+          // Schedule III lists extracts: a plain fruit powder cannot use it to escape its Schedule II range.
+          (!/^III/.test(a.entry.schedule) || (item.materialBasis === 'extract' && /extract/i.test(a.entry.name))) &&
           normalize(a.matchedAlias) === normalize(match!.matchedAlias) &&
           !a.entry.asterisk &&
           ['pass', 'none'].includes(verdict(a.entry)),
@@ -223,7 +275,11 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
   if (match && dailyAmount) {
     const entry = match.entry;
     const rdaLimit = entry.limits.find((l): l is Extract<Limit, { kind: 'rda' }> => l.kind === 'rda');
-    const ranges = entry.limits.filter((l): l is Extract<Limit, { kind: 'range' }> => l.kind === 'range');
+    const share = entry.schedule === 'II' ? childShare(product) : null;
+    const ranges = entry.limits
+      .filter((l): l is Extract<Limit, { kind: 'range' }> => l.kind === 'range')
+      .map((r) => (share ? { ...r, min: r.min === null ? null : r.min * share.factor, max: r.max * share.factor } : r));
+    if (share && ranges.length) checks.push({ rule: 'range', status: 'pass', message: `Range used: ${share.note}.` });
     const texts = entry.limits.filter((l) => l.kind === 'text');
 
     if (rdaLimit) {
@@ -277,6 +333,8 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
       checks.push({ rule: 'range', status: 'pass', message: 'No numeric range given in the regulation for this entry.' });
     }
     for (const t of texts) {
+      const breach = perServing ? textLimitBreach(t.raw, perServing, dailyAmount) : null;
+      if (breach) checks.push({ rule: 'range', status: 'fail', message: breach });
       checks.push({ rule: 'range', status: 'review', message: `Limit must be checked manually: "${t.raw}".` });
     }
   }
@@ -347,8 +405,9 @@ export function evaluateFormulation(
   const ingredientItems = items.filter((i) => i.role === 'ingredient');
   const additiveItems = items.filter((i) => i.role === 'additive');
 
-  const ingredients = ingredientItems.map((i) => assessIngredient(i, ctx, db));
   const additiveLists = applicableAdditiveLists(product.categoryNo, product.productFormat);
+  const general = additiveLists.productClass === 'GENERAL';
+  const ingredients = ingredientItems.map((i) => assessIngredient(i, ctx, db, general));
   const unit = unitWeight(product, items);
   const additives = additiveItems.map((i) => assessAdditive(i, additiveLists, unit));
 
@@ -416,6 +475,17 @@ export function evaluateFormulation(
     }
   } else if (additiveLists.dosageFormat === null && additives.length) {
     productChecks.push({ rule: 'additive-schedule', status: 'review', message: 'Product format not set, so it is unclear whether the tablet/capsule/syrup additive list applies.' });
+  }
+  const nutra = !general && additiveLists.productClass !== 'unknown';
+  if (nutra && additiveLists.productClass !== 'FSMP') {
+    const disease = product.productName.match(/\b(blood pressure|hypertension|diabet\w*|blood sugar|cough|asthma|arthritis|cancer|fever|infection|cholesterol|cure|treat\w*)\b/i);
+    if (disease) {
+      productChecks.push({ rule: 'claim', status: 'review', message: `The product name says "${disease[0]}". These products are not intended to treat or cure any disease or medical condition (FSS (Nutra) Regulations, 2022, reg. 6(1)(a), 6(2)(a)), and the label must say "NOT FOR MEDICINAL USE". Reword the name.` });
+    }
+  }
+  const ages = targetAges(ctx.targetGroup);
+  if (nutra && targetsChildren(ctx.targetGroup) && ages && ages.lo < 5) {
+    productChecks.push({ rule: 'age', status: 'review', message: 'The target group includes children under 5: products for children of 2 to 5 years may be given only under medical advice by a doctor, dietician or nutritionist (FSS (Nutra) Regulations, 2022, reg. 5(10)).' });
   }
   if (additiveLists.productClass === 'FSMP' && /\b(tablets?|capsules?|pills?|drops|gumm(y|ies)|jelly|chewables?|strips?)\b/i.test(product.productFormat || '')) {
     productChecks.push({ rule: 'format', status: 'fail', message: `FSMP may not be made as tablets, capsules, pills, liquid drops, gummies, jelly, chewables or mouth-dissolving strips (FSS (Nutra) Regulations, 2022, FSMP delivery formats); format is "${product.productFormat}".` });

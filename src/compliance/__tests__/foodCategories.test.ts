@@ -140,7 +140,7 @@ describe('additive checks for general food categories', () => {
   it('only reviews an excess when the maximum is expressed as an element or acid', () => {
     const a = run('- Disodium phosphate 2 g').additives[0];
     expect(a.status).toBe('review');
-    expect(a.checks.find((c) => c.rule === 'additive-level')!.message).toMatch(/expressed as phosphorus/);
+    expect(a.checks.find((c) => c.rule === 'additive-level')!.message).toMatch(/436\.4 mg\/kg as phosphorus/);
   });
 
   it('reads a volume as an estimate at 1 g/ml', () => {

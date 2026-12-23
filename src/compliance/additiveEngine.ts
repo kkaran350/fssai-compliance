@@ -19,6 +19,7 @@ import {
   parseAdditiveLevel,
 } from './additives';
 import { categoriesPermitting } from './foodCategories';
+import { isWater, ordinaryFood, prohibitedAdditive } from './foods';
 import { CONFIDENT_SCORE, matchItem } from './matcher';
 import { containsPhrase, normalize } from './text';
 import { AdditiveAssessment, CheckResult, CheckStatus, FormulationItem, ProductContext } from './types';
@@ -125,6 +126,8 @@ function levelCheck(m: ListMatch, item: FormulationItem, unit: UnitWeight | null
     return {
       check: unit.exact
         ? { rule: 'additive-level', status: 'fail', message: `${actualText} is above the maximum ${formatAdditiveLevel(level)} (${basis}).` }
+        : unit.basis.includes('g/ml') && ratio > max * CLEAR_EXCESS
+          ? { rule: 'additive-level', status: 'fail', message: `${actualText} is far above the maximum ${formatAdditiveLevel(level)} (${basis}).` }
         : unit.basis.includes('g/ml')
           ? { rule: 'additive-level', status: 'review', message: `${actualText} may be above the maximum ${formatAdditiveLevel(level)}: the ${basis} is an estimate. Add the net weight to the product format, e.g. "Bottle (520 g)".` }
           : { rule: 'additive-level', status: 'review', message: `${actualText} may be above the maximum ${formatAdditiveLevel(level)}: the ${basis} is a lower bound. Add the unit weight to the product format.` },
@@ -143,6 +146,20 @@ function levelCheck(m: ListMatch, item: FormulationItem, unit: UnitWeight | null
   };
 }
 
+/** Group limits stated as the acid or element, with the share of it in each salt (by molar mass). */
+const LIMIT_BASIS: { group: RegExp; as: string; always?: boolean; salts: [string, number][] }[] = [
+  { group: /benzoate|benzoic/i, as: 'benzoic acid', salts: [['sodium benzoate', 0.8475], ['potassium benzoate', 0.7624], ['calcium benzoate', 0.8653]] },
+  { group: /sorbate|sorbic/i, as: 'sorbic acid', salts: [['potassium sorbate', 0.7464], ['calcium sorbate', 0.8549]] },
+  // Annexure 3 prints "PHOSPHATES 2,200 mg/kg" with no basis; Appendix A Note 33 is "as phosphorus".
+  { group: /^phosphates$/i, as: 'phosphorus', always: true, salts: [['tricalcium phosphate', 0.1997], ['dicalcium phosphate', 0.2277], ['trisodium phosphate', 0.1889], ['disodium phosphate', 0.2182], ['dipotassium phosphate', 0.1778]] },
+];
+
+/** The synthetic food colours of reg. 3.1.2(4): ponceau 4R, carmoisine, erythrosine, tartrazine, sunset yellow, indigo carmine, brilliant blue, fast green. */
+const SYNTHETIC_COLOURS = new Set(['124', '122', '127', '102', '110', '132', '133', '143']);
+
+/** Net weight guessed from a volume can be off, but no drink or syrup weighs 1.5 times as much as water. */
+const CLEAR_EXCESS = 1.5;
+
 export function assessAdditive(item: FormulationItem, lists: ApplicableLists, unit: UnitWeight | null): AdditiveAssessment {
   // "Malic Acid (Flavor Enhancer)": a bracket that only states the function must not steer the match
   // (here, to "flavouring substances"). Colour brackets stay: "Beetroot Powder (Color)" is a colour.
@@ -151,6 +168,26 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   const text = [nameOnly, ...item.qualifiers.filter((q) => !ROLE_ONLY.test(q.trim()) && !item.name.includes(q))].join(' ');
   const checks: CheckResult[] = [];
   const reference = findAdditive(text);
+
+  const single = (status: CheckStatus, message: string): AdditiveAssessment => ({
+    item,
+    displayName: item.name,
+    listing: null,
+    reference,
+    insNo: insInText(text) ?? reference?.insNo ?? null,
+    insSource: null,
+    permittedLevel: null,
+    actualLevel: null,
+    checks: [{ rule: 'additive-list', status, message }],
+    status,
+  });
+  const prohibited = prohibitedAdditive(text, insInText(text));
+  if (prohibited) return single('fail', prohibited);
+  if (isWater(item.name)) {
+    const water = single('pass', 'Water is a food, not an additive, so it needs no additive listing. It must be potable.');
+    water.checks.push({ rule: 'ins', status: 'pass', message: 'No INS number: not an additive.' });
+    return water;
+  }
 
   if (lists.noAdditives) {
     return {
@@ -219,7 +256,21 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
     // Levels "as phosphorus", "as benzoic acid", ... (Appendix A notes): the compound's own weight
     // overstates use, so an excess is only a reason to recalculate.
     const expressedAs = best.row.note?.match(/Note \w+: As (?!added|a result|the|served)([^.;]+?)\./i);
-    if (lv.check.status === 'fail' && expressedAs) {
+    const conversion = LIMIT_BASIS.find((b) => b.group.test(best.row.name) && b.salts.some(([n]) => containsPhrase(text, n)));
+    const mg = massMg(item);
+    const level = parseAdditiveLevel(best.row.maxLevel);
+    if (lv.check.status !== 'pass' && conversion && (expressedAs || conversion.always) && mg !== null && unit && level.kind === 'mg/kg') {
+      const factor = conversion.salts.find(([n]) => containsPhrase(text, n))![1];
+      const converted = (mg * factor * 1e6) / unit.mg;
+      const over = converted > level.max + 1e-9;
+      if (!over) {
+        lv.check.status = 'review';
+        lv.check.message = `${fmt(converted)} mg/kg as ${conversion.as} (${lv.actual} of the salt), within ${formatAdditiveLevel(level)} if the limit is read as ${conversion.as}, which is how Appendix A states this group's limits${expressedAs ? '' : '; Annexure 3 does not say'}. Confirm the basis.`;
+      } else if (unit.exact || converted > level.max * CLEAR_EXCESS) {
+        lv.check.status = 'fail';
+        lv.check.message = `${fmt(converted)} mg/kg as ${conversion.as} (${lv.actual} of the salt) is above the maximum ${formatAdditiveLevel(level)} (unit weight ${unit.basis}).`;
+      }
+    } else if (lv.check.status === 'fail' && expressedAs) {
       lv.check.status = 'review';
       lv.check.message += ` The maximum is expressed as ${expressedAs[1]}: recalculate the amount as ${expressedAs[1]} before deciding.`;
     }
@@ -236,6 +287,19 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
       message:
         'Flavouring agents are governed by FSS (FPS&FA) Regulations, 2011, reg. 3.1.10, not by the additive lists. State the type (natural, nature-identical or artificial), check it is not one of the flavours prohibited by reg. 3.1.10(4), and declare it on the label.',
     });
+  } else if ((lists.productClass === 'HS' || lists.productClass === 'FSDU') && lists.dosageFormat === false && SYNTHETIC_COLOURS.has((insInText(text) ?? reference?.insNo ?? insFromName(text) ?? '').replace(/\(.*/, ''))) {
+    checks.push({
+      rule: 'additive-list',
+      status: 'fail',
+      message: `Synthetic colour not permitted in this product: it is not in ${lists.primary.map(listLabel).join(' or ')}, and FSS (FPS&FA) Regulations, 2011, reg. 3.1.2(6) prohibits synthetic colours in any food it does not name. Use a listed colour (e.g. a carotenoid or riboflavin), or remove it.`,
+    });
+  } else if (ordinaryFood(item.name) && !matchAll(lists.secondary).length) {
+    const food = single(
+      'review',
+      `${item.name} is an ordinary food, not a food additive (Food Safety and Standards Act, 2006, s. 3(1)(k)). Move it to the ingredient table; it needs no INS number, but must meet its own standard in FSS (FPS&FA) Regulations, 2011.`,
+    );
+    food.checks.push({ rule: 'ins', status: 'pass', message: 'No INS number: not an additive.' });
+    return food;
   } else {
     const secondary = matchAll(lists.secondary);
     secondaryBest = secondary.reduce<ListMatch | null>((b, m) => (!b || m.strength > b.strength ? m : b), null);
@@ -247,7 +311,7 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
         message: `Not in ${lists.primary.length ? lists.primary.map(listLabel).join(' or ') : 'a list chosen for this product'}; listed in ${secondary.map((m) => citeRow(m.list, m.row)).join('; ')}. Confirm it applies to this product.`,
       });
     } else if (otherFormat.length) {
-      checks.push({ rule: 'additive-list', status: 'review', message: `Listed only for tablets, capsules and syrups (${citeRow(otherFormat[0].list, otherFormat[0].row)}); not in the category list or the GMP Table for this format. It needs prior approval (reg. 4(4)(d)) unless another provision permits it.` });
+      checks.push({ rule: 'additive-list', status: 'review', message: `Listed only for tablets, capsules and syrups (${citeRow(otherFormat[0].list, otherFormat[0].row)}); not in the category list or the GMP Table for this format. It needs prior approval (reg. 5(4)(d)) unless another provision permits it.` });
     } else {
       const ins = insInText(text) ?? reference?.insNo ?? insFromName(text);
       const elsewhere = lists.productClass === 'GENERAL' && ins ? categoriesPermitting(ins) : [];
@@ -257,7 +321,7 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
       checks.push({
         rule: 'additive-list',
         status: 'review',
-        message: `Not in ${lists.primary.length ? lists.primary.map(listLabel).join(' or ') : 'a list chosen for this product'}${lists.secondary.length ? ` or ${lists.secondary.map(listLabel).join(', ')}` : ''}. Check the name; if it is right, ${lists.productClass === 'GENERAL' ? 'it is not permitted in this food category unless a product standard or another provision of FSS (FPS&FA) permits it' : 'the additive needs prior approval (reg. 4(4)(d))'}.${hint}`,
+        message: `Not in ${lists.primary.length ? lists.primary.map(listLabel).join(' or ') : 'a list chosen for this product'}${lists.secondary.length ? ` or ${lists.secondary.map(listLabel).join(', ')}` : ''}. Check the name; if it is right, ${lists.productClass === 'GENERAL' ? 'it is not permitted in this food category unless a product standard or another provision of FSS (FPS&FA) permits it' : 'the additive needs prior approval (reg. 5(4)(d))'}.${hint}`,
       });
     }
   }
@@ -306,7 +370,7 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   if (reference?.notes) checks.push({ rule: 'additive-note', status: /\bcheck\b/i.test(reference.notes) ? 'review' : 'pass', message: reference.notes });
 
   const groupName = best?.member ? best.row.name : null;
-  const asWritten = item.name.replace(/\(?\s*\b(?:INS|E)\s*-?\s*\d{3,4}[^)]*\)?/gi, '').replace(/\s+/g, ' ').trim();
+  const asWritten = item.name.replace(/\(?\s*\b(?:INS|E)\s*-?\s*\d{3,4}[a-z]?(?:\([ivx]+\))?[^)]*\)?/gi, '').replace(/\s+/g, ' ').trim();
   const colourName = best?.via.startsWith('Rule 127: ') ? best.via.slice(10) : null;
   const citation = best ? `${citeRow(best.list, best.row)}${colourName ? `; Rule 127, Drugs and Cosmetics Rules 1945: ${colourName}` : ''}` : null;
   const genericRow = best && /^vegetable oils$/i.test(best.row.name) && normalize(asWritten) !== 'vegetable oils';

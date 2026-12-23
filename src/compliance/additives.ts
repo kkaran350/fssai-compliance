@@ -317,6 +317,9 @@ export function matchInList(text: string, list: AdditiveList): ListMatch | null 
         if (!best || m.strength > best.strength) best = m;
       }
     }
+    // "Sodium Citrate (INS 331)": the GMP Table lists only the sub-numbers, 331(i) and 331(iii).
+    if (ins && !best && list.id === 'GMP-TABLE' && /^\d+$/.test(ins) && row.insNo?.startsWith(`${ins}(`)) best = { list, row, via: `INS ${ins}`, strength: 3 };
+    if (ins && list.id === 'GMP-TABLE' && best?.strength === 3 && row.insNo?.startsWith(`${ins}(`) && findAdditive(text)?.insNo === row.insNo) best = { list, row, via: `INS ${ins}`, strength: 3 };
     for (const { phrase, member } of rowPhrases(list, row)) {
       // Longer phrase wins; at equal length prefer the match that identifies a group member (it carries the INS).
       const better = !best || phrase.length > best.strength || (phrase.length === best.strength && !!member && !best.member);
@@ -492,6 +495,7 @@ export const ADDITIVE_REFERENCE: AdditiveReference[] = [
   { name: 'Sodium Carboxymethyl Cellulose', aliases: ['sodium carboxymethyl cellulose', 'carboxymethyl cellulose', 'cmc sodium'], insNo: '466', functionalClass: 'Thickener / Binder' },
   { name: 'Polyvinylpyrrolidone (Povidone)', aliases: ['polyvinylpyrrolidone', 'polyvinyl pyrrolidone', 'povidone', 'pvp'], insNo: '1201', functionalClass: 'Binder / Stabilizer' },
   { name: 'Polyethylene Glycol', aliases: ['polyethylene glycol', 'peg', 'macrogol'], insNo: '1521', functionalClass: 'Coating / Plasticizer' },
+  { name: 'Trisodium Citrate', aliases: ['trisodium citrate', 'sodium citrate'], insNo: '331(iii)', functionalClass: 'Acidity regulator' },
   { name: 'Citric Acid', aliases: ['citric acid', 'citric acid anhydrous', 'citric acid monohydrate'], insNo: '330', functionalClass: 'Acidity regulator' },
   { name: 'Sodium Hydrogen Carbonate', aliases: ['sodium bicarbonate', 'sodium hydrogen carbonate'], insNo: '500(ii)', functionalClass: 'Raising agent / Acidity regulator' },
   { name: 'Sodium Carbonate', aliases: ['sodium carbonate'], insNo: '500(i)', functionalClass: 'Acidity regulator' },

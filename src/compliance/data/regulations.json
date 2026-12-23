@@ -1,6 +1,6 @@
 {
  "source": "NUtra Regulation Data base.xlsx (sha256 4ff173417b6c)",
- "builtAt": "2026-12-23T16:25:46.367Z",
+ "builtAt": "2026-12-23T17:23:02.760Z",
  "entries": [
   {
    "id": "I:1",
@@ -11408,7 +11408,6 @@
    "aliases": [
     "jeerak",
     "jeera",
-    "safed",
     "cuminum cyminum",
     "cuminum cyminum l"
    ],
@@ -25845,7 +25844,6 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "collagen and",
     "collagen and its hydrolysed peptides and chelates"
    ],
    "limitText": null,
@@ -26080,9 +26078,7 @@
    "form": null,
    "aliases": [
     "protein isolates",
-    "protein isolates concentrates hydrolysates",
-    "concentrates",
-    "hydrolysates"
+    "protein isolates concentrates hydrolysates"
    ],
    "limitText": null,
    "limits": [],
@@ -26677,7 +26673,6 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "whey",
     "hydrolysed whey",
     "hydrolysed whey peptide"
    ],
@@ -27139,7 +27134,6 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "medium chain",
     "medium chain triglycerides"
    ],
    "limitText": null,

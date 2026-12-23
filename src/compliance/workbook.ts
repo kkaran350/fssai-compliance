@@ -33,11 +33,18 @@ function col(row: Record<string, unknown>, ...prefixes: string[]): unknown {
   return undefined;
 }
 
+/**
+ * Fragments that are not a name on their own: "safed" (white) from "Jeera / safed" matched Safed Musli to
+ * cumin, and "whey" from "Hydrolysed whey peptide" matched whey protein concentrate to the peptide.
+ */
+const GENERIC_ALIASES = new Set(['safed', 'whey', 'concentrates', 'hydrolysates', 'collagen and', 'medium chain']);
+
 function addAlias(set: Set<string>, value: string | null | undefined) {
   if (!value) return;
   const n = normalize(value.replace(/\*/g, ''));
   // An alias must contain at least one identifying word: "extract" or "powder" alone would match anything.
   if (tokens(n, true).length === 0) return;
+  if (GENERIC_ALIASES.has(n)) return;
   if (n.length >= 3) set.add(n);
   // Variant without a leading "l " / "d " / "dl " stereo prefix ("L-Arginine" -> "arginine").
   const stripped = n.replace(/^(l|d|dl)\s+/, '');

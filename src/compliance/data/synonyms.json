@@ -46,7 +46,12 @@
     "collagen peptide type 1",
     "hydrolysed collagen",
     "hydrolyzed collagen",
-    "collagen hydrolysate"
+    "collagen hydrolysate",
+    "marine collagen",
+    "hydrolyzed marine collagen",
+    "hydrolysed marine collagen",
+    "bovine collagen",
+    "collagen"
   ],
   "IV-Prebiotics:14": [
     "partially hydrolysed guar gum",
@@ -135,5 +140,72 @@
   "II:52": [
     "bamboo shoot",
     "bamboo"
+  ],
+  "II:96": [
+    "safed musli",
+    "musli",
+    "chlorophytum borivilianum"
+  ],
+  "II:44": [
+    "musli safed asparagus adscendens"
+  ],
+  "II:12": [
+    "adulsa",
+    "vasaka",
+    "justicia adhatoda",
+    "malabar nut"
+  ],
+  "II:322": [
+    "pistachio"
+  ],
+  "II:398": [
+    "bibhitaki",
+    "baheda",
+    "bahera",
+    "terminalia bellirica",
+    "terminalia bellerica",
+    "terminalia belerica"
+  ],
+  "II:417": [
+    "tinospora cordifolia"
+  ],
+  "II:46": [
+    "shatavari"
+  ],
+  "III-B:64": [
+    "protein isolate",
+    "protein concentrate",
+    "protein hydrolysate",
+    "whey protein",
+    "milk protein",
+    "rice protein"
+  ],
+  "III-B:173": [
+    "pea protein isolate",
+    "soy protein isolate",
+    "chickpea protein isolate",
+    "mung bean protein isolate"
+  ],
+  "III-B:114": [
+    "mct",
+    "mct oil",
+    "medium chain triglyceride"
+  ],
+  "I:56": [
+    "dicalcium phosphate",
+    "calcium hydrogen phosphate"
+  ],
+  "I:57": [
+    "tricalcium phosphate"
+  ],
+  "I:55": [
+    "monocalcium phosphate"
+  ],
+  "I:49": [
+    "calcium citrate",
+    "tricalcium citrate"
+  ],
+  "I:88": [
+    "ferric pyrophosphate"
   ]
 }

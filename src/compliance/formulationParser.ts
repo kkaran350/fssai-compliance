@@ -39,6 +39,16 @@ export function parseFormulation(text: string): FormulationItem[] {
     if (!body) continue;
 
     const quantities = findQuantities(body);
+    // "Digestive Enzyme Blend (Bromelain 50 mg, Papain 50 mg): 100 mg": check each component, not the blend.
+    const blend = body.match(/^[^()]*\b(?:blend|complex|mix|premix)\b[^()]*\(([^()]+)\)/i);
+    const parts = blend ? blend[1].split(/\s*[,;+]\s*/) : [];
+    if (parts.length >= 2 && parts.every((x) => findQuantities(x).length === 1 && /[a-z]{3}/i.test(x.replace(findQuantities(x)[0].raw, '')))) {
+      for (const part of parts) {
+        const [component] = parseFormulation(part);
+        if (component) items.push({ ...component, id: `item-${++n}`, role, rawLine: rawLine.trim() });
+      }
+      continue;
+    }
     const first = quantities[0] ?? null;
     let name = body;
     if (first) {
