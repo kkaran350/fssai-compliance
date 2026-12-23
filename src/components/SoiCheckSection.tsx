@@ -282,7 +282,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 overflow-hidden">
         <div className="p-6 space-y-4">
           <div className="inline-flex p-1 bg-slate-100 rounded-lg text-sm" role="tablist" aria-label="How to give the SOI">
             <button
@@ -379,7 +379,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
       {result && product && (
         <div id="soi-check-result" className="space-y-6">
           {/* Summary */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 p-6 space-y-4">
             <Verdict summary={result.report.summary} productIssues={result.report.productFindings.map((f) => f.status)} />
             <NextSteps
               fails={result.report.summary.fail + result.report.productFindings.filter((f) => f.status === 'fail').length}
@@ -456,7 +456,7 @@ export const SoiCheckSection: React.FC<Props> = ({ customDb, onOpenInGenerator }
           </div>
 
           {/* Rows */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)] border border-slate-200/80 overflow-hidden">
             <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-800">Line by line</h3>
               <label className="text-xs text-slate-600 flex items-center gap-2">

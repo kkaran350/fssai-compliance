@@ -8,6 +8,7 @@ import { RegulatoryComplianceSummary } from './components/RegulatoryComplianceSu
 import { DatabaseBrowserModal } from './components/DatabaseBrowserModal';
 import { SoiCheckSection } from './components/SoiCheckSection';
 import { StartSection } from './components/StartSection';
+import { useTheme } from './utils/theme';
 import { PRESET_FORMULATIONS } from './data/presets';
 import {
   CompanyLetterhead,
@@ -60,6 +61,7 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [mode, setMode] = useState<Mode>('start');
+  const [theme, toggleTheme] = useTheme();
   const [isDatabaseModalOpen, setIsDatabaseModalOpen] = useState(false);
   const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
 
@@ -161,8 +163,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased lg:flex selection:bg-brand-100">
-      <AppSidebar mode={mode} onModeChange={setMode} onOpenDatabase={() => setIsDatabaseModalOpen(true)} />
+    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(60rem_30rem_at_70%_-10%,var(--color-brand-100),transparent)] text-slate-900 font-sans antialiased lg:flex selection:bg-brand-100">
+      <AppSidebar mode={mode} onModeChange={setMode} onOpenDatabase={() => setIsDatabaseModalOpen(true)} theme={theme} onToggleTheme={toggleTheme} />
 
       <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-8">
         <div className="max-w-6xl mx-auto space-y-6">
@@ -182,7 +184,7 @@ export default function App() {
           {mode !== 'start' && (
           <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+              <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
                 {mode === 'generate' ? 'Generate an SOI' : 'Check an existing SOI'}
               </h1>
               <p className="mt-1 text-sm text-slate-500 max-w-2xl">

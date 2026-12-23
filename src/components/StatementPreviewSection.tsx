@@ -15,6 +15,7 @@ import {
   FileSpreadsheet,
   ShieldCheck
 } from 'lucide-react';
+import { downloadSoiWord } from '../utils/soiWord';
 import * as XLSX from 'xlsx';
 import { buildStatementMarkdown, MANUAL, PURITY_PLACEHOLDER } from '../compliance/statement';
 import {
@@ -33,6 +34,27 @@ const statusLabel = (status: 'pass' | 'review' | 'fail' | undefined, verified: b
 
 const isPlaceholder = (v: string | undefined) => !v || v.trim().startsWith('[');
 
+/** Labelled download actions: Word (editable), PDF (through the print dialog), Excel, copy as text. */
+function DownloadButtons(p: { onWord: () => void; onPdf: () => void; onExcel: () => void; onCopy: () => void; copied: boolean; busy: boolean }) {
+  const secondary = 'inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition';
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button onClick={p.onWord} disabled={p.busy} className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition disabled:opacity-60" data-testid="download-word">
+        <Download className="w-4 h-4" /> {p.busy ? 'Preparing…' : 'Download Word'}
+      </button>
+      <button onClick={p.onPdf} className={secondary} title="Opens the print window: choose 'Save as PDF' as the printer" data-testid="download-pdf">
+        <Printer className="w-4 h-4" /> PDF / Print
+      </button>
+      <button onClick={p.onExcel} className={secondary} data-testid="download-excel">
+        <FileSpreadsheet className="w-4 h-4" /> Excel
+      </button>
+      <button onClick={p.onCopy} className={secondary} title="Copy the SOI as text">
+        {p.copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />} {p.copied ? 'Copied' : 'Copy'}
+      </button>
+    </div>
+  );
+}
+
 export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = ({
   statementData,
   onUpdateStatement,
@@ -50,6 +72,16 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const [wordBusy, setWordBusy] = useState(false);
+  const handleWord = async () => {
+    setWordBusy(true);
+    try {
+      await downloadSoiWord(statementData);
+    } finally {
+      setWordBusy(false);
+    }
   };
 
   const handleExportExcel = () => {
@@ -254,31 +286,7 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
             </button>
           </div>
 
-          <div className="flex items-center space-x-2 pl-2 border-l border-slate-200">
-            <button
-              onClick={handleCopyMarkdown}
-              className="p-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 rounded-lg transition"
-              title="Copy Markdown to Clipboard"
-            >
-              {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-            </button>
-
-            <button
-              onClick={handlePrint}
-              className="p-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 rounded-lg transition"
-              title="Print / Save as PDF"
-            >
-              <Printer className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={handleExportExcel}
-              className="p-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition"
-              title="Export as Excel .xlsx Workbook"
-            >
-              <FileSpreadsheet className="w-4 h-4" />
-            </button>
-          </div>
+          <DownloadButtons onWord={handleWord} onPdf={handlePrint} onExcel={handleExportExcel} onCopy={handleCopyMarkdown} copied={copied} busy={wordBusy} />
         </div>
       </div>
 
@@ -571,6 +579,16 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
             </div>
           </div>
         )}
+
+      <div className="border-t border-slate-200 bg-brand-50/60 px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:hidden" data-testid="soi-ready-bar">
+        <div>
+          <div className="font-semibold text-slate-900">Your SOI is ready</div>
+          <p className="text-sm text-slate-600">
+            Download it, fill in any yellow boxes, print it on your letterhead, sign it, and attach it to your FSSAI application.
+          </p>
+        </div>
+        <DownloadButtons onWord={handleWord} onPdf={handlePrint} onExcel={handleExportExcel} onCopy={handleCopyMarkdown} copied={copied} busy={wordBusy} />
+      </div>
 
         {/* Tab 3: Interactive Table Editor */}
         {activeTab === 'editor' && (

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Database, Download, FilePlus2, FileSearch, Home, ShieldCheck } from 'lucide-react';
+import { Database, Download, FilePlus2, FileSearch, Home, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { downloadRegulationExcel } from '../utils/excelGenerator';
 import { REGULATION_DB } from '../compliance';
+import type { Theme } from '../utils/theme';
 
 export type Mode = 'start' | 'generate' | 'check';
 
@@ -9,6 +10,8 @@ interface Props {
   mode: Mode;
   onModeChange: (m: Mode) => void;
   onOpenDatabase: () => void;
+  theme: Theme;
+  onToggleTheme: () => void;
 }
 
 const WORK: { key: Mode; label: string; hint: string; Icon: typeof FileSearch }[] = [
@@ -18,25 +21,36 @@ const WORK: { key: Mode; label: string; hint: string; Icon: typeof FileSearch }[
 ];
 
 const item = (active: boolean) =>
-  `w-full flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${
-    active ? 'bg-brand-50 text-brand-800 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+  `relative w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
+    active
+      ? 'bg-brand-50 text-brand-800 font-semibold ring-1 ring-brand-100 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-brand-600 lg:before:-left-3'
+      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
   }`;
 
 /** Navigation: a sidebar on wide screens, a bar on top on narrow ones. */
-export const AppSidebar: React.FC<Props> = ({ mode, onModeChange, onOpenDatabase }) => (
-  <aside className="bg-white border-b lg:border-b-0 lg:border-r border-slate-200 lg:w-64 lg:shrink-0 lg:h-screen lg:sticky lg:top-0 flex flex-col">
-    <div className="flex items-center gap-3 px-5 h-16 shrink-0">
-      <div className="w-9 h-9 rounded-lg bg-brand-700 text-white flex items-center justify-center">
+export const AppSidebar: React.FC<Props> = ({ mode, onModeChange, onOpenDatabase, theme, onToggleTheme }) => (
+  <aside className="bg-white/80 backdrop-blur border-b lg:border-b-0 lg:border-r border-slate-200 lg:w-72 lg:shrink-0 lg:h-screen lg:sticky lg:top-0 flex flex-col z-20">
+    <div className="flex items-center gap-3 px-5 h-16 lg:h-20 shrink-0">
+      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
         <ShieldCheck className="w-5 h-5" />
       </div>
-      <div className="leading-tight">
-        <div className="font-semibold text-slate-900 text-[15px]">FSSAI Compliance</div>
+      <div className="leading-tight flex-1 min-w-0">
+        <div className="font-semibold text-slate-900 text-[15px] tracking-tight">FSSAI Compliance</div>
         <div className="text-xs text-slate-500">Statement of Ingredients</div>
       </div>
+      <button
+        onClick={onToggleTheme}
+        className="w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition"
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        data-testid="theme-toggle"
+      >
+        {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+      </button>
     </div>
 
-    <nav className="px-3 pb-3 lg:pb-0 flex lg:flex-col gap-1 overflow-x-auto" role="tablist" aria-label="Workspace">
-      <div className="hidden lg:block px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</div>
+    <nav className="px-3 lg:px-4 pb-3 lg:pb-0 flex lg:flex-col gap-1 overflow-x-auto" role="tablist" aria-label="Workspace">
+      <div className="hidden lg:block px-3 pt-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</div>
       {WORK.map(({ key, label, hint, Icon }) => (
         <button key={key} role="tab" aria-selected={mode === key} onClick={() => onModeChange(key)} className={item(mode === key)}>
           <Icon className={`w-4 h-4 shrink-0 ${mode === key ? 'text-brand-700' : 'text-slate-400'}`} />
@@ -47,7 +61,7 @@ export const AppSidebar: React.FC<Props> = ({ mode, onModeChange, onOpenDatabase
         </button>
       ))}
 
-      <div className="hidden lg:block px-3 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reference</div>
+      <div className="hidden lg:block px-3 pt-5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reference</div>
       <button onClick={onOpenDatabase} className={item(false)}>
         <Database className="w-4 h-4 shrink-0 text-slate-400" />
         <span className="whitespace-nowrap">Regulation database</span>
@@ -62,7 +76,7 @@ export const AppSidebar: React.FC<Props> = ({ mode, onModeChange, onOpenDatabase
       </button>
     </nav>
 
-    <div className="hidden lg:block mt-auto px-5 py-5 border-t border-slate-200 text-xs text-slate-500 space-y-2">
+    <div className="hidden lg:block mt-auto m-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 space-y-2">
       <p className="font-medium text-slate-700">How results are made</p>
       <p>
         Every line is checked by fixed rules against the FSS regulations (Nutra Schedules I–IV, Appendix A, Chapter 2
