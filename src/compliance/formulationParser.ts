@@ -23,7 +23,8 @@ export function parseFormulation(text: string): FormulationItem[] {
   let n = 0;
 
   for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.replace(/\t/g, ' ').trim();
+    // Zero-width spaces and joiners come along when text is copied from web pages, chat apps and PDFs.
+    const line = rawLine.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\t/g, ' ').trim();
     if (!line) continue;
 
     // Section headers: "Food Additives & Excipients:", "Active Ingredients:"

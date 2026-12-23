@@ -53,6 +53,46 @@ function binomials(botanical: string): string[] {
   return out;
 }
 
+/**
+ * The contents of the outermost brackets, nesting respected: "Copper oxide (copper (II) oxide, cupric oxide)"
+ * gives "copper (II) oxide, cupric oxide", where a non-nesting regex would stop at "copper (II".
+ */
+export function outerBrackets(s: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = -1;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '(') {
+      if (depth++ === 0) start = i + 1;
+    } else if (s[i] === ')' && depth > 0) {
+      if (--depth === 0) out.push(s.slice(start, i));
+    }
+  }
+  return out;
+}
+
+/**
+ * A bracket that lists synonyms or members, "(copper (II) oxide, cupric oxide, black copper oxide)" or
+ * "(docosahexaenoic acid - eicosapentaenoic acid - alpha - linolenic acid)", as separate names. A part
+ * must be two words or one distinctive word, so fragments like "alpha" are not names.
+ */
+export function listedNames(bracket: string): string[] {
+  // Only a bracket that lists several names: "(chocolate)" or "(from citrus fruit)" is a description.
+  if (!/,|\s[–-]\s|\sand\s/.test(bracket)) return [];
+  return bracket
+    .split(/\s*,\s*|\s+[–-]\s+|\s+and\s+/)
+    .map((x) => x.trim().replace(/^(?:(?:from|or|and|as|including|source:?)\s+)+/i, '').trim())
+    .filter((x) => {
+      if (/\d/.test(x)) return false; // chemical locants: "1,4-napthoquinone"
+      const words = x.replace(/\(.*?\)/g, ' ').replace(/[.]/g, ' ').trim().split(/\s+/).filter(Boolean);
+      if (words.some((w) => w.length === 1)) return false; // "C.A. Meyer", "E. purpurea"
+      if (words.some((w) => /aceae$/i.test(w))) return false; // plant family, not an ingredient
+      if (words.some((w) => /^(belonging|including|type|sources?)$/i.test(w))) return false;
+      if (words.every((w) => /^(natural|mixed|synthetic|liquid|powder|extract|dry|oil)$/i.test(w))) return false;
+      return words.length >= 2 || (words.length === 1 && words[0].length >= 8);
+    });
+}
+
 function splitNames(s: string | null): string[] {
   if (!s) return [];
   return s
@@ -105,7 +145,11 @@ export function buildRegulationEntries(wb: XLSX.WorkBook): RegulationEntry[] {
           if (form) {
             addAlias(aliases, form.split(' - ')[0]);
             addAlias(aliases, form.replace(/\(.*?\)/g, ' '));
-            for (const p of form.matchAll(/\(([^)]+)\)/g)) if (!/^(i|ii|iii|vi)$/i.test(p[1])) addAlias(aliases, p[1]);
+            for (const p of outerBrackets(form)) {
+              if (/^(i|ii|iii|iv|vi)$/i.test(p.trim())) continue;
+              addAlias(aliases, p);
+              for (const n of listedNames(p)) addAlias(aliases, n);
+            }
             addAlias(aliases, `${nutrient} ${form.split(' - ')[0]}`);
           }
         } else {
@@ -129,6 +173,10 @@ export function buildRegulationEntries(wb: XLSX.WorkBook): RegulationEntry[] {
           const beforeDash = botanicalName.split(/\s+[–-]\s+/)[0].replace(/\(.*?\)/g, ' ');
           addAlias(aliases, beforeDash);
           for (const c of splitNames(beforeDash)) addAlias(aliases, c);
+          // Schedule III members listed in brackets: "Omega-3 fatty acids (docosahexaenoic acid - eicosapentaenoic acid ...)"
+          if (schedule === 'III-A' || schedule === 'III-B') {
+            for (const p of outerBrackets(botanicalName)) for (const n of listedNames(p)) addAlias(aliases, n);
+          }
         }
       }
 

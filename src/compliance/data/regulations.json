@@ -1,6 +1,6 @@
 {
  "source": "NUtra Regulation Data base.xlsx (sha256 4ff173417b6c)",
- "builtAt": "2026-12-19T14:51:17.292Z",
+ "builtAt": "2026-12-23T15:53:49.391Z",
  "entries": [
   {
    "id": "I:1",
@@ -2103,7 +2103,10 @@
    "aliases": [
     "copper oxide copper ii oxide cupric oxide black copper oxide",
     "copper oxide oxide cupric oxide black copper oxide",
-    "copper ii",
+    "copper ii oxide cupric oxide black copper oxide",
+    "copper ii oxide",
+    "cupric oxide",
+    "black copper oxide",
     "copper copper oxide copper ii oxide cupric oxide black copper oxide"
    ],
    "limitText": "15% to 100% of RDA",
@@ -23470,7 +23473,8 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "betaine"
+    "betaine",
+    "trimethylglycine"
    ],
    "limitText": "600 - 650 mg /day, Max",
    "limits": [
@@ -23692,7 +23696,9 @@
    "aliases": [
     "citrus",
     "jambir",
-    "citrus bioflavonoids"
+    "citrus bioflavonoids",
+    "citrus paradisi",
+    "citrus limon"
    ],
    "limitText": "150 - 600 mg / day, Max",
    "limits": [
@@ -23778,7 +23784,10 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "creatine"
+    "creatine",
+    "creatine monohydrate",
+    "creatine hydrochloride",
+    "creatine nitrate"
    ],
    "limitText": "3 g / day, Max (for adults only)",
    "limits": [
@@ -24408,7 +24417,8 @@
    "aliases": [
     "ginseng extract",
     "siberian ginseng",
-    "siberian ginseng obtained from 0 6 to 2 0 g of ginseng root"
+    "siberian ginseng obtained from 0 6 to 2 0 g of ginseng root",
+    "acanthopanax senticosus"
    ],
    "limitText": "100 – 450 mg / day, Max",
    "limits": [
@@ -24472,7 +24482,9 @@
    "aliases": [
     "shaiwal",
     "spirulina",
-    "spirulina from"
+    "spirulina from",
+    "spirulina platensis",
+    "arthrospira platensis"
    ],
    "limitText": "500 - 3,000 mg / day, Max",
    "limits": [
@@ -24627,7 +24639,10 @@
    "form": null,
    "aliases": [
     "chai satva",
-    "camellia sinensis"
+    "camellia sinensis",
+    "epigallo catechin gallate",
+    "epicatechin",
+    "catechin gallates"
    ],
    "limitText": "0.7 g/day, Max",
    "limits": [
@@ -26675,7 +26690,9 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "isoflavones"
+    "isoflavones",
+    "genistein",
+    "daidzein"
    ],
    "limitText": null,
    "limits": [],
@@ -27389,7 +27406,10 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "omega 3 fatty acids docosahexaenoic acid"
+    "omega 3 fatty acids docosahexaenoic acid",
+    "docosahexaenoic acid",
+    "eicosapentaenoic acid",
+    "linolenic acid"
    ],
    "limitText": null,
    "limits": [],
@@ -27409,7 +27429,10 @@
    "nutrient": null,
    "form": null,
    "aliases": [
-    "omega 6 fatty acids"
+    "omega 6 fatty acids",
+    "linoleic acid",
+    "arachidonic acid",
+    "conjugated linoleic acid"
    ],
    "limitText": null,
    "limits": [],

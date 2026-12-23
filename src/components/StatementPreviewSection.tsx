@@ -246,6 +246,9 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
     });
   };
 
+  /** Lines of the recipe that break a rule; the SOI document itself does not show them. */
+  const recipeFails = statementData.compliance?.summary.fail ?? 0;
+
   const unverifiedCount =
     ingredients.filter((i) => !i.isVerified || isPlaceholder(i.purityCriteria)).length +
     additives.filter((a) => !a.isVerified || isPlaceholder(a.insNo)).length;
@@ -637,13 +640,31 @@ export const StatementPreviewSection: React.FC<StatementPreviewSectionProps> = (
           </div>
         )}
 
-      <div className="border-t border-slate-200 bg-brand-50/60 px-4 sm:px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:hidden" data-testid="soi-ready-bar">
-        <div>
-          <div className="font-semibold text-slate-900">Your SOI is ready</div>
-          <p className="text-sm text-slate-600">
-            Download it, fill in any yellow boxes, print it on your letterhead, sign it, and attach it to your FSSAI application.
-          </p>
-        </div>
+      <div
+        className={`border-t px-4 sm:px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 print:hidden ${
+          recipeFails > 0 ? 'border-red-200 bg-red-50' : 'border-slate-200 bg-brand-50/60'
+        }`}
+        data-testid="soi-ready-bar"
+      >
+        {recipeFails > 0 ? (
+          <div data-testid="soi-not-ready">
+            <div className="font-semibold text-red-900 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              Fix the recipe before filing this SOI
+            </div>
+            <p className="text-sm text-red-800">
+              {recipeFails} {recipeFails === 1 ? 'line breaks' : 'lines break'} the regulations (red in "Is the recipe allowed?" below). The document
+              does not show these problems, so change the recipe and generate the SOI again before you file it.
+            </p>
+          </div>
+        ) : (
+          <div>
+            <div className="font-semibold text-slate-900">Your SOI is ready</div>
+            <p className="text-sm text-slate-600">
+              Download it, fill in any yellow boxes, print it on your letterhead, sign it, and attach it to your FSSAI application.
+            </p>
+          </div>
+        )}
         <DownloadButtons onWord={handleWord} onPdf={handlePrint} onExcel={handleExportExcel} onCopy={handleCopyMarkdown} copied={copied} busy={wordBusy} />
       </div>
 

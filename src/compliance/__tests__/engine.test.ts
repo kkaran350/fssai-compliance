@@ -51,8 +51,31 @@ describe('matching', () => {
     expect(matchItem(item('Bifidobacterium animalis subsp. lactis - 1 Billion CFU')).best?.entry.id).toBe('IV-Probiotics:19');
   });
 
+  it('ignores invisible characters pasted from other apps', () => {
+    const [x] = parseFormulation('\u200BElemental Copper (as Cupric Oxide) - 1 mg');
+    expect(x.name).toBe('Elemental Copper (as Cupric Oxide)');
+  });
+
+  it('reads synonyms listed inside nested brackets', () => {
+    // "Copper oxide (copper (II) oxide, cupric oxide, black copper oxide)", Schedule I, Part B, S. No. 4 (vi)
+    expect(matchItem(item('Elemental Copper (as Cupric Oxide) - 1 mg')).best?.entry.id).toBe('I:75');
+    // "Omega-3 fatty acids (docosahexaenoic acid - eicosapentaenoic acid - alpha - linolenic acid)"
+    expect(matchItem(item('Eicosapentaenoic Acid (EPA) - 360 mg')).best?.entry.id).toBe('III-B:129');
+    expect(matchItem(item('Docosahexaenoic Acid (DHA) - 240 mg')).best?.entry.id).toBe('III-B:129');
+  });
+
   it('tolerates spelling variants of botanical names', () => {
     expect(matchItem(item('Ashwaganda root extract - 600 mg')).best?.entry.id).toBe('II:432');
+  });
+});
+
+describe('Schedule I forms not in the list', () => {
+  it('points to Note 1 (written notification) instead of failing outright', () => {
+    const boron = one('Elemental Boron (as Boron Glycinate) - 1.5 mg');
+    const c = boron.checks.find((x) => x.rule === 'permitted-list')!;
+    expect(c.status).toBe('review');
+    expect(c.message).toMatch(/Note 1/);
+    expect(c.message).toMatch(/Boron proteonate/);
   });
 });
 

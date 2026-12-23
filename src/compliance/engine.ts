@@ -120,11 +120,14 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
   } else if (nutrientOnly) {
     const formNamed = item.qualifiers.length > 0 || normalize(item.name).split(' ').length > 3;
     const forms = nutrientOnly.permittedForms.map((f) => f.form ?? f.name).join('; ');
+    // Note 1 to Schedule I: other suitable esters, derivatives and salts of vitamins, and salts and chelates of
+    // minerals, may be used if the FBO notifies the Food Authority in writing. So an unlisted form is not
+    // forbidden outright: it needs that notification, or a switch to a listed form.
     checks.push({
       rule: 'permitted-list',
-      status: formNamed ? 'fail' : 'review',
+      status: 'review',
       message: formNamed
-        ? `The form on this line is not among the permitted forms of ${nutrientOnly.nutrient} in Schedule I. Permitted forms: ${forms}.`
+        ? `This form of ${nutrientOnly.nutrient} is not in the Schedule I list (listed forms: ${forms}). Under Note 1 to Schedule I another suitable salt, chelate, ester or derivative may be used only if you notify the Food Authority in writing; otherwise use a listed form.`
         : `State which form of ${nutrientOnly.nutrient} is used. Permitted forms: ${forms}.`,
     });
     match = null;
