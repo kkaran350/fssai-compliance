@@ -90,3 +90,21 @@ body {
     --color-green-950: oklch(98.2% 0.018 155.826);
   }
 }
+
+/* Show the hand cursor on everything clickable (Tailwind v4 leaves buttons on the arrow); not when disabled. */
+@layer base {
+  button:not(:disabled),
+  [role='button'],
+  [role='tab'],
+  select,
+  summary,
+  label:has(input[type='checkbox'], input[type='radio'], input[type='file']),
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='file'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
