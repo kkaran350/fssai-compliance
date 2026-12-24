@@ -9,6 +9,7 @@ import { ComplianceReport } from './types';
 
 export const MANUAL = '[Requires Manual Verification]';
 /** Shown for a passed row with no Schedule or additive listing: flour, sugar, water. */
+const FLAVOUR = 'FSS (FPS&FA) Regulations, 2011, reg. 3.1.10: flavouring agents';
 const ORDINARY_FOOD = 'Not applicable: ordinary food, FSS (FPS&FA) Regulations, 2011';
 export const PURITY_PLACEHOLDER = '[State purity criteria: IP / BP / USP / FCC / supplier specification]';
 
@@ -42,7 +43,7 @@ export function reportToStatementRows(report: ComplianceReport): {
     return {
       id: a.item.id || `add-${i + 1}`,
       additiveName: a.displayName,
-      schedule: a.listing?.citation ?? (a.status === 'pass' ? ORDINARY_FOOD : MANUAL),
+      schedule: a.listing?.citation ?? (a.status !== 'pass' ? MANUAL : a.checks.some((c) => c.rule === 'additive-list' && /3\.1\.10/.test(c.message)) ? FLAVOUR : ORDINARY_FOOD),
       insNo: formatIns(a.insNo) ?? (a.checks.some((c) => c.rule === 'ins' && c.status === 'pass') ? 'Not applicable' : MANUAL),
       permittedLevel: a.permittedLevel ?? (a.status === 'pass' ? 'Not applicable' : MANUAL),
       isVerified: a.status === 'pass',

@@ -33,7 +33,7 @@ I–IV were read from start to finish on 23.12.2026. The rows of the Schedules t
 | 5(2)(b), (c) | Standard foods, IFCT foods and listed spices may be added | Flagged, for common foods only |
 | 5(2)(d), 5(3) | Unlisted ingredients need approval | Flagged |
 | 5(4)(a), (b), (d) | Only listed additives, within their limits | Checked |
-| 5(4)(c) | Flavours follow FPS&FA reg. 3.3.1 | Flagged |
+| 5(4)(c) | Flavours follow FPS&FA reg. 3.1.10 (printed as 3.3.1) | Checked: natural or nature-identical passes, prohibited flavours fail, type not stated is flagged |
 | 5(4)(e) | Vitamin C or E salts used as additives count towards the daily maximum | Person |
 | 5(5) | Purity criteria | Schedule III Part A: flagged, **new**, for the 6 entries with a number. Everything else, including psyllium husk: Person |
 | 5(6) | A single purified chemical may not be sold alone | Flagged, **new** |
@@ -51,7 +51,7 @@ I–IV were read from start to finish on 23.12.2026. The rows of the Schedules t
 | Rule | What it says | Status |
 |---|---|---|
 | 6(1)(b) and order of 10.05.2022 | A health supplement may use only the enzymes and proteins of Schedule III | Flagged, **new** (conflict seen from the product name) |
-| 6(1)(c), 6(2)(c) | Vitamins and minerals: at most 100% of the RDA; at least 15% if a content claim is made | Checked (above fails, below is review) |
+| 6(1)(c), 6(2)(c) | Vitamins and minerals: at most 100% of the RDA; at least 15% if a content claim is made | Checked (above fails, below is review). Unlisted forms are counted too when the amount is elemental |
 | 6(1)(c), 6(2)(c) | At least 30% of the RDA for a "high in" claim | Person |
 | 6(1)(c)(ii) | No limit in the Schedule: keep scientific data for the dose used | Person (the app passes the line and says there is no limit) |
 | 6(3)(a) | Foods for sportspersons, pregnancy, the elderly, diabetes etc. are category 13.5 | Flagged, **new** |

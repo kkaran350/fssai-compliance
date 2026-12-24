@@ -4,7 +4,7 @@ import { evaluateFormulation, parseFormulation } from '../index';
 import type { ComplianceReport, ProductContext } from '../types';
 
 /**
- * The 35 trial recipes, frozen. Each verdict in recipes/verdicts.txt is what the engine said when it was last
+ * The 55 trial recipes, frozen. Each verdict in recipes/verdicts.txt is what the engine said when it was last
  * reviewed: any change shows up here as a diff. Read the diff line by line against the regulation, then accept
  * it with `npx vitest run src/compliance/__tests__/recipes.test.ts -u`. A frozen verdict is not proof that the
  * verdict is right; the hand-checked expectations are in the other test files.
@@ -34,6 +34,19 @@ function varied15(): Recipe[] {
   });
 }
 
+/** The blind batch: scored before its answer key was seen. Kept exactly as pasted, headings glued to lines included. */
+function blind20(): Recipe[] {
+  return read('blind20.txt').split(/^(?=\d+\. )/m).filter((p) => p.trim()).map((p) => {
+    const [, no, name] = p.match(/^(\d+)\. (.*)/)!;
+    const field = (k: string) => p.match(new RegExp(`\\* ${k}: (.*)`))![1].trim();
+    return {
+      id: `Blind ${no}: ${name.trim()}`,
+      text: p,
+      product: { productName: name.trim(), categoryNo: field('Category'), targetGroup: field('Target Group'), productFormat: field('Format'), servingSize: field('Serving Size'), servingsPerDay: Number(field('Servings per Day').match(/\d+/)![0]) },
+    };
+  });
+}
+
 function verdict(id: string, r: ComplianceReport): string {
   const why = (checks: { rule: string; status: string }[]) => [...new Set(checks.filter((c) => c.status !== 'pass').map((c) => `${c.status} ${c.rule}`))].join(', ');
   const line = (status: string, name: string, cites: string, reasons: string) => `${status.padEnd(6)} ${name} -> ${cites}${reasons ? ` | ${reasons}` : ''}`;
@@ -45,9 +58,9 @@ function verdict(id: string, r: ComplianceReport): string {
   ].join('\n');
 }
 
-describe('the 35 trial recipes', () => {
-  const recipes = [...first20(), ...varied15()];
-  it('has all 35 recipes', () => expect(new Set(recipes.map((r) => r.id.split(/[:(]/)[0].trim())).size).toBe(35));
+describe('the 55 trial recipes', () => {
+  const recipes = [...first20(), ...varied15(), ...blind20()];
+  it('has all 55 recipes', () => expect(new Set(recipes.map((r) => r.id.split(/[:(]/)[0].trim())).size).toBe(55));
   it('gives the reviewed verdicts', async () => {
     const out = recipes.map((r) => verdict(r.id, evaluateFormulation(parseFormulation(r.text), r.product))).join('\n\n');
     await expect(`${out}\n`).toMatchFileSnapshot('./recipes/verdicts.txt');

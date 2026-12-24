@@ -240,7 +240,7 @@ function compareAdditiveCitation(declared: string, a: AdditiveAssessment): Findi
   if (d.kind === 'none') {
     return { field, rule: 'soi-citation', status: listing ? 'fail' : 'review', message: listing ? `No citation given. It is ${listing.citation}.` : `No citation given. ${engineWhy}` };
   }
-  if (/3\.1\.10/.test(engineWhy)) {
+  if (a.checks.some((c) => c.rule === 'additive-list' && /3\.1\.10/.test(c.message))) {
     return d.kind === 'fpsfa' && d.fpsfaReg?.startsWith('3.1.10')
       ? { field, rule: 'soi-citation', status: 'pass', message: 'Agrees: FSS (FPS&FA) reg. 3.1.10, flavouring agents.' }
       : { field, rule: 'soi-citation', status: 'fail', message: `Flavouring agents are FSS (FPS&FA) Regulations, 2011, reg. 3.1.10, not "${declared}".` };

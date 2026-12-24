@@ -102,9 +102,13 @@ describe('named but unlisted mineral forms', () => {
 
 describe('ambiguous matches', () => {
   it('asks a person when two entries match equally', () => {
-    const a = one('Vitamin D3 (Cholecalciferol) - 400 IU');
-    expect(a.checks.some((c) => c.rule === 'ambiguous-match' && /Lichen/.test(c.message))).toBe(true);
+    const a = one('Lutein - 10 mg');
+    expect(a.checks.some((c) => c.rule === 'ambiguous-match' && c.status === 'review')).toBe(true);
     expect(a.status).not.toBe('pass');
+  });
+  it('takes vitamin D3 as the animal source, and says what to do for lichen', () => {
+    const a = one('Vitamin D3 (Cholecalciferol) - 400 IU');
+    expect(a.checks.some((c) => c.rule === 'ambiguous-match' && c.status === 'pass' && /lichen/.test(c.message))).toBe(true);
   });
 });
 

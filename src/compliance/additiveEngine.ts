@@ -28,6 +28,8 @@ import { convertMass, findQuantities, fmt, isMass } from './units';
 const RANK: Record<CheckStatus, number> = { pass: 0, review: 1, fail: 2 };
 const worstOf = (s: CheckStatus[]) => s.reduce<CheckStatus>((w, x) => (RANK[x] > RANK[w] ? x : w), 'pass');
 
+/** Reg. 3.1.10(4) of FSS (FPS&FA) Regulations, 2011. */
+const PROHIBITED_FLAVOURS = /\b(?:dihydro)?coumarin\b|\btonka\s?beans?\b|\basarone\b|\bcinn?amyl anthracilate\b|\bestragole\b|\bethyl methyl ketone\b|\bethyl[\s-]3[\s-]phenylglycidate\b|\beugenyl methyl ether\b|\bnapth?yl ketone\b|\bpropylanisole\b|\b(?:iso)?saff?role\b|\b(?:iso)?thujone\b/i;
 const FLAVOUR_WORDS = ['flavour', 'flavours', 'flavor', 'flavors', 'flavouring', 'flavourings', 'flavoring', 'flavorings', 'flavouring substances', 'flavoring substances'];
 
 const ANNEXURE_INS_SOURCE = 'FSSAI additive list (Annexure 3)';
@@ -160,7 +162,7 @@ const SYNTHETIC_COLOURS = new Set(['124', '122', '127', '102', '110', '132', '13
 /** Net weight guessed from a volume can be off, but no drink or syrup weighs 1.5 times as much as water. */
 const CLEAR_EXCESS = 1.5;
 
-export function assessAdditive(item: FormulationItem, lists: ApplicableLists, unit: UnitWeight | null): AdditiveAssessment {
+export function assessAdditive(item: FormulationItem, lists: ApplicableLists, unit: UnitWeight | null, productFormat = ''): AdditiveAssessment {
   // "Malic Acid (Flavor Enhancer)": a bracket that only states the function must not steer the match
   // (here, to "flavouring substances"). Colour brackets stay: "Beetroot Powder (Color)" is a colour.
   const ROLE_ONLY = /^(acidity regulator|flavou?r enhancer|sweetener|humectant|glazing agent|emulsifier|antioxidant|carrier|anti-?caking agent|instantizing agent|stabili[sz]er|thickener|preservative|binder|filler|diluent|disintegrant|lubricant|glidant|coating agent)$/i;
@@ -279,7 +281,20 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
       lv.check.status = 'review';
       lv.check.message += ` Also listed at GMP in ${alsoListed.map((m) => citeRow(m.list, m.row)).join('; ')}; confirm which limit applies.`;
     }
+    // The tablet list caps citric acid as a disintegrant; in an effervescent tablet it is there to react.
+    if (lv.check.status === 'fail' && /effervescent/i.test(productFormat) && /citric acid/i.test(best.row.name)) {
+      lv.check.status = 'review';
+      lv.check.message += ' That limit is for use as a disintegrant. Here the acid makes the tablet fizz, which the list does not mention: confirm the limit with the Food Authority.';
+    }
     checks.push(lv.check);
+  } else if (PROHIBITED_FLAVOURS.test(text)) {
+    checks.push({ rule: 'additive-list', status: 'fail', message: `${text.match(PROHIBITED_FLAVOURS)![0]} is a flavouring agent prohibited in any food (FSS (FPS&FA) Regulations, 2011, reg. 3.1.10(4)).` });
+  } else if (/\bnatur(?:e[\s-]identical|al)\b/i.test(text) && FLAVOUR_WORDS.some((w) => containsPhrase(text, w))) {
+    checks.push({
+      rule: 'additive-list',
+      status: 'pass',
+      message: 'Flavours are governed by FSS (FPS&FA) Regulations, 2011, reg. 3.1.10, not by the additive lists. The type is stated; declare it on the label, and have the supplier confirm it contains none of the flavours prohibited by reg. 3.1.10(4).',
+    });
   } else if (FLAVOUR_WORDS.some((w) => containsPhrase(text, w))) {
     checks.push({
       rule: 'additive-list',

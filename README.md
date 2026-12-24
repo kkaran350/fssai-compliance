@@ -91,7 +91,7 @@ For each formulation line the engine:
 words, an equally good second match, unverified reference data).
 
 The full list of rules, and which ones still need a person, is in [docs/regulation-coverage.md](docs/regulation-coverage.md).
-The 35 trial recipes are frozen in `src/compliance/__tests__/recipes/`: any change to an old verdict fails `npm test`.
+The 55 trial recipes are frozen in `src/compliance/__tests__/recipes/`: any change to an old verdict fails `npm test`.
 
 ## Data files
 

@@ -10,7 +10,8 @@ const ORDINARY_FOODS = [
   'malt extract', 'milk powder', 'milk solids', 'whey powder', 'cocoa powder', 'ghee',
   'pink salt', 'rock salt', 'iodised salt', 'iodized salt', 'table salt', 'common salt', 'sunflower oil', 'palm oil', 'soybean oil', 'coconut oil', 'rice bran oil', 'mustard oil', 'groundnut oil', 'olive oil', 'vegetable oil', 'vegetable fat',
   'wheat flour', 'atta', 'maida', 'refined flour', 'rice flour', 'ragi flour', 'barley flour', 'oat flour', 'gram flour', 'besan', 'corn flour', 'semolina', 'suji', 'oats', 'wheat bran', 'oat bran', 'puffed rice',
-  'fruit pulp', 'fruit juice', 'pulp', 'puree', 'juice concentrate', 'juice', 'almonds', 'cashew', 'raisins', 'peanut butter', 'egg powder', 'vinegar', 'pistachio powder', 'almond powder',
+  'fruit pulp', 'fruit juice', 'pulp', 'puree', 'juice concentrate', 'juice', 'almonds', 'cashew', 'raisins', 'peanut butter', 'egg powder', 'vinegar', 'pistachio powder', 'almond powder', 'almond paste',
+  'spices condiments', 'mixed spices', 'spice mix', 'potato flakes', 'potato solids', 'palmolein', 'toned milk', 'skimmed milk', 'full cream milk', 'milk fat', 'tomato paste', 'date paste', 'wheat gluten',
 ];
 /** Too short to find inside a longer name ("milk thistle", "tea tree"): the whole name must be this. */
 const WHOLE_NAME_FOODS = new Set(['water', 'glucose', 'milk', 'cocoa', 'chocolate', 'butter', 'salt', 'dates', 'yeast', 'tea', 'coffee', 'cream', 'curd', 'eggs']);

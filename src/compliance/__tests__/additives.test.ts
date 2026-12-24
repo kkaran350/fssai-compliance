@@ -247,7 +247,8 @@ describe('additive checks', () => {
 
     it('points flavourings to reg. 3.1.10 instead of asking for prior approval', () => {
       const a = additive('Natural Flavouring Substances (Lemon)', powder);
-      expect(a.status).toBe('review');
+      expect(a.status).toBe('pass'); // the type is stated; without it the line stays in review
+      expect(additive('Lemon Flavouring', powder).status).toBe('review');
       expect(a.checks.find((c) => c.rule === 'additive-list')?.message).toMatch(/reg\. 3\.1\.10/);
       expect(a.checks.some((c) => /prior approval/.test(c.message))).toBe(false);
     });

@@ -5,6 +5,22 @@ import { findQuantities } from './units';
 const ADDITIVE_HEADER = /(additive|excipient|inactive|other ingredients|capsule shell|coating|carrier|flavou?r|colou?r|sweetener)/i;
 const ACTIVE_HEADER = /(active|ingredient|composition|each .* contains|formula|nutrients?|botanicals?|probiotics?|prebiotics?)/i;
 
+/** "Category: 13.6", "Serving Size: 1 tablet (1 g)": product details, not ingredients. */
+const PRODUCT_DETAIL = /^\s*[-*•·▪◦]*\s*(category|format|target group|serving size|servings? per day)\s*:/im;
+
+/**
+ * Text copied from a chat or web page can lose the line break before a heading:
+ * "* Copper: 1 mg Food Additives & Excipients (per serving):". Put it back. When product details come
+ * first, drop everything above the first heading: the details have their own fields.
+ */
+function splitGluedHeaders(text: string): string {
+  // Only after an amount, so that "2. Food Additives & Excipients:" stays whole.
+  const glued = /^(.*(?:\d\s*(?:mg|mcg|µg|g|kg|iu|ml|cfu|%)|servings? per day\s*:.*\d).*?)[ \t]+((?:Active Ingredients|(?:Food )?Additives(?: (?:&|and) Excipients)?|Excipients)(?: \([^()\n]*\))?:)[ \t]*$/gim;
+  const split = text.replace(glued, '$1\n$2');
+  const first = split.search(/^[ \t]*(?:Active Ingredients|(?:Food )?Additives|Excipients)\b[^\n]*:[ \t]*$/im);
+  return first > 0 && PRODUCT_DETAIL.test(split.slice(0, first)) ? split.slice(first) : split;
+}
+
 /**
  * Parse a free-text formulation into items, without AI.
  *
@@ -22,7 +38,7 @@ export function parseFormulation(text: string): FormulationItem[] {
   let role: ItemRole = 'ingredient';
   let n = 0;
 
-  for (const rawLine of text.split(/\r?\n/)) {
+  for (const rawLine of splitGluedHeaders(text).split(/\r?\n/)) {
     // Zero-width spaces and joiners come along when text is copied from web pages, chat apps and PDFs.
     const line = rawLine.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\t/g, ' ').trim();
     if (!line) continue;

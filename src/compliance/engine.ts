@@ -14,7 +14,7 @@ import {
 import { REGULATION_DB } from './knowledgeBase';
 import { isWater, ordinaryFood } from './foods';
 import { ingredientRules, productRules } from './rules';
-import { normalize } from './text';
+import { containsPhrase, normalize } from './text';
 import {
   AdditiveAssessment,
   CheckResult,
@@ -61,7 +61,10 @@ function pickRange(item: FormulationItem, ranges: Extract<Limit, { kind: 'range'
     const same = ranges.filter((r) => r.basis === item.materialBasis);
     if (same.length === 1) return { range: same[0], problem: null };
     if (same.length > 1) return { range: null, problem: `Several ${item.materialBasis} ranges apply (${same.map(describeLimit).join('; ')}); state the plant part.` };
-    const noBasis = ranges.filter((r) => r.basis === null);
+    let noBasis = ranges.filter((r) => r.basis === null);
+    // "Jamun Seed Powder": of "10-50 g (Pericarp and mesocarp)" and "3-5 g (Seed)", the seed's range applies.
+    const named = noBasis.filter((r) => r.qualifier && normalize(r.qualifier).split(' ').some((w) => w.length > 3 && containsPhrase(item.name, w)));
+    if (item.materialBasis === 'powder' && named.length === 1) noBasis = named;
     // A powder may use the one range that names no form ("3-5 g (Fruit pericarp)"): it is the dried part itself.
     if (noBasis.length === 1 && (ranges.length === 1 || item.materialBasis === 'powder')) return { range: noBasis[0], problem: null };
     return {
@@ -152,8 +155,10 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
   const checks: CheckResult[] = [];
   const { best, alternatives, nutrientOnly } = matchItem(item, db);
   const food = ordinaryFood(item.name);
+  // A herb or extract has no Nutra range to meet in an everyday food; vitamins and minerals are still compared with the RDA.
+  const nutraOnly = general && !food && best && best.entry.schedule !== 'I' ? best.entry : null;
   // Outside category 13 the Nutra Schedules do not apply: flour, sugar or fruit pulp need no Schedule entry.
-  let match = general && food ? null : best;
+  let match = general && (food || nutraOnly) ? null : best;
 
   // 1. Is it on a permitted list?
   if (match && nutrientOnly === null && match.score >= CONFIDENT_SCORE) {
@@ -195,13 +200,17 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
     checks.push({
       rule: 'permitted-list',
       status: 'review',
-      message: general ? 'Not recognised as an ordinary food. Check that the product standard for this category allows it.' : 'Not found in the regulation workbook. It is not permitted unless it is listed under another name or approved separately.',
+      message: nutraOnly ? `${nutraOnly.name} (${nutraOnly.citation}) is listed for categories 13.3–13.6 only, so its range does not apply here. Check that the product standard for this category allows it.` : general ? 'Not recognised as an ordinary food. Check that the product standard for this category allows it.' : 'Not found in the regulation workbook. It is not permitted unless it is listed under another name or approved separately.',
     });
   }
 
   // Two entries match equally well (e.g. vitamin D3 from animal vs lichen source): a person picks.
   const tie = match && alternatives.find((c) => c.score >= match!.score - 0.005);
-  if (match && tie) {
+  // Cholecalciferol is made from lanolin (animal) unless the label says otherwise.
+  const usualD3 = match && tie && /animal/i.test(match.entry.name) && /lichen|algae/i.test(tie.entry.name) && !/lichen|alga|vegan|plant/i.test(item.rawLine);
+  if (match && tie && usualD3) {
+    checks.push({ rule: 'ambiguous-match', status: 'pass', message: `Taken as the usual animal source (${match.entry.citation}). If yours comes from lichen or algae, say so: the species needs prior approval.` });
+  } else if (match && tie) {
     checks.push({
       rule: 'ambiguous-match',
       status: 'review',
@@ -273,8 +282,10 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
     }
   }
 
-  if (match && dailyAmount) {
-    const entry = match.entry;
+  // A nutrient in an unlisted form still counts: its form needs review, its amount has the same maximum.
+  const unlisted = !match && !general ? (nutrientOnly?.permittedForms.find((f) => f.limits.some((l) => l.kind === 'rda')) ?? null) : null;
+  if ((match || unlisted) && dailyAmount) {
+    const entry = match?.entry ?? unlisted!;
     const rdaLimit = entry.limits.find((l): l is Extract<Limit, { kind: 'rda' }> => l.kind === 'rda');
     const share = entry.schedule === 'II' ? childShare(product) : null;
     const ranges = entry.limits
@@ -289,9 +300,11 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
       if (!nutrient || !rda) {
         checks.push({ rule: 'rda-range', status: 'review', message: `No RDA reference value for ${nutrient ?? entry.name}; %RDA must be worked out manually.` });
       } else {
-        const conv = toNutrientAmount(nutrient, dailyAmount, item.quantityBasis, `${item.name} ${item.qualifiers.join(' ')} ${entry.form ?? ''}`, item.altQuantities.map((q) => scale(q, product.servingsPerDay)));
+        const conv = toNutrientAmount(nutrient, dailyAmount, item.quantityBasis, `${item.name} ${item.qualifiers.join(' ')} ${(match && entry.form) ?? ''}`, item.altQuantities.map((q) => scale(q, product.servingsPerDay)));
         if (!conv || !isMass(conv.amount.unit)) {
           checks.push({ rule: 'rda-range', status: 'review', message: conv?.notes.join(' ') || 'Could not convert the amount for %RDA.' });
+        } else if (unlisted && !conv.certain) {
+          checks.push({ rule: 'conversion', status: 'review', message: conv.notes.join(' ') });
         } else {
           dailyNutrient = conv.amount;
           if (conv.notes.length) {
@@ -365,7 +378,7 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
     rdaPercent,
     checks,
     status,
-    declaredQuantity: declaredQuantity(item, product, dailyNutrient, rdaPercent, match?.entry.nutrient ?? null),
+    declaredQuantity: declaredQuantity(item, product, dailyNutrient, rdaPercent, match?.entry.nutrient ?? unlisted?.nutrient ?? null),
   };
 }
 
@@ -412,12 +425,12 @@ export function evaluateFormulation(
   const general = additiveLists.productClass === 'GENERAL';
   const ingredients = ingredientItems.map((i) => assessIngredient(i, ctx, db, general));
   const unit = unitWeight(product, items);
-  const additives = additiveItems.map((i) => assessAdditive(i, additiveLists, unit));
+  const additives = additiveItems.map((i) => assessAdditive(i, additiveLists, unit, product.productFormat));
 
   // Same nutrient from several sources: the TOTAL must stay within the %RDA range.
   const byNutrient = new Map<string, IngredientAssessment[]>();
   for (const a of ingredients) {
-    const n = a.match?.entry.schedule === 'I' ? canonicalNutrient(a.match.entry.nutrient) : null;
+    const n = a.match?.entry.schedule === 'I' ? canonicalNutrient(a.match.entry.nutrient) : !a.match ? canonicalNutrient(a.item.name) : null;
     if (n && a.dailyNutrient) byNutrient.set(n, [...(byNutrient.get(n) ?? []), a]);
   }
   for (const [nutrient, rows] of byNutrient) {
@@ -481,7 +494,8 @@ export function evaluateFormulation(
   }
   const nutra = !general && additiveLists.productClass !== 'unknown';
   if (nutra && additiveLists.productClass !== 'FSMP') {
-    const disease = product.productName.match(/\b(blood pressure|hypertension|diabet\w*|blood sugar|cough|asthma|arthritis|cancer|fever|infection|cholesterol|cure|treat\w*)\b/i);
+    // A food for special dietary use may name the condition it is for (reg. 6(3)(f)); it may not claim to cure it.
+    const disease = product.productName.match(additiveLists.productClass === 'FSDU' ? /\b(cures?|treat\w*|heals?)\b/i : /\b(blood pressure|hypertension|diabet\w*|blood sugar|cough|asthma|arthritis|cancer|fever|infection|cholesterol|cure|treat\w*)\b/i);
     if (disease) {
       productChecks.push({ rule: 'claim', status: 'review', message: `The product name says "${disease[0]}". These products are not intended to treat or cure any disease or medical condition (FSS (Nutra) Regulations, 2022, reg. 6(1)(a), 6(2)(a)), and the label must say "NOT FOR MEDICINAL USE". Reword the name.` });
     }
