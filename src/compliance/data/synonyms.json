@@ -223,5 +223,32 @@
     "chicory inulin",
     "chicory root inulin",
     "chicory root fiber inulin"
+  ],
+  "IV-Prebiotics:13": [
+    "galactooligosaccharides",
+    "galactooligosaccharide",
+    "gos"
+  ],
+  "IV-Prebiotics:6": [
+    "xylooligosaccharides",
+    "xylooligosaccharide",
+    "xos"
+  ],
+  "IV-Prebiotics:3": [
+    "isomaltooligosaccharides",
+    "isomaltooligosaccharide"
+  ],
+  "IV-Prebiotics:5": [
+    "glucooligosaccharides"
+  ],
+  "IV-Prebiotics:9": [
+    "gentiooligosaccharides"
+  ],
+  "II:306": [
+    "bhumi amla",
+    "bhumiamla",
+    "bhumi amalaki",
+    "bhui amla",
+    "phyllanthus niruri"
   ]
 }

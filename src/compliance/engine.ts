@@ -1,5 +1,5 @@
 import { findStandard, standardChecks, suggestStandards } from './productStandards';
-import { applicableAdditiveLists } from './additives';
+import { applicableAdditiveLists, isDosageFormat } from './additives';
 import { assessAdditive, unitWeight } from './additiveEngine';
 import { matchItem, CONFIDENT_SCORE } from './matcher';
 import {
@@ -13,7 +13,7 @@ import {
 } from './nutrients';
 import { REGULATION_DB } from './knowledgeBase';
 import { isWater, ordinaryFood } from './foods';
-import { ingredientRules, productRules } from './rules';
+import { ingredientRules, productRules, weightCheck } from './rules';
 import { containsPhrase, normalize } from './text';
 import {
   AdditiveAssessment,
@@ -421,11 +421,14 @@ export function evaluateFormulation(
   const ingredientItems = items.filter((i) => i.role === 'ingredient');
   const additiveItems = items.filter((i) => i.role === 'additive');
 
-  const additiveLists = applicableAdditiveLists(product.categoryNo, product.productFormat);
+  // "Effervescent", serving size "1 tablet": the format alone does not say it is a tablet.
+  const unitWord = /\b(effervescent|chewable|dispersible|mouth[\s-]dissolving)\b/i.test(product.productFormat) && !isDosageFormat(product.productFormat) ? product.servingSize?.match(/\b(tablet|capsule|softgel)s?\b/i)?.[1] : null;
+  const format = unitWord ? `${product.productFormat} ${unitWord}` : product.productFormat;
+  const additiveLists = applicableAdditiveLists(product.categoryNo, format);
   const general = additiveLists.productClass === 'GENERAL';
   const ingredients = ingredientItems.map((i) => assessIngredient(i, ctx, db, general));
   const unit = unitWeight(product, items);
-  const additives = additiveItems.map((i) => assessAdditive(i, additiveLists, unit, product.productFormat));
+  const additives = additiveItems.map((i) => assessAdditive(i, additiveLists, unit, format));
 
   // Same nutrient from several sources: the TOTAL must stay within the %RDA range.
   const byNutrient = new Map<string, IngredientAssessment[]>();
@@ -504,8 +507,9 @@ export function evaluateFormulation(
   if (nutra && targetsChildren(ctx.targetGroup) && ages && ages.lo < 5) {
     productChecks.push({ rule: 'age', status: 'review', message: 'The target group includes children under 5: products for children of 2 to 5 years may be given only under medical advice by a doctor, dietician or nutritionist (FSS (Nutra) Regulations, 2022, reg. 5(10)).' });
   }
+  if (nutra) productChecks.push(...weightCheck(ctx, items));
   if (nutra) productChecks.push(...productRules(ctx, ingredients, additiveLists.productClass));
-  if (additiveLists.productClass === 'FSMP' && /\b(tablets?|capsules?|pills?|drops|gumm(y|ies)|jelly|chewables?|strips?)\b/i.test(product.productFormat || '')) {
+  if (additiveLists.productClass === 'FSMP' && /\b(tablets?|capsules?|pills?|drops|gumm(y|ies)|jelly|chewables?|strips?)\b/i.test(format || '')) {
     productChecks.push({ rule: 'format', status: 'fail', message: `FSMP may not be made as tablets, capsules, pills, liquid drops, gummies, jelly, chewables or mouth-dissolving strips (FSS (Nutra) Regulations, 2022, FSMP delivery formats); format is "${product.productFormat}".` });
   }
   if (additiveLists.dosageFormat && ingredients.some((a) => a.match?.entry.schedule === 'IV-Probiotics')) {

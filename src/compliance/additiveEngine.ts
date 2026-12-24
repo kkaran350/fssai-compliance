@@ -345,13 +345,19 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
   let insNo: string | null = null;
   let insSource: string | null = null;
   const written = insInText(text);
+  // "Sunflower Oil (INS 1450)": INS 1450 is a modified starch. A number whose name shares no word with this additive is not its number.
+  const writtenEntry = written ? insEntry(written) : null;
+  const knownAs = normalize([item.name, ...item.qualifiers, best?.row.name, best?.member?.name, secondaryBest?.row.name, secondaryBest?.member?.name, reference?.name, ...(reference?.aliases ?? [])].filter(Boolean).join(' ')).split(' ');
+  const strayIns =
+    !!writtenEntry && !best?.row.insNo && !best?.member && !(reference?.insNo && (reference.insNo.startsWith(written!) || written!.startsWith(reference.insNo))) &&
+    !normalize(writtenEntry.name).split(' ').some((w) => w.length > 3 && knownAs.includes(w));
   if (best?.row.insNo) {
     insNo = best.row.insNo;
     insSource = rowInsSource(best.list.id);
   } else if (best?.member) {
     insNo = best.member.insNo;
     insSource = best.list.id === 'FORMAT' ? FSSAI_INS_SOURCE : GROUP_INS_SOURCE;
-  } else if (written && insEntry(written)) {
+  } else if (written && insEntry(written) && !strayIns) {
     insNo = written;
     insSource = insSourceFor(written);
   } else if (reference?.insNo) {
@@ -374,6 +380,8 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
     if (written && written !== insNo && !insNo.startsWith(written) && !written.startsWith(insNo)) {
       checks.push({ rule: 'ins', status: 'review', message: `The formulation says INS ${written} but the ${insSource} gives ${formatIns(insNo)}.` });
     }
+  } else if (strayIns) {
+    // reported below
   } else if (reference && !reference.insNo) {
     checks.push({ rule: 'ins', status: 'pass', message: `No INS number: ${reference.functionalClass}.` });
   } else if (best && (best.list.id === 'FORMAT' || best.list.id === 'GMP-ORDER')) {
@@ -381,6 +389,9 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
     checks.push({ rule: 'ins', status: 'pass', message: 'Permitted by name; no INS number in the FSSAI list or the FSSAI INS list.' });
   } else {
     checks.push({ rule: 'ins', status: 'review', message: `INS number not found in the FSSAI INS list (${INS_SOURCE.split(':')[0]}); add it by hand.` });
+  }
+  if (strayIns && !(insNo && written !== insNo)) {
+    checks.push({ rule: 'ins', status: 'review', message: `INS ${written} is ${writtenEntry!.name} in the FSSAI INS list, not ${item.name.replace(/\s*\(?\s*INS\b[^)]*\)*/i, '').trim() || item.name}. Correct or remove the number.` });
   }
   if (reference?.notes) checks.push({ rule: 'additive-note', status: /\bcheck\b/i.test(reference.notes) ? 'review' : 'pass', message: reference.notes });
 

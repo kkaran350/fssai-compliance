@@ -1,7 +1,8 @@
 import { CONFIDENT_SCORE } from './matcher';
-import { canonicalNutrient, targetAges, targetsChildren } from './nutrients';
+import { elementFraction } from './chemistry';
+import { canonicalNutrient, findSalt, targetAges, targetsChildren } from './nutrients';
 import type { CheckResult, FormulationItem, IngredientAssessment, MatchCandidate, ProductContext, RegulationEntry } from './types';
-import { convertMass, fmt, formatCfu } from './units';
+import { convertMass, findQuantities, fmt, formatCfu, isMass } from './units';
 
 /**
  * Rules in the text and notes of the FSS (Nutra) Regulations, 2022, as opposed to the limits in its tables.
@@ -121,6 +122,10 @@ export function ingredientRules(item: FormulationItem, match: MatchCandidate | n
   if (!general) out.push(deliveryCheck(item.name), overage(item, entry));
   if (!general && entry) {
     out.push(plantPart(item, entry), ...purity(item, entry));
+    // Bhumi amla is sold as P. niruri, but the regulation names other species.
+    if (/\bniruri\b/i.test(item.rawLine) && /phyllanthus amarus/i.test(entry.name)) {
+      out.push(review('species', `The line says Phyllanthus niruri, but ${entry.citation} lists ${entry.name}. Confirm the species with the supplier.`));
+    }
     const isomer = item.name.match(/(?:^|[\s(])(DL?)-\s?[a-z]+/i);
     if (isomer && entry.schedule === 'I' && /amino/i.test(entry.group ?? '') && /^L-/i.test(entry.form ?? entry.name)) {
       out.push(review('isomer', `The line says ${isomer[1].toUpperCase()}-, but Schedule I lists the L- form (${entry.name}, ${entry.citation}).`));
@@ -137,6 +142,35 @@ export function ingredientRules(item: FormulationItem, match: MatchCandidate | n
 const SPORTS = /\b(sports?(?:person|persons|people|men|women)?|athletes?|body\s?builders?)\b/i;
 const SPECIAL_GROUP = /\b(diabet\w*|hypertensi\w*|blood pressure|obes\w*|overweight|weight (?:loss|management|control)|c(?:o)?eliac|pregnan\w*|lactating|elderly|geriatric|seniors?)\b/i;
 const isEnzymeOrProtein = (e: RegulationEntry) => !!e.asterisk || /protein|collagen|enzyme|lactase|galactosidase/i.test(e.name);
+
+const SHELL = /\b(gelatin|gelatine|glycerin|glycerol|hpmc|hydroxypropyl ?methyl ?cellulose|pullulan|sorbitol|capsule|shell|water)\b/i;
+
+/**
+ * The declared amounts must fit in the serving. Only a lower bound is known (CFU, IU and q.s. items are
+ * left out, and so is a capsule shell), so only a clear excess is reported.
+ */
+export function weightCheck(product: ProductContext, items: FormulationItem[]): CheckResult[] {
+  const massOf = (s: string) => findQuantities(s).find((q) => isMass(q.unit));
+  const manyUnits = /^\s*(?:[2-9]|\d{2,})\b(?!\s*(?:mg|g|ml)\b)/i.test(product.servingSize || '');
+  const stated = massOf(product.servingSize || '') ?? (manyUnits ? undefined : massOf(product.productFormat || ''));
+  if (!stated) return [];
+  const limit = convertMass(stated.value, stated.unit, 'mg')!;
+  const capsule = /capsule|softgel|soft gel/i.test(`${product.productFormat} ${product.servingSize}`);
+  let total = 0;
+  const salts: string[] = [];
+  for (const i of items) {
+    if (!i.quantity || !isMass(i.quantity.unit) || (capsule && i.role === 'additive' && SHELL.test(i.name))) continue;
+    let mg = convertMass(i.quantity.value, i.quantity.unit, 'mg')!;
+    const salt = i.quantityBasis === 'nutrient' ? findSalt([i.name, ...i.qualifiers].join(' ')) : null;
+    if (salt) {
+      mg /= elementFraction(salt.formula, salt.element);
+      salts.push(`${salt.names[0]} about ${fmt(Math.round(mg))} mg`);
+    }
+    total += mg;
+  }
+  if (total <= limit * 1.03) return [];
+  return [{ rule: 'weight', status: 'review', message: `The ingredients weigh at least ${fmt(Math.round(total))} mg, more than the ${fmt(limit)} mg serving.${salts.length ? ` This counts the full weight of each mineral salt (${salts.join(', ')}).` : ''} Check the amounts, or whether a mineral amount is the salt and not the element.` }];
+}
 
 export function productRules(product: ProductContext, ingredients: IngredientAssessment[], productClass: string): CheckResult[] {
   const out: CheckResult[] = [];

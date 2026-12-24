@@ -436,6 +436,7 @@ review [additive] Sucrose -> no listing | review additive-list
 pass   [additive] Natural Vanilla Flavour -> no listing
 review [additive] Tricalcium Phosphate (INS 341(iii)) -> Tricalcium Phosphate (PHOSPHATES), 2,200 mg/kg (max) | review additive-level
 pass   [additive] Soy Lecithin (INS 322) -> Lecithin, GMP
+review [product] -> weight
 review [product] -> fsdu-scope
 
 ## Recipe 10: Senior Care Bone & Joint Nutrition Powder (cat. 13.6): review
@@ -453,6 +454,7 @@ pass   [additive] Xanthan Gum (INS 415) -> Xanthan Gum, GMP
 pass   [additive] Steviol Glycosides (INS 960) -> Steviol Glycosides, 2,500 mg/kg (max)
 pass   [additive] Natural Cardamom (Elaichi) Flavour -> no listing
 pass   [additive] Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
+review [product] -> weight
 review [product] -> fsdu-scope
 
 ## Recipe 11: Ashwagandha-Shilajit Vitality Capsules (cat. 13.6): review
@@ -580,6 +582,7 @@ review [additive] Croscarmellose Sodium (INS 468) -> Croscarmellose Sodium, 0.5â
 pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
 fail   [additive] Magnesium Stearate (INS 470(iii)) -> Magnesium Stearate, 2% of unit weight (max) | fail additive-level
 review [additive] Colloidal Silicon Dioxide (INS 551) -> no listing | review additive-list
+review [product] -> weight
 
 ## Blind 2: Swadisht Masala Aloo Bhujia: fail
 pass   Potato Solids (Dehydrated Potato Flakes) -> no entry
@@ -670,6 +673,7 @@ pass   [additive] Polyethylene Glycol 6000 (INS 1521) -> Polyethylene Glycol, GM
 review [additive] Sucralose (INS 955) -> no listing | review additive-list
 pass   [additive] Natural Orange Flavour -> no listing
 pass   [additive] Beta-Carotene (INS 160a) -> Carotene, GMP
+review [product] -> weight
 review [product] -> fsdu-scope
 review [product] -> wada
 
@@ -688,6 +692,7 @@ pass   [additive] Xanthan Gum (INS 415) -> Xanthan Gum, GMP
 pass   [additive] Steviol Glycosides (INS 960) -> Steviol Glycosides, 2,500 mg/kg (max)
 pass   [additive] Natural Cardamom Flavour -> no listing
 pass   [additive] Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
+review [product] -> weight
 review [product] -> fsdu-scope
 
 ## Blind 9: HimKesar Mixed Fruit Jam: fail
@@ -825,6 +830,7 @@ review [additive] Colloidal Silicon Dioxide (INS 551) -> no listing | review add
 pass   [additive] Film Coating (HPMC, INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
 fail   [product] -> nutrient-total
 fail   [product] -> nutrient-total
+review [product] -> weight
 
 ## Blind 19: CalmNight Melatonin & Chamomile Gummies: review
 pass   Melatonin -> III-A:25
@@ -849,4 +855,194 @@ fail   Vitamin E (d-alpha-Tocopherol) -> I:22 | fail rda-range
 pass   [additive] Bovine Gelatin (Shell) -> Gelatin, GMP
 pass   [additive] Glycerin (INS 422) -> Glycerol, GMP
 pass   [additive] Purified Water -> no listing
+review [product] -> fsdu-scope
+
+## BlindB 1: VitaEdge B-Complex Mouth-Dissolving Strip: fail
+review Vitamin B1 (Benfotiamine) -> no entry | review permitted-list
+pass   Vitamin B2 (Riboflavin-5-Phosphate) -> I:7
+pass   Vitamin B6 (Pyridoxal-5-Phosphate) -> I:10
+review Vitamin B12 (Methylcobalamin) -> no entry | review permitted-list
+pass   [additive] Pullulan (INS 1204) -> Pullulan, GMP
+pass   [additive] Glycerin (INS 422) -> Glycerol, GMP
+fail   [additive] Sucralose (INS 955) -> Sucralose, 2,400 mg/kg (max) | fail additive-level
+review [additive] Menthol (INS 1510) -> no listing | review additive-list, review ins
+
+## BlindB 2: Punarnava-Gokshura Renal Tone Capsule: fail
+review Punarnava Root Extract (Boerhavia diffusa) -> II:61 | review range
+review Gokshura Fruit Extract (Tribulus terrestris) -> II:410 | review range
+pass   Varuna Bark Extract (Crataeva nurvala) -> III-B:55
+pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
+pass   [additive] Microcrystalline Cellulose (INS 460(i)) -> Microcrystalline Cellulose, GMP
+fail   [additive] Magnesium Stearate (INS 470(iii)) -> Magnesium Stearate, 2% of unit weight (max) | fail additive-level
+
+## BlindB 3: BalPoshan D3 + K2 Kids Drops: fail
+pass   Vitamin D3 (Cholecalciferol) -> I:19
+review Vitamin K2 (Menaquinone-7) -> I:34 | review rda-group
+review [additive] Medium Chain Triglycerides (INS 1450) -> Medium chain triglyceride, GMP | review ins
+fail   [additive] Tocopherols Concentrate (INS 307b) -> Tocoferol and its esters, 0.5% of unit weight (max) | fail additive-level
+review [product] -> age
+
+## BlindB 4: GutShield Synbiotic Sachet: review
+pass   Lactobacillus rhamnosus GG -> IV-Probiotics:4
+pass   Bifidobacterium lactis HN019 -> IV-Probiotics:19
+pass   Fructooligosaccharides (FOS) -> IV-Prebiotics:4
+review Zinc (as Zinc Carnosine) -> no entry | review permitted-list
+pass   [additive] Maltodextrin (INS 1400) -> Maltodextrin, GMP
+pass   [additive] Colloidal Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
+
+## BlindB 5: FerroDual Prenatal Softgel: fail
+fail   Iron (as Ferrous Bisglycinate) -> I:90 | fail nutrient-total
+fail   Iron (as Ferric Pyrophosphate) -> I:88 | fail nutrient-total
+review Folate (as Calcium L-Methylfolate) -> no entry | review permitted-list
+pass   Docosahexaenoic Acid (DHA) -> III-B:129
+review [additive] Bovine Gelatin (INS 441) -> Gelatin, GMP | review ins
+pass   [additive] Glycerin (INS 422) -> Glycerol, GMP
+review [additive] Sunflower Oil (INS 1450) -> Sunflower oil, GMP | review ins
+review [additive] Beeswax (INS 901) -> no listing | review additive-list
+fail   [product] -> nutrient-total
+review [product] -> fsdu-scope
+
+## BlindB 6: Shankhpushpi-Jatamansi Calm Syrup: review
+review Shankhpushpi Whole Plant Extract (Convolvulus pluricaulis) -> II:129 | review range
+review Jatamansi Rhizome Extract (Nardostachys jatamansi) -> II:267 | review range
+pass   [additive] Sucrose Syrup -> Sucrose, GMP
+pass   [additive] Purified Water -> no listing
+pass   [additive] Sodium Benzoate (INS 211) -> Sodium Benzoate (Benzoic acid and its salts), 0.5% of unit weight (max)
+pass   [additive] Citric Acid (INS 330) -> Citric Acid, 2% of unit weight (max)
+
+## BlindB 7: AthleteFuel Tri-Mag Effervescent: fail
+fail   Magnesium (as Magnesium Citrate) -> no entry | review permitted-list, fail nutrient-total
+fail   Magnesium (as Magnesium Malate) -> no entry | review permitted-list, fail nutrient-total
+fail   Magnesium (as Magnesium L-Threonate) -> no entry | review permitted-list, fail nutrient-total
+fail   Vitamin B6 (Pyridoxine HCl) -> I:9 | fail rda-range
+review [additive] Citric Acid (INS 330) -> Citric Acid, 2% of unit weight (max) | review additive-level
+review [additive] Sodium Bicarbonate (INS 500(ii)) -> no listing | review additive-list
+pass   [additive] Mannitol (INS 421) -> Mannitol, GMP
+pass   [additive] Polyethylene Glycol 6000 (INS 1521) -> Polyethylene Glycol, GMP
+fail   [product] -> nutrient-total
+review [product] -> weight
+review [product] -> wada
+
+## BlindB 8: JuniorGuard Multi Gummy: fail
+fail   Vitamin C (Sodium Ascorbate) -> I:14 | fail rda-range
+pass   Zinc (as Zinc Gluconate) -> I:144
+pass   Iodine (as Potassium Iodide) -> I:78
+review [additive] Liquid Glucose -> no listing | review additive-list
+review [additive] Sucrose -> no listing | review additive-list
+pass   [additive] Pectin (INS 440) -> Pectin, GMP
+pass   [additive] Citric Acid (INS 330) -> Citric Acid, GMP
+review [product] -> age
+
+## BlindB 9: FloraBalance Prebio-Pro Powder: review
+pass   Bacillus coagulans MTCC 5856 -> IV-Probiotics:10
+pass   Galactooligosaccharides (GOS) -> IV-Prebiotics:13
+pass   Partially Hydrolyzed Guar Gum -> IV-Prebiotics:14
+pass   [additive] Maltodextrin (INS 1400) -> Maltodextrin, GMP
+pass   [additive] Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
+review [product] -> fsdu-scope
+
+## BlindB 10: Kutki-Bhumi Amla Hepato Tablet: fail
+pass   Kutki Root Extract (Picrorhiza kurroa) -> III-B:144
+review Bhumi Amla Herb Extract (Phyllanthus niruri) -> II:306 | review range, review species
+pass   Kalmegh Aerial Extract (Andrographis paniculata) -> II:32
+pass   [additive] Microcrystalline Cellulose (INS 460(i)) -> Microcrystalline Cellulose, GMP
+review [additive] Croscarmellose Sodium (INS 468) -> Croscarmellose Sodium, 0.5â€“5% of unit weight | review additive-level
+fail   [additive] Magnesium Stearate (INS 470(iii)) -> Magnesium Stearate, 2% of unit weight (max) | fail additive-level
+pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
+
+## BlindB 11: TeenActive Dual-C + Trace Chewable: fail
+fail   Vitamin C (L-Ascorbic Acid) -> I:13 | fail nutrient-total
+fail   Vitamin C (Calcium Ascorbate) -> I:15 | fail nutrient-total
+review Selenium (as L-Selenomethionine) -> I:130 | review rda-group
+review Molybdenum (as Sodium Molybdate) -> I:113 | review rda-range
+review [additive] Sorbitol (INS 420) -> no listing | review additive-list
+pass   [additive] Microcrystalline Cellulose (INS 460(i)) -> Microcrystalline Cellulose, GMP
+fail   [additive] Magnesium Stearate (INS 470(iii)) -> Magnesium Stearate, 2% of unit weight (max) | fail additive-level
+review [additive] Sucralose (INS 955) -> no listing | review additive-list
+fail   [product] -> nutrient-total
+fail   [product] -> nutrient-total
+
+## BlindB 12: MicroBiome Kids Probiotic Gummy: review
+pass   Lactobacillus acidophilus -> IV-Probiotics:1
+pass   Chicory Inulin -> IV-Prebiotics:7
+review [additive] Glucose Syrup -> no listing | review additive-list
+review [additive] Sucrose -> no listing | review additive-list
+pass   [additive] Pectin (INS 440) -> Pectin, GMP
+pass   [additive] Citric Acid (INS 330) -> Citric Acid, GMP
+
+## BlindB 13: Shatavari-Yashti Women's Blend Capsule: fail
+review Shatavari Root Extract (Asparagus racemosus) -> II:46 | review range
+pass   Yashtimadhu Root Extract (Glycyrrhiza glabra) -> III-B:81
+review Lodhra Bark Extract (Symplocos racemosa) -> II:387 | review permitted-list, review range
+pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
+fail   [additive] Talc (INS 553(iii)) -> Talc, 2% of unit weight (max) | fail additive-level
+pass   [additive] Magnesium Stearate (INS 470(iii)) -> Magnesium Stearate, 2% of unit weight (max)
+
+## BlindB 14: CardioShield Astaxanthin + E Softgel: fail
+pass   Astaxanthin (Haematococcus pluvialis) -> III-A:2
+fail   Vitamin E (d-alpha-Tocopherol) -> I:22 | fail rda-range
+pass   Coenzyme Q10 (Ubiquinol) -> III-A:12
+review [additive] Fish Gelatin (INS 441) -> Gelatin, GMP | review ins
+pass   [additive] Glycerin (INS 422) -> Glycerol, GMP
+review [additive] Rice Bran Oil (INS 1450) -> Rice Bran Oil (Vegetable oils), GMP | review ins
+review [product] -> fsdu-scope
+
+## BlindB 15: EnduranceMax Beta-Alanine + B Powder: fail
+review Beta-Alanine -> III-A:3 | review range, review condition
+pass   L-Citrulline Malate -> I:168
+pass   Vitamin B3 (Nicotinamide) -> I:40
+review Chromium (as Chromium Picolinate) -> III-A:9 | review range
+pass   [additive] Maltodextrin (INS 1400) -> Maltodextrin, GMP
+pass   [additive] Citric Acid (INS 330) -> Citric Acid, GMP
+fail   [additive] Sucralose (INS 955) -> Sucralose, 400 mg/kg (max) | fail additive-level
+pass   [additive] Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
+review [product] -> wada
+
+## BlindB 16: MultiZinc Dual-Salt Tablet: fail
+fail   Zinc (as Zinc Gluconate) -> I:144 | fail nutrient-total
+fail   Zinc (as Zinc Bisglycinate) -> no entry | review permitted-list, fail nutrient-total
+fail   Copper (as Copper Gluconate) -> I:72 | fail rda-range
+pass   [additive] Microcrystalline Cellulose (INS 460(i)) -> Microcrystalline Cellulose, GMP
+review [additive] Crospovidone (INS 1202) -> no listing | review additive-list
+fail   [additive] Magnesium Stearate (INS 470(iii)) -> Magnesium Stearate, 2% of unit weight (max) | fail additive-level
+review [additive] Silicon Dioxide (INS 551) -> no listing | review additive-list
+fail   [product] -> nutrient-total
+fail   [product] -> nutrient-total
+review [product] -> weight
+
+## BlindB 17: PrebioSoothe Fibre Sachet: pass
+pass   Resistant Dextrin -> IV-Prebiotics:16
+pass   Xylooligosaccharides (XOS) -> IV-Prebiotics:6
+pass   [additive] Citric Acid (INS 330) -> Citric Acid, GMP
+pass   [additive] Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
+pass   [additive] Maltodextrin (INS 1400) -> Maltodextrin, GMP
+
+## BlindB 18: NeuroMag L-Threonate Capsule: fail
+review Magnesium (as Magnesium L-Threonate) -> no entry | review permitted-list
+review Pyrroloquinoline Quinone (PQQ) -> no entry | review permitted-list
+pass   Vitamin B6 (Pyridoxal-5-Phosphate) -> I:10
+pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
+pass   [additive] Microcrystalline Cellulose (INS 460(i)) -> Microcrystalline Cellulose, GMP
+fail   [additive] Magnesium Stearate (INS 470(iii)) -> Magnesium Stearate, 2% of unit weight (max) | fail additive-level
+review [product] -> weight
+
+## BlindB 19: VitaKids B12 Syrup: review
+pass   Vitamin B12 (Cyanocobalamin) -> I:11
+pass   Vitamin B9 (Folic Acid) -> I:37
+pass   Iron (as Ferric Ammonium Citrate) -> I:82
+pass   [additive] Sucrose Syrup -> Sucrose, GMP
+pass   [additive] Purified Water -> no listing
+pass   [additive] Sodium Benzoate (INS 211) -> Sodium Benzoate (Benzoic acid and its salts), 0.5% of unit weight (max)
+pass   [additive] Citric Acid (INS 330) -> Citric Acid, 2% of unit weight (max)
+review [product] -> age
+
+## BlindB 20: OrthoFlex Joint Relief Bar: review
+pass   Undenatured Type II Collagen -> III-A:37
+review Boswellia Serrata Gum Resin Extract -> III-A:5 | review range
+pass   Vitamin D3 (Cholecalciferol) -> I:19
+review [additive] Dates Paste -> no listing | review additive-list
+review [additive] Rolled Oats -> no listing | review additive-list
+review [additive] Almonds -> no listing | review additive-list
+pass   [additive] Glycerin (INS 422) -> Glycerol, GMP
+pass   [additive] Sorbic Acid (INS 200) -> Sorbic Acid (SORBATES), 2,000 mg/kg (max)
 review [product] -> fsdu-scope
