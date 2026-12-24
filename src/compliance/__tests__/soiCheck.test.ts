@@ -117,7 +117,7 @@ describe('checking an SOI', () => {
       ]),
     );
     expect(findings(r.rows[0], 'citation')[0].message).toMatch(/FPS&FA\) reg\. 2\.4\.1.*Schedule IV, S\. No 16/);
-    expect(findings(r.rows[1], 'citation')[0].message).toMatch(/Caffeine is in Schedule – III, Part A, S\. No\.6/);
+    expect(findings(r.rows[1], 'citation')[0].message).toMatch(/Caffeine is Schedule – III, Part A, S\. No\.6/);
   });
 
   it('flags limits the regulation does not set, and RDA figures that are not ICMR-NIN', () => {

@@ -12,7 +12,8 @@ import { parseFormulation, servingsPerDayFromText } from './formulationParser';
 import { REGULATION_DB } from './knowledgeBase';
 import { CONFIDENT_SCORE, matchItem } from './matcher';
 import { DeclaredProduct, DeclaredRow, DeclaredSoi } from './soiDocument';
-import { normalize } from './text';
+import { canonicalNutrient } from './nutrients';
+import { containsPhrase, normalize } from './text';
 import {
   AdditiveAssessment,
   AdditiveListRow,
@@ -181,6 +182,12 @@ function compareIngredientCitation(declared: string, a: IngredientAssessment, db
   const confident = a.checks.some((c) => c.rule === 'permitted-list' && c.status === 'pass');
   const d = parseCitation(declared);
   if (!entry) {
+    // "Vitamin C", form not stated: every form shares one serial number, so the number can still be confirmed.
+    const nutrient = canonicalNutrient(a.item.name);
+    const forms = nutrient && d.schedule === 'I' && d.number !== undefined && d.group !== 'amino' ? db.entries.filter((e) => e.schedule === 'I' && canonicalNutrient(e.nutrient) === nutrient) : [];
+    if (forms.length && forms.every((e) => entryLocation(e).number === d.number)) {
+      return { field, rule: 'soi-citation', status: 'review', message: `S. No. ${d.number} is right for ${nutrient}. State which form is used, with its roman number: ${forms.map((e) => `${entryLocation(e).roman ? `(${entryLocation(e).roman}) ` : ''}${e.form ?? e.name}`).join('; ')}.` };
+    }
     const why = a.checks.find((c) => c.rule === 'permitted-list')?.message ?? 'Not found in the regulation.';
     return { field, rule: 'soi-citation', status: d.kind === 'none' ? 'fail' : 'review', message: d.kind === 'none' ? `No citation given. ${why}` : `The engine could not confirm this ingredient, so the citation was not checked. ${why}` };
   }
@@ -193,6 +200,12 @@ function compareIngredientCitation(declared: string, a: IngredientAssessment, db
   if (d.kind !== 'schedule') return { field, rule: 'soi-citation', status: 'review', message: `Citation not recognised. It should be ${right}${unsure}.` };
 
   const want = entryLocation(entry);
+  // "Coffee Arabica (Natural Caffeine 99%)" names both the coffee extract entry and caffeine.
+  const cited = entryAt(d, db);
+  const line = [a.item.name, ...a.item.qualifiers].join(' ').replace(/\bcoffee (arabica|robusta)\b/gi, 'coffea $1');
+  if (cited && cited.id !== entry.id && cited.aliases.some((x) => x.length > 6 && containsPhrase(line, x))) {
+    return { field, rule: 'soi-citation', status: 'review', message: `The line names two listed ingredients. It cites ${describeLoc(d)}, ${cited.name}; ${entry.name} is ${right}, and its limits apply to the amount of ${entry.name.toLowerCase()}. Confirm which one describes the material, or cite both.` };
+  }
   const wrongPlace =
     d.schedule !== want.schedule ||
     (want.schedule === 'III' && d.part && d.part !== want.part) ||
@@ -280,6 +293,10 @@ function compareAdditiveCitation(declared: string, a: AdditiveAssessment): Findi
   if (there && missingSerial) {
     return { field, rule: 'soi-citation', status: listing ? 'fail' : 'review', message: `No S.No.; ${LIST_NAMES[d.list]} lists it at S.No. ${there.row.sNo}.${listing ? ` For this product it is ${listing.citation}.` : ` ${engineWhy}`}` };
   }
+  // "Sorbitol" citing S.No. 63, "Sorbitol liquid": the listed form of the same thing.
+  if (!there && !listing && rowAt && normalize(rowAt.name).startsWith(`${normalize(a.displayName)} `)) {
+    return { field, rule: 'soi-citation', status: 'review', message: `S.No. ${rowAt.sNo} of ${LIST_NAMES[d.list]} is ${rowAt.name}. If that is what is used, write the name in full. Otherwise: ${engineWhy}` };
+  }
   return {
     field,
     rule: 'soi-citation',
@@ -290,7 +307,7 @@ function compareAdditiveCitation(declared: string, a: AdditiveAssessment): Findi
 
 function compareIns(declared: string, a: AdditiveAssessment): Finding | null {
   const field = 'ins' as const;
-  const raw = declared.replace(/\bINS\b|\bE(?=\d)|\bno\.?/gi, '').replace(/\s+/g, '').toLowerCase();
+  const raw = declared.replace(/\bINS\b|\bE(?=\d)|\bno\.?/gi, '').replace(/\s+/g, '').toLowerCase().replace(/^(?:[-\u2013\u2014.*]+|n\/?a\.?|nil|none)$/, '');
   const engine = a.insNo;
   const engineName = engine ? insEntry(engine)?.name : null;
   if (!raw) {
@@ -640,5 +657,8 @@ export function checkSoi(soi: DeclaredSoi, db: RegulationDatabase = REGULATION_D
         : `Category ${context.categoryNo} is outside 13.3–13.6, the categories of the Nutra Regulations, and not a food category of Appendix A. The rows were still checked against the Nutra schedules and additive lists.`,
     );
   }
+  // Whole-product rules (age, category, claims, weight ...). Left out: what is already said above, in the notes or on the rows.
+  const said = new Set(['servings', 'rda-reference', 'additive-schedule', 'nutra-scope', 'product-standard', 'ingredients', 'nutrient-total']);
+  productFindings.push(...byName.productChecks.filter((c) => c.status !== 'pass' && !said.has(c.rule)));
   return { product: soi.product, context, productFindings, rows: out, notes, summary, engineReport: byName };
 }
