@@ -182,7 +182,7 @@ review [additive] Magnesium Stearate -> Magnesium Stearate, 2% of unit weight (m
 ## Batch 12: Cognitive & Nootropic Focus Capsule: fail
 pass   Bacopa Monnieri Whole Plant Extract (50% Bacosides) -> III-B:17
 review Lion's Mane Mushroom Extract (Hericium erinaceus) -> no entry | review permitted-list
-review Citicoline (CDP-Choline) -> I:152 | review permitted-list
+review Citicoline (CDP-Choline) -> no entry | review permitted-list
 pass   Ginkgo Biloba Leaf Extract (24% Flavone Glycosides) -> III-A:17
 review Rhodiola Rosea Root Extract (3% Rosavins) -> no entry | review permitted-list
 fail   Vitamin B6 (Pyridoxine HCl) -> I:9 | fail rda-range

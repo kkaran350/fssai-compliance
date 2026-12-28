@@ -40,6 +40,19 @@ function isPurityQualifier(q: string): boolean {
   return !!m && Number(m[1]) >= 90 && Number(m[1]) <= 100;
 }
 
+const DERIVATIVES = [
+  /adenosyl/, /hydroxy(?!chloride)/, /keto ?glutarate|\bakg\b/, /\bnitrate\b/, /silic(?:ate|ic)/, /propionyl/, /alfoscerate|\bgpc\b|phosphocholine|citicoline/,
+  /acetyl/, /methylbutyrate|\bhmb\b/, /\bester\b/, /nicotinate/, /pyroglutamate/, /orotate/,
+];
+
+/** True when the line names a derivative of an amino acid or similar nutrient that the entry does not name. */
+function isDerivativeOnly(text: string, entry: RegulationEntry): boolean {
+  if (!(entry.schedule === 'I' && /amino/i.test(entry.group ?? '')) && !/^creatine/i.test(entry.name)) return false;
+  const t = normalize(text);
+  const own = normalize(`${entry.name} ${entry.form ?? ''}`);
+  return DERIVATIVES.some((re) => re.test(t) && !re.test(own));
+}
+
 function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEntry): MatchCandidate | null {
   if (subspeciesConflict(fullText, entry)) return null;
   // "Elemental Iron (as Ferrous Ascorbate)": for a Schedule I vitamin/mineral the form is what
@@ -55,6 +68,8 @@ function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEn
   // D-chiro-inositol is neither myo-inositol nor the sugar alcohol of Schedule IV.
   if (/\bwheat ?grass\b/i.test(text) && /triticum/i.test(entry.name)) return null;
   if (/\bchiro\b/i.test(text) && !/chiro/i.test(entry.name) && /inositol/i.test(entry.name)) return null;
+  // A derivative needs its own entry: S-adenosyl methionine is not methionine, 5-hydroxytryptophan is not tryptophan.
+  if (isDerivativeOnly(text, entry)) return null;
   // Omega 3-6-9 is a blend, not the omega-3 entry.
   if (/\bomega[\s-]*3[\s,&/+-]+(?:omega[\s-]*)?6\b/i.test(text) && /^omega-/i.test(entry.name)) return null;
   // Schedule I lists calcium pantothenate as the D- form only.

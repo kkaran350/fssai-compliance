@@ -310,5 +310,17 @@
   ],
   "I:42": [
     "calcium pantothenate"
+  ],
+  "I:151": [
+    "acetyl l carnitine",
+    "acetyl carnitine"
+  ],
+  "I:202": [
+    "acetyl l tyrosine",
+    "n acetyl l tyrosine",
+    "n acetyl tyrosine"
+  ],
+  "III-A:12": [
+    "ubiquinol acetate"
   ]
 }

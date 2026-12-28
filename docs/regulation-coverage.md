@@ -99,6 +99,11 @@ full on 28.12.2026. It binds in Maharashtra and restates the FSSAI instruments.
 
 **PABA** is reported (web search only) as prohibited by an order of 29.06.2018. It is in no Schedule, so the app sends it to review.
 
+## FSSAI's own decisions on unlisted ingredients
+
+FSSAI's list of non-specified food applications as on 04.01.2023 (232 approved, 147 rejected) was compared with the app on
+28.12.2026. Approvals are given to the applicant named, and the list is old, so only SAMe is built in. Ask for the newest list.
+
 ## Not covered by this read-through
 
 The FSS (FPS&FA) Regulations, 2011 for everyday foods. The app checks additives there and some product standards, but
