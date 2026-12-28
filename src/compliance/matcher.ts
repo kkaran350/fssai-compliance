@@ -51,6 +51,14 @@ function scoreEntry(fullText: string, item: FormulationItem, entry: RegulationEn
   }
   // "Calcium Citrate Malate" is a mixed salt, not calcium citrate: an acid named on the line must be in the entry.
   if (entry.schedule === 'I' && entry.form && /\bmalate\b/i.test(text) && !/malate|malic/i.test(entry.form)) return null;
+  // Names that contain a listed name but are another substance: wheat grass is not wheat bran, and
+  // D-chiro-inositol is neither myo-inositol nor the sugar alcohol of Schedule IV.
+  if (/\bwheat ?grass\b/i.test(text) && /triticum/i.test(entry.name)) return null;
+  if (/\bchiro\b/i.test(text) && !/chiro/i.test(entry.name) && /inositol/i.test(entry.name)) return null;
+  // Omega 3-6-9 is a blend, not the omega-3 entry.
+  if (/\bomega[\s-]*3[\s,&/+-]+(?:omega[\s-]*)?6\b/i.test(text) && /^omega-/i.test(entry.name)) return null;
+  // Schedule I lists calcium pantothenate as the D- form only.
+  if (/\bdl\b/i.test(text) && /^D-pantothenate/i.test(entry.form ?? '')) return null;
   let best = 0;
   let matchedAlias = '';
 

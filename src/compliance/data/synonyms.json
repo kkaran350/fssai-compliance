@@ -125,7 +125,9 @@
   "III-B:129": [
     "omega 3 fatty acids",
     "dha",
-    "epa"
+    "epa",
+    "omega 3 fatty acid",
+    "omega 3"
   ],
   "III-A:40": [
     "green tea extract",
@@ -250,5 +252,63 @@
     "bhumi amalaki",
     "bhui amla",
     "phyllanthus niruri"
+  ],
+  "I:4": [
+    "betacarotene"
+  ],
+  "III-B:68": [
+    "evening primrose oil",
+    "evening primrose"
+  ],
+  "III-A:35": [
+    "silymarin"
+  ],
+  "III-A:29": [
+    "piperine"
+  ],
+  "II:236": [
+    "flax seed"
+  ],
+  "III-B:105": [
+    "flax seed"
+  ],
+  "III-B:51": [
+    "cocoa extract",
+    "cocoa bean extract"
+  ],
+  "III-B:110": [
+    "wolfberry",
+    "goji berry"
+  ],
+  "III-B:81": [
+    "glycyrrhiza extract"
+  ],
+  "II:59": [
+    "beetroot"
+  ],
+  "III-B:24": [
+    "beetroot",
+    "beetroot extract",
+    "beet root extract"
+  ],
+  "I:61": [
+    "coral calcium"
+  ],
+  "I:59": [
+    "red algae calcium",
+    "algae calcium"
+  ],
+  "III-A:9": [
+    "chromium polynicotinate",
+    "chromium nicotinate"
+  ],
+  "III-B:54": [
+    "conjugated linoleic acid"
+  ],
+  "I:197": [
+    "inositol"
+  ],
+  "I:42": [
+    "calcium pantothenate"
   ]
 }

@@ -19,7 +19,15 @@ const HORMONES = /\b(dhea|dehydroepiandrosterone|prasterone|pregnenolone|androst
 /** Narcotic or poisonous plants. The official lists could not be opened when this was written, so a person confirms. */
 const TOXIC_PLANTS = /\b(cannabis|bhang|ganja|charas|opium|papaver somniferum|datura|dhattura|dhatura|nux[\s-]?vomica|kuchla|aconitum|vatsanabha|abrus precatorius|croton tiglium|jaipala|semecarpus|bhallataka|calotropis|nerium|oleander|baliospermum|hyoscyamus|erythroxylum|coca lea(?:f|ves))\b/i;
 
+/** Only the root is listed, and FSSAI's advisory bans the leaf in every form, so a root-and-leaf extract fails too. */
+const ashwagandhaLeaf = (item: FormulationItem) =>
+  /\b(ashwagandha|ashwaganda|asgandh|withania)\b/i.test(item.rawLine) &&
+  /\b(leaf|leaves)\b/i.test(item.rawLine.replace(/\b(leaf|leaves)[\s-]*free\b|\b(?:no|without|free (?:of|from))\s+(leaf|leaves)\b/gi, ' '));
+
 function prohibited(item: FormulationItem, entry: RegulationEntry | null): CheckResult | null {
+  if (ashwagandhaLeaf(item)) {
+    return fail('prohibited', 'Ashwagandha leaves may not be used in food in crude, extract or any other form; only the root and root extract may (FSSAI Advisory dated 16.04.2026, F. No. RCD-15001/11/2021-Regulatory-FSSAI, as cited in FDA Maharashtra order 1878/2026). The Karnataka High Court is reported to have stayed the advisory; FDA Maharashtra applies such an order only to the parties to the case. Use root extract, or take legal advice.');
+  }
   const hormone = !entry && item.name.match(HORMONES);
   if (hormone) return fail('prohibited', `${hormone[0]} is a hormone or steroid. Products under the FSS (Nutra) Regulations, 2022 shall not contain hormones or steroids (reg. 2(5)).`);
   const plant = item.name.match(TOXIC_PLANTS);
@@ -52,12 +60,12 @@ const PARTS: [string, RegExp][] = [
 const partsIn = (s: string) => PARTS.filter(([, re]) => re.test(s)).map(([p]) => p);
 
 function plantPart(item: FormulationItem, entry: RegulationEntry): CheckResult | null {
-  if (entry.schedule !== 'II') return null;
+  if (!/^II/.test(entry.schedule) || ashwagandhaLeaf(item)) return null;
   const listedText = `${entry.botanicalName ?? entry.name} ${entry.limits.map((l) => l.raw).join(' ')}`;
   if (/\b(whole plant|plant|aerial)\b/i.test(listedText)) return null;
   const listed = partsIn(listedText);
-  const stated = partsIn(item.name.replace(/\([^)]*\)/g, ' '));
-  if (!listed.length || !stated.length || stated.some((p) => listed.includes(p))) return null;
+  const stated = partsIn(item.name);
+  if (!listed.length || !stated.length || stated.every((p) => listed.includes(p))) return null;
   return review('plant-part', `The line says ${stated.join(' / ')}, but the Schedule lists ${listed.join(' / ')} (${entry.citation}). An extract must come from the listed part only (reg. 5(2)(a)).`);
 }
 
@@ -138,6 +146,18 @@ export function ingredientRules(item: FormulationItem, match: MatchCandidate | n
 }
 
 // ---------------------------------------------------------------- whole-product rules
+
+/** Words FSSAI does not allow in the name of any food. */
+export function nameCheck(name: string): CheckResult[] {
+  const out: CheckResult[] = [];
+  if (/(?:^|[^A-Za-z])ORS(?:[A-Z]{0,2})(?![A-Za-z])/.test(name) || /\bO\.R\.S\b/i.test(name)) {
+    out.push(fail('name', 'The product name uses "ORS". FSSAI does not allow the term in the name, brand name or trade mark of any food, alone or with a prefix or suffix (Order dated 14.10.2025, clarified 15.10.2025).'));
+  }
+  if (/\b100\s?(?:%|per ?cent)/i.test(name)) {
+    out.push(review('name', 'The product name says "100%". FSSAI has asked food businesses to stop using it on labels, packs and advertising (Advisory dated 28.05.2025). Reword the name, or check the current status of the advisory.'));
+  }
+  return out;
+}
 
 const SPORTS = /\b(sports?(?:person|persons|people|men|women)?|athletes?|body\s?builders?)\b/i;
 const SPECIAL_GROUP = /\b(diabet\w*|hypertensi\w*|blood pressure|obes\w*|overweight|weight (?:loss|management|control)|c(?:o)?eliac|pregnan\w*|lactating|elderly|geriatric|seniors?)\b/i;

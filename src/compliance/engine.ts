@@ -13,7 +13,7 @@ import {
 } from './nutrients';
 import { REGULATION_DB } from './knowledgeBase';
 import { isWater, ordinaryFood } from './foods';
-import { ingredientRules, productRules, weightCheck } from './rules';
+import { ingredientRules, nameCheck, productRules, weightCheck } from './rules';
 import { containsPhrase, normalize } from './text';
 import {
   AdditiveAssessment,
@@ -168,7 +168,7 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
     const nutrientWords = new Set(normalize(nutrientOnly.nutrient).split(' '));
     const extraWords = normalize([item.name, ...item.qualifiers].join(' '))
       .split(' ')
-      .filter((w) => w && !nutrientWords.has(w) && !/^(elemental|total|as|from|of|vitamin|[abcdek]|b\d+|d\d|k\d)$/.test(w));
+      .filter((w) => w && !nutrientWords.has(w) && !/^(elemental|total|as|from|of|vitamin|thiamine?|[abcdek]|b\d+|d\d|k\d)$/.test(w));
     const formNamed = extraWords.length > 0;
     const forms = nutrientOnly.permittedForms.map((f) => f.form ?? f.name).join('; ');
     // Note 1 to Schedule I: other suitable esters, derivatives and salts of vitamins, and salts and chelates of
@@ -495,6 +495,7 @@ export function evaluateFormulation(
   } else if (additiveLists.dosageFormat === null && additives.length) {
     productChecks.push({ rule: 'additive-schedule', status: 'review', message: 'Product format not set, so it is unclear whether the tablet/capsule/syrup additive list applies.' });
   }
+  productChecks.push(...nameCheck(product.productName));
   const nutra = !general && additiveLists.productClass !== 'unknown';
   if (nutra && additiveLists.productClass !== 'FSMP') {
     // A food for special dietary use may name the condition it is for (reg. 6(3)(f)); it may not claim to cure it.

@@ -323,7 +323,7 @@ export function assessAdditive(item: FormulationItem, lists: ApplicableLists, un
       checks.push({
         rule: 'additive-list',
         status: 'review',
-        message: `Not in ${lists.primary.length ? lists.primary.map(listLabel).join(' or ') : 'a list chosen for this product'}; listed in ${secondary.map((m) => citeRow(m.list, m.row)).join('; ')}. Confirm it applies to this product.`,
+        message: `Not in ${lists.primary.length ? lists.primary.map(listLabel).join(' or ') : 'a list chosen for this product'}; listed in ${secondary.map((m) => citeRow(m.list, m.row)).join('; ')}. Confirm it applies to this product.${lists.dosageFormat && lists.productClass !== 'GENERAL' ? ' FDA Maharashtra (order 1878/2026, cl. 4.3) reads the FSSAI Direction dated 05.06.2024 as also allowing additives per Codex and the GMP Table in tablets, capsules and liquids until the final Regulations are notified; check the Direction itself.' : ''}`,
       });
     } else if (otherFormat.length) {
       checks.push({ rule: 'additive-list', status: 'review', message: `Listed only for tablets, capsules and syrups (${citeRow(otherFormat[0].list, otherFormat[0].row)}); not in the category list or the GMP Table for this format. It needs prior approval (reg. 5(4)(d)) unless another provision permits it.` });

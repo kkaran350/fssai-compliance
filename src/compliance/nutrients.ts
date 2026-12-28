@@ -32,7 +32,7 @@ const VITAMIN_RULES: [RegExp, string][] = [
   [/^vitamin k|phyllo|menaquin|phytomenadione|menatetrenone/, 'Vitamin K'],
   [/^vitamin b1\b|thiamin/, 'Vitamin B1'],
   [/^vitamin b2\b|riboflavin/, 'Vitamin B2'],
-  [/^vitamin b3\b|^niacin|nicotin/, 'Niacin'],
+  [/^vitamin b3\b|^niacin|^(?!chromium).*nicotin/, 'Niacin'],
   [/^vitamin b5\b|pantothen|panthenol/, 'Pantothenic acid'],
   [/^vitamin b6\b|pyridox/, 'Vitamin B6'],
   [/^vitamin b7\b|biotin/, 'Biotin'],

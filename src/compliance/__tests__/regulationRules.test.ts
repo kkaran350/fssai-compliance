@@ -40,7 +40,8 @@ describe('reg. 5: general requirements', () => {
     expect(rule(ing(VIT_C), 'delivery')).toBeUndefined();
   });
   it('5(2)(a): the extract must come from the plant part the Schedule lists', () => {
-    expect(rule(ing('Ashwagandha Leaf Extract (Withania somnifera): 600 mg'), 'plant-part')).toBe('review');
+    expect(rule(ing('Ashwagandha Leaf Extract (Withania somnifera): 600 mg'), 'prohibited')).toBe('fail'); // advisory of 16.04.2026
+    expect(rule(ing('Giloy Leaf Extract (Tinospora cordifolia): 600 mg'), 'plant-part')).toBe('review');
     expect(rule(ing('Ashwagandha Root Extract (Withania somnifera): 600 mg'), 'plant-part')).toBeUndefined();
     expect(rule(ing('Tulsi Leaf Powder (Ocimum sanctum): 2 g'), 'plant-part')).toBeUndefined();
   });

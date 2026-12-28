@@ -766,8 +766,8 @@ pass   [additive] Potassium Sorbate (INS 202) -> Potassium Sorbate (SORBATES), 2
 review [product] -> fsdu-scope
 review [product] -> wada
 
-## Blind 14: VedaPure Ashwagandha & Shilajit Capsule: review
-review Ashwagandha Leaf Extract (Withania somnifera, 5% Withanolides) -> II:432 | review plant-part
+## Blind 14: VedaPure Ashwagandha & Shilajit Capsule: fail
+fail   Ashwagandha Leaf Extract (Withania somnifera, 5% Withanolides) -> II:432 | fail prohibited
 review Shuddha Shilajit Extract (50% Fulvic Acid) -> no entry | review permitted-list
 review Black Pepper Extract (Piper nigrum, 95% Piperine) -> III-A:29 | review range, review condition
 pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP

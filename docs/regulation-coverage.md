@@ -79,15 +79,25 @@ I–IV were read from start to finish on 23.12.2026. The rows of the Schedules t
 | III, Note 1 | Enzymes marked * | Flagged |
 | III, Note 2 | Synthetic ingredients need prior approval | Flagged, **new**, when the line says synthetic |
 
-## Newer FSSAI actions not confirmed from an official copy
+## Newer FSSAI actions
 
-Found by web search on 23.12.2026. FSSAI's website could not be opened, so none of these is built in as a rule.
+FSSAI's website could not be opened, so its own copies have not been read. These come from the Commissioner, FDA
+Maharashtra's order COMM/COMPORDER/NUTRA/1878/2026 of 20.11.2026
+([pdf](https://cdnbbsr.s3waas.gov.in/s3e14d02262d6510598edccb6180462efd/uploads/2026/12/20261201793521200.pdf)), read in
+full on 28.12.2026. It binds in Maharashtra and restates the FSSAI instruments.
 
-- **PABA**: reported as prohibited by an order of 29.06.2018. It is in no Schedule, so the app already sends it to review.
-- **Ashwagandha leaves**: reported as disallowed by an advisory of 16.04.2026, which the Karnataka High Court is reported
-  to have stayed. The app flags leaves because the Schedule lists only the root.
-- **Plant ingredients**: an advisory of 15.10.2026 on naming the plant part and adding warnings to the label (one source).
-- **Labelling and Display amendment, 2026** and **Contaminants amendment, 2026**.
+| Instrument | What it says | Status |
+|---|---|---|
+| Direction, 30.08.2024 | The 2022 provisions stay in operation from 01.07.2024 until final regulations; still a draft, not notified | Basis of the app |
+| Direction, 05.06.2024 | Also allows additives per Codex and the GMP Table, in every category and format | Flagged: a tablet additive found only there stays "review", with this note |
+| Advisory, 16.04.2026 | Ashwagandha: root and root extract only, no leaf in any form | Checked, **new** (fail). A Karnataka High Court stay is reported; the order applies stays only to the parties |
+| Advisory, 15.10.2026 | Name the plant part and carry the Schedule's cautions on the label | Unlisted part flagged; the label itself: Person |
+| Order, 14.10.2025 | "ORS" not allowed in the name of any food | Checked, **new** (fail) |
+| Advisory, 28.05.2025 | Stop using "100%" | Flagged, **new**, when it is in the product name |
+| Order, 06.05.2026 | Prior approvals are applied for on ePAAS from 01.06.2026 | Person |
+| Labelling and Display, Contaminants and Licensing amendments, 2026 | Text not read | Person |
+
+**PABA** is reported (web search only) as prohibited by an order of 29.06.2018. It is in no Schedule, so the app sends it to review.
 
 ## Not covered by this read-through
 
