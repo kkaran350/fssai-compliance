@@ -13,6 +13,7 @@ import {
 } from './nutrients';
 import { REGULATION_DB } from './knowledgeBase';
 import { isWater, ordinaryFood } from './foods';
+import { nsfCheck } from './nsf';
 import { ingredientRules, nameCheck, productRules, weightCheck } from './rules';
 import { containsPhrase, normalize } from './text';
 import {
@@ -202,6 +203,12 @@ function assessIngredient(item: FormulationItem, product: ProductContext, db: Re
       status: 'review',
       message: nutraOnly ? `${nutraOnly.name} (${nutraOnly.citation}) is listed for categories 13.3–13.6 only, so its range does not apply here. Check that the product standard for this category allows it.` : general ? 'Not recognised as an ordinary food. Check that the product standard for this category allows it.' : 'Not found in the regulation workbook. It is not permitted unless it is listed under another name or approved separately.',
     });
+  }
+
+  // In no Schedule (or only a guess): show what FSSAI has decided on applications for it.
+  if (checks[checks.length - 1]?.rule === 'permitted-list' && checks[checks.length - 1].status === 'review') {
+    const decided = nsfCheck(item.rawLine);
+    if (decided) checks.push(decided);
   }
 
   // Two entries match equally well (e.g. vitamin D3 from animal vs lichen source): a person picks.

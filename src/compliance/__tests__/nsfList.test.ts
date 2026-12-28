@@ -22,6 +22,6 @@ describe('a derivative of an amino acid or nutrient is not the plain one', () =>
   it('says what FSSAI decided about SAMe', () => {
     const m = one('S-Adenosyl-L-Methionine 400 mg').checks.map((c) => c.message).join(' ');
     expect(m).toMatch(/rejected/);
-    expect(m).toMatch(/04\.01\.2023/);
+    expect(m).toMatch(/revoked/);
   });
 });

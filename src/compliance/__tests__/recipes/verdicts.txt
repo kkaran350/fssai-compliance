@@ -69,7 +69,7 @@ pass   Lactobacillus rhamnosus -> IV-Probiotics:4
 pass   Saccharomyces boulardii -> IV-Probiotics:25
 pass   Fructooligosaccharides (FOS) -> IV-Prebiotics:4
 pass   L-Glutamine -> I:174
-review Zinc Carnosine -> no entry | review permitted-list, review conversion
+review Zinc Carnosine -> no entry | review permitted-list, review nsf, review conversion
 pass   [additive] Microcrystalline Cellulose (MCC) -> Microcrystalline Cellulose, GMP
 review [additive] Potato Starch -> no listing | review additive-list, review ins
 review [additive] Magnesium Stearate -> Magnesium Stearate, 2% of unit weight (max) | review additive-level
@@ -82,7 +82,7 @@ pass   Ashwagandha Root Extract (Withania somnifera, 5% Withanolides) -> II:432
 pass   L-Theanine -> III-A:24
 review Lemon Balm Leaf Extract (Melissa officinalis) -> no entry | review permitted-list
 review Chamomile Flower Extract (Matricaria recutita) -> III-B:38 | review permitted-list
-review Elemental Magnesium (as Magnesium Glycinate) -> no entry | review permitted-list
+review Elemental Magnesium (as Magnesium Glycinate) -> no entry | review permitted-list, review nsf
 pass   Melatonin -> III-A:25
 fail   Vitamin B6 (Pyridoxal-5-Phosphate) -> I:10 | fail rda-range
 review [additive] Rice Flour -> no listing | review additive-list
@@ -181,10 +181,10 @@ review [additive] Magnesium Stearate -> Magnesium Stearate, 2% of unit weight (m
 
 ## Batch 12: Cognitive & Nootropic Focus Capsule: fail
 pass   Bacopa Monnieri Whole Plant Extract (50% Bacosides) -> III-B:17
-review Lion's Mane Mushroom Extract (Hericium erinaceus) -> no entry | review permitted-list
+review Lion's Mane Mushroom Extract (Hericium erinaceus) -> no entry | review permitted-list, review nsf
 review Citicoline (CDP-Choline) -> no entry | review permitted-list
 pass   Ginkgo Biloba Leaf Extract (24% Flavone Glycosides) -> III-A:17
-review Rhodiola Rosea Root Extract (3% Rosavins) -> no entry | review permitted-list
+review Rhodiola Rosea Root Extract (3% Rosavins) -> no entry | review permitted-list, review nsf
 fail   Vitamin B6 (Pyridoxine HCl) -> I:9 | fail rda-range
 fail   Vitamin B12 (Methylcobalamin) -> no entry | review permitted-list, fail rda-range
 pass   [additive] Vegetarian Capsule (Hypromellose) -> Hydroxypropyl Methyl Cellulose, GMP
@@ -459,7 +459,7 @@ review [product] -> fsdu-scope
 
 ## Recipe 11: Ashwagandha-Shilajit Vitality Capsules (cat. 13.6): review
 pass   Ashwagandha Root Extract (अश्वगंधा - Withania somnifera, 5% Withanolides) -> II:432
-review Shuddha Shilajit Resin Extract (शुद्ध शिलाजीत, 50% Fulvic Acid) -> no entry | review permitted-list
+review Shuddha Shilajit Resin Extract (शुद्ध शिलाजीत, 50% Fulvic Acid) -> no entry | review permitted-list, review nsf
 review Safed Musli Root Extract (सफेद मूसली - Chlorophytum borivilianum) -> II:96 | review range
 review Gokshura Fruit Extract (गोक्षुर - Tribulus terrestris) -> II:410 | review range
 pass   [additive] Hydroxypropyl Methylcellulose (HPMC Capsule Shell, INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
@@ -681,7 +681,7 @@ review [product] -> wada
 pass   Whey Protein Concentrate (80%) -> III-B:64
 pass   Calcium (as Tricalcium Phosphate) -> I:57
 pass   Vitamin D3 (Cholecalciferol) -> I:19
-review Magnesium (as Magnesium Glycinate) -> no entry | review permitted-list
+review Magnesium (as Magnesium Glycinate) -> no entry | review permitted-list, review nsf
 review Glucosamine HCl -> III-A:18 | review range
 review Coenzyme Q10 (Ubiquinone) -> III-A:12 | review range
 review Ashwagandha Root Extract (Withania somnifera) -> II:432 | review range
@@ -711,7 +711,7 @@ pass   Bacopa Monnieri Leaf Extract (Brahmi, 20% Bacosides) -> II:53
 review Phosphatidylserine (from Soy) -> no entry | review permitted-list
 pass   Ginkgo Biloba Leaf Extract (24% Flavone Glycosides) -> III-A:17
 pass   L-Theanine -> III-A:24
-review Lion's Mane Mushroom Extract (Hericium erinaceus) -> no entry | review permitted-list
+review Lion's Mane Mushroom Extract (Hericium erinaceus) -> no entry | review permitted-list, review nsf
 fail   Vitamin B6 (Pyridoxal-5-Phosphate) -> I:10 | fail rda-range
 review Vitamin B12 (Methylcobalamin) -> no entry | review permitted-list
 pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
@@ -768,7 +768,7 @@ review [product] -> wada
 
 ## Blind 14: VedaPure Ashwagandha & Shilajit Capsule: fail
 fail   Ashwagandha Leaf Extract (Withania somnifera, 5% Withanolides) -> II:432 | fail prohibited
-review Shuddha Shilajit Extract (50% Fulvic Acid) -> no entry | review permitted-list
+review Shuddha Shilajit Extract (50% Fulvic Acid) -> no entry | review permitted-list, review nsf
 review Black Pepper Extract (Piper nigrum, 95% Piperine) -> III-A:29 | review range, review condition
 pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
 pass   [additive] Microcrystalline Cellulose (INS 460(i)) -> Microcrystalline Cellulose, GMP
@@ -886,7 +886,7 @@ review [product] -> age
 pass   Lactobacillus rhamnosus GG -> IV-Probiotics:4
 pass   Bifidobacterium lactis HN019 -> IV-Probiotics:19
 pass   Fructooligosaccharides (FOS) -> IV-Prebiotics:4
-review Zinc (as Zinc Carnosine) -> no entry | review permitted-list
+review Zinc (as Zinc Carnosine) -> no entry | review permitted-list, review nsf
 pass   [additive] Maltodextrin (INS 1400) -> Maltodextrin, GMP
 pass   [additive] Colloidal Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
 
@@ -913,7 +913,7 @@ pass   [additive] Citric Acid (INS 330) -> Citric Acid, 2% of unit weight (max)
 ## BlindB 7: AthleteFuel Tri-Mag Effervescent: fail
 fail   Magnesium (as Magnesium Citrate) -> no entry | review permitted-list, fail nutrient-total
 fail   Magnesium (as Magnesium Malate) -> no entry | review permitted-list, fail nutrient-total
-fail   Magnesium (as Magnesium L-Threonate) -> no entry | review permitted-list, fail nutrient-total
+fail   Magnesium (as Magnesium L-Threonate) -> no entry | review permitted-list, review nsf, fail nutrient-total
 fail   Vitamin B6 (Pyridoxine HCl) -> I:9 | fail rda-range
 review [additive] Citric Acid (INS 330) -> Citric Acid, 2% of unit weight (max) | review additive-level
 review [additive] Sodium Bicarbonate (INS 500(ii)) -> no listing | review additive-list
@@ -1018,8 +1018,8 @@ pass   [additive] Silicon Dioxide (INS 551) -> Silicon Dioxide, Amorphous, GMP
 pass   [additive] Maltodextrin (INS 1400) -> Maltodextrin, GMP
 
 ## BlindB 18: NeuroMag L-Threonate Capsule: fail
-review Magnesium (as Magnesium L-Threonate) -> no entry | review permitted-list
-review Pyrroloquinoline Quinone (PQQ) -> no entry | review permitted-list
+review Magnesium (as Magnesium L-Threonate) -> no entry | review permitted-list, review nsf
+review Pyrroloquinoline Quinone (PQQ) -> no entry | review permitted-list, review nsf
 pass   Vitamin B6 (Pyridoxal-5-Phosphate) -> I:10
 pass   [additive] Hydroxypropyl Methylcellulose (INS 464) -> Hydroxypropyl Methyl Cellulose, GMP
 pass   [additive] Microcrystalline Cellulose (INS 460(i)) -> Microcrystalline Cellulose, GMP

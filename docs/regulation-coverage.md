@@ -101,8 +101,11 @@ full on 28.12.2026. It binds in Maharashtra and restates the FSSAI instruments.
 
 ## FSSAI's own decisions on unlisted ingredients
 
-FSSAI's list of non-specified food applications as on 04.01.2023 (232 approved, 147 rejected) was compared with the app on
-28.12.2026. Approvals are given to the applicant named, and the list is old, so only SAMe is built in. Ask for the newest list.
+`src/compliance/data/nsf-decisions.json` holds FSSAI's list of non-specified food applications as on 09.12.2026 (403
+approved, 339 rejected, 13 approvals revoked, 70 under process), without the applicants. When an ingredient is in no
+Schedule, the app shows what FSSAI decided on applications naming it. The result stays "review": an approval covers only
+the applicant and product in its letter. `src/compliance/nsf.ts` lists the substances it recognises (brand-name products
+in the list are not matched). Replace the data file when FSSAI publishes a newer list.
 
 ## Not covered by this read-through
 

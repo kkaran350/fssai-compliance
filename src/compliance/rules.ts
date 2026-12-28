@@ -28,9 +28,6 @@ function prohibited(item: FormulationItem, entry: RegulationEntry | null): Check
   if (ashwagandhaLeaf(item)) {
     return fail('prohibited', 'Ashwagandha leaves may not be used in food in crude, extract or any other form; only the root and root extract may (FSSAI Advisory dated 16.04.2026, F. No. RCD-15001/11/2021-Regulatory-FSSAI, as cited in FDA Maharashtra order 1878/2026). The Karnataka High Court is reported to have stayed the advisory; FDA Maharashtra applies such an order only to the parties to the case. Use root extract, or take legal advice.');
   }
-  if (/\bSAM-?e\b/.test(item.rawLine) || /adenosyl[\s-]*(?:l[\s-]*)?methionine/i.test(item.rawLine)) {
-    return review('prohibited', "S-adenosyl-L-methionine (SAMe) is in no Schedule. FSSAI rejected it several times as a non-specified food ingredient and in March 2021 revoked the approvals it had given (FSSAI's application list as on 04.01.2023). Do not use it unless you hold a current approval.");
-  }
   const hormone = !entry && item.name.match(HORMONES);
   if (hormone) return fail('prohibited', `${hormone[0]} is a hormone or steroid. Products under the FSS (Nutra) Regulations, 2022 shall not contain hormones or steroids (reg. 2(5)).`);
   const plant = item.name.match(TOXIC_PLANTS);
